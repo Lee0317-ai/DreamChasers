@@ -1,4 +1,5 @@
 export const HULEBU_V3_UI_VERSION = "hulebu-component-pack-v3";
+import { HULEBU_LOVART_UI_SPRITES } from "./HulebuLovartUiCatalog";
 
 const base = "ui/hulebu";
 const sprite = (path: string): string => `${base}/${path}/spriteFrame`;
@@ -55,9 +56,48 @@ export const HULEBU_V3_UI_SPRITES = {
       toolDiscardDisabled: sprite("t291/states/tool-discard-disabled"),
     },
   },
+  jadeTable: {
+    // These assets match the existing meta-flow layout and text safe areas.
+    background: sprite("t291-jade-table/background"),
+    primaryButton: sprite("component-pack-v3/buttons/btn-confirm"),
+    secondaryButton: sprite("component-pack-v3/buttons/btn-cancel"),
+    cardPanel: sprite("component-pack-v3/panels/combo-choice-panel"),
+    currencyPlaque: sprite("component-pack-v3/hud/currency-plaque"),
+    bottomNav: sprite("component-pack-v3/panels/bottom-nav-frame"),
+  },
+  lobby: {
+    profileBadge: sprite("component-pack-v3/mascot/avatar-frame"),
+    entryChallenge: sprite("component-pack-v3/cards/mode-card"),
+    entryCollection: sprite("component-pack-v3/cards/mode-card"),
+    entryTutorial: sprite("component-pack-v3/cards/mode-card"),
+    entryBar: sprite("component-pack-v3/panels/bottom-nav-frame"),
+    journeyArt: sprite("component-pack-v3/cards/mode-card"),
+    lobbyBg: sprite("t291-jade-table/background"),
+    titlePlaque: sprite("component-pack-v3/misc/title-brand"),
+    bottomnavBg: sprite("component-pack-v3/panels/bottom-nav-frame"),
+    navHome: sprite("t293-lobby/nav-home"),
+    navModes: sprite("t293-lobby/nav-modes"),
+    navCollection: sprite("t293-lobby/nav-collection"),
+    navGrowth: sprite("t293-lobby/nav-growth"),
+    navSelected: sprite("t293-lobby/nav-selected"),
+  },
+  rewardChoice: {
+    background: HULEBU_LOVART_UI_SPRITES.backgrounds.reward,
+    title: HULEBU_LOVART_UI_SPRITES.components.header,
+    confirm: HULEBU_LOVART_UI_SPRITES.buttons.primary,
+  },
   backgrounds: {
     titleLobby: sprite("backgrounds/title-lobby"),
+    login: sprite("backgrounds/title-lobby"),
+    lobby: sprite("t291-jade-table/background"),
+    modes: sprite("t291-jade-table/background"),
     map: sprite("backgrounds/map"),
+    growth: sprite("t291-jade-table/background"),
+    collection: sprite("t291-jade-table/background"),
+    event: sprite("t291-jade-table/background"),
+    reward: sprite("t291-jade-table/background"),
+    victory: sprite("backgrounds/result"),
+    failure: sprite("backgrounds/result"),
     gameplay: sprite("backgrounds/gameplay"),
     result: sprite("backgrounds/result"),
     loading: sprite("backgrounds/loading"),
@@ -152,5 +192,47 @@ export const HULEBU_V3_UI_SPRITES = {
 } as const;
 
 export function getHulebuV3TileSpritePath(fileName: string): string {
+  return sprite(`tiles-v3/${fileName}`);
+}
+
+// Kept as an explicit compatibility catalog for tools that still inspect the v3 pack.
+export const HULEBU_V3_UI_LEGACY_SPRITES = {
+  actions: {
+    chi: sprite("component-pack-v3/actions/action-chi"),
+    peng: sprite("component-pack-v3/actions/action-peng"),
+    gang: sprite("component-pack-v3/actions/action-gang"),
+    bugang: sprite("component-pack-v3/actions/action-bugang"),
+    hu: sprite("component-pack-v3/actions/action-hu"),
+  },
+  jadeTable: {
+    background: sprite("t291-jade-table/background"),
+    primaryButton: sprite("t291-jade-table/button-primary"),
+    secondaryButton: sprite("t291-jade-table/button-secondary"),
+    cardPanel: sprite("t291-jade-table/card-panel"),
+    currencyPlaque: sprite("t291-jade-table/currency-plaque"),
+    bottomNav: sprite("t291-jade-table/bottom-nav"),
+  },
+  lobby: {
+    profileBadge: sprite("t293-lobby/profile-badge"),
+    entryChallenge: sprite("t293-lobby/entry-challenge"),
+    entryCollection: sprite("t293-lobby/entry-collection"),
+    entryTutorial: sprite("t293-lobby/entry-tutorial"),
+    entryBar: sprite("t293-lobby/entry-bar"),
+    journeyArt: sprite("t293-lobby/journey-art"),
+    lobbyBg: sprite("t293-lobby/lobby-bg"),
+    titlePlaque: sprite("t293-lobby/title-plaque"),
+    bottomnavBg: sprite("t293-lobby/bottomnav-bg"),
+  },
+  backgrounds: {
+    gameplay: sprite("backgrounds/gameplay"),
+  },
+  rewardChoice: {
+    background: sprite("t293-lobby/lobby-bg"),
+    title: sprite("t291/reward-title-panel"),
+    confirm: sprite("t291-jade-table/button-primary"),
+  },
+} as const;
+
+export function getHulebuV3LegacyTileSpritePath(fileName: string): string {
   return sprite(`tiles-v3/${fileName}`);
 }

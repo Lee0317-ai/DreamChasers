@@ -1,0 +1,16 @@
+# T298：胡了卜 Lovart UI 整体迁移
+
+- 任务：胡了卜 Lovart UI 整体迁移
+- 领取人：Lee
+- 领取时间：2026-09-11
+- 状态：待验收
+- 2026-09-15 续领：Lee 按用户反馈修复局外 UI 回归，继续占用 Catalog、Controller 的资源选择和专项测试范围；保留 T299 音频/动画。先恢复登录、大厅和局外菜单适配的原素材，不删除 Lovart 资源，不整体回滚文件；视觉验收前不宣称整套 UI 完成。
+- 本轮验证：6 个专项测试文件 84/84、Cocos TypeScript 通过；7456 拒绝连接，Creator/Dashboard 启动尝试未恢复预览，桌面/移动截图验收未完成。
+- 允许修改文件：apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/lovart-20260911/**、apps/game/mahjong-roguelike/scripts/generate-hulebu-lovart-ui-assets.cjs、assets/scripts/assets/HulebuLovartUiCatalog.ts、assets/scripts/assets/HulebuV3UiCatalog.ts、assets/scripts/assets/HulebuFormalUiCatalog.ts、assets/scripts/GameSceneController.ts（仅页面背景与 Lovart UI 资源接线）、packages/shared/src/hulebu-lovart-ui.test.ts、T298 任务/领取/进展/完成文档和 docs:sync 自动摘要。
+- 禁止修改文件：T297 音频目录和音频测试；玩法规则、计分、关卡、存档、Web Demo、横屏逻辑、小游戏 SDK 及其他任务资源。
+- 验证命令：npm exec -w packages/shared vitest -- run hulebu-lovart-ui；npm exec -w packages/shared vitest -- run mahjong-cocos-project；npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json；npm run docs:sync；git diff --check；Cocos production build 与 390x844 逐页检查。
+- 当前边界：T297 只修改独立音频目录；T298 修改 Controller 时只触及页面背景选择和资源路径，不改音频或玩法逻辑。
+- 已完成：Lovart Catalog、逐页面背景选择、奖励图标和事件页卡片式组件接线。
+- 验证结果：`hulebu-lovart-ui` 6/6、`hulebu-cocos-combo-feedback` 4/4、Cocos TypeScript 检查和生成器重建均通过；`mahjong-cocos-project` 仍有 1 个既有 T291 布局正文断言失败。
+- 遗留问题：`npm run game:hulebu:verify-build` 仍被 dirty-input 门禁拦截，正式包和浏览器逐页验收待干净提交快照后执行。Cocos `node:fs` 与 Vitest runtime 报错对应的资源树污染已移除；T291 布局断言已修正并通过。
+- 下一步：保留前置任务改动，待干净提交快照后执行正式包与视口验收。
