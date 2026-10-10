@@ -198,4 +198,29 @@ describe("hulebu Lovart UI asset contract", () => {
     expect(eventChoices).toContain("drawMetaFlowActionButton(");
     expect(eventChoices).toContain("applyMetaFlowArt");
   });
+
+  test("every Lovart catalog sprite path resolves to an existing png", async () => {
+    const { HULEBU_LOVART_UI_SPRITES } = await import(
+      "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuLovartUiCatalog"
+    );
+    const missing: string[] = [];
+    const walk = (value: unknown): void => {
+      if (typeof value === "string") {
+        const relative = value
+          .replace(/^ui\/hulebu\/lovart-20260911\//, "")
+          .replace(/\/spriteFrame$/, "");
+        if (!fs.existsSync(path.join(uiRoot, `${relative}.png`))) {
+          missing.push(value);
+        }
+        return;
+      }
+      if (value && typeof value === "object") {
+        for (const child of Object.values(value)) {
+          walk(child);
+        }
+      }
+    };
+    walk(HULEBU_LOVART_UI_SPRITES);
+    expect(missing).toEqual([]);
+  });
 });

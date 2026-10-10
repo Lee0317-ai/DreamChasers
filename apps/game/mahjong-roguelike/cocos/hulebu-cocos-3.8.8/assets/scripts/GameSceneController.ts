@@ -1562,7 +1562,7 @@ export class GameSceneController extends Component {
       true,
     );
     this.drawMetaFlowLabel(overlay, "OverlayTitle", "本局奖励", 195, 124, 220, 30, 22, new Color(25, 83, 61, 255), layout);
-    this.drawMetaFlowLabel(overlay, "OverlaySubtitle", "三选一", 195, 150, 140, 20, 12, new Color(91, 57, 36, 255), layout);
+    this.drawMetaFlowLabel(overlay, "OverlaySubtitle", "三选一", 195, 172, 140, 20, 12, new Color(91, 57, 36, 255), layout);
     this.drawMetaFlowLabel(
       overlay,
       "RewardProgress",

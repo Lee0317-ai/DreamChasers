@@ -60,9 +60,9 @@ export const HULEBU_LOVART_UI_SPRITES = {
     },
   },
   buttons: {
-    primary: sprite("components/greenCard"),
-    secondary: sprite("components/lightCard"),
-    compact: sprite("components/longBar"),
+    primary: sprite("components/frameworkGreenCard"),
+    secondary: sprite("components/frameworkLightCard"),
+    compact: sprite("components/frameworkLongBar"),
   },
   cards: {
     normal: sprite("components/cardNormal"),
@@ -85,7 +85,7 @@ export const HULEBU_LOVART_UI_SPRITES = {
     settings: sprite("components/modalSettings"),
     result: sprite("components/modalResult"),
     bottomNav: sprite("components/frameworkBottomNav"),
-    card: sprite("components/lightCard"),
+    card: sprite("components/frameworkLightCard"),
   },
   playfield: {
     handSlots: sprite("components/frameworkLongBar"),
