@@ -103,11 +103,15 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(tsconfig.compilerOptions.strict).toBe(false);
 
     const projectSettings = readJson<{
-      general?: { designResolution?: { width: number; height: number } };
+      general?: { designResolution?: { width: number; height: number; fitWidth?: boolean; fitHeight?: boolean } };
     }>("settings/v2/packages/project.json");
+    // SHOW_ALL (fitWidth + fitHeight) keeps the whole 390 x 844 surface visible
+    // on wide windows; the meta-flow backdrop absorbs the extra width.
     expect(projectSettings.general?.designResolution).toEqual({
       width: 390,
       height: 844,
+      fitWidth: true,
+      fitHeight: true,
     });
   });
 

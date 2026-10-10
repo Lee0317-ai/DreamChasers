@@ -4215,6 +4215,26 @@ export class GameSceneController extends Component {
       gameDiv.style.setProperty("max-height", "100%", "important");
       resizePortraitHost();
       window.addEventListener("resize", resizePortraitHost);
+      // The engine's resizeWithBrowserSize tracks the full window, which under
+      // a portrait-clamped GameDiv makes the render buffer disagree with the
+      // visible surface. Track the GameDiv box instead so the framebuffer,
+      // the visible size and the CSS surface stay the same portrait ratio.
+      view.resizeWithBrowserSize(false);
+      const syncFrameToGameDiv = (): void => {
+        const frameWidth = gameDiv.clientWidth;
+        const frameHeight = gameDiv.clientHeight;
+        if (frameWidth > 0 && frameHeight > 0) {
+          view.setFrameSize(frameWidth, frameHeight);
+        }
+      };
+      syncFrameToGameDiv();
+      if (typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(() => syncFrameToGameDiv());
+        observer.observe(gameDiv);
+      } else {
+        window.addEventListener("resize", syncFrameToGameDiv);
+      }
+      return;
     }
     view.resizeWithBrowserSize(true);
   }
