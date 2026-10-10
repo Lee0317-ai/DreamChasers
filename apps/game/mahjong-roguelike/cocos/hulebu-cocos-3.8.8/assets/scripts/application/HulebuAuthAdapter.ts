@@ -9,6 +9,7 @@ export interface HulebuAuthSession {
 
 export interface HulebuAuthAdapter {
   signIn(mode: HulebuAuthMode): Promise<HulebuAuthSession>;
+  signOut(): Promise<void>;
 }
 
 /**
@@ -24,5 +25,9 @@ export class HulebuPreviewAuthAdapter implements HulebuAuthAdapter {
       displayName: mode === "wechat" ? "微信试玩用户" : "游客",
       isPreview: true,
     });
+  }
+
+  signOut(): Promise<void> {
+    return Promise.resolve();
   }
 }

@@ -38,6 +38,24 @@ describe("hulebu Lovart UI asset contract", () => {
     expect(HULEBU_V3_UI_SPRITES.actions.hu).toBe("ui/hulebu/component-pack-v3/actions/action-hu/spriteFrame");
     expect(HULEBU_V3_UI_SPRITES.playfield.handSlot).toBe("ui/hulebu/component-pack-v3/playfield/hand-slot/spriteFrame");
   });
+  test("uses standalone login button artwork instead of a generic jade panel", () => {
+    expect(HULEBU_V3_UI_SPRITES.t291.loginWechat).toBe("ui/hulebu/t291/login-wechat-normal/spriteFrame");
+    expect(HULEBU_V3_UI_SPRITES.t291.loginGuest).toBe("ui/hulebu/t291/login-guest-normal/spriteFrame");
+  });
+  test("uses dedicated single-row lobby artwork", () => {
+    expect(HULEBU_V3_UI_SPRITES.lobby.entryBar).toBe("ui/hulebu/t293-lobby/entry-bar/spriteFrame");
+    expect(HULEBU_V3_UI_SPRITES.lobby.journeyArt).toBe("ui/hulebu/t293-lobby/journey-art/spriteFrame");
+    expect(HULEBU_V3_UI_SPRITES.lobby.bottomnavBg).toBe("ui/hulebu/t293-lobby/bottomnav-bg/spriteFrame");
+  });
+  test("uses a single horizontal panel for meta-flow cards", () => {
+    expect(HULEBU_V3_UI_SPRITES.jadeTable.cardPanel).toBe("ui/hulebu/t291-jade-table/card-panel/spriteFrame");
+    expect(HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton).toBe("ui/hulebu/t293-lobby/entry-bar/spriteFrame");
+  });
+  test("uses the verified lobby entry bar for menu back actions", () => {
+    const controller = fs.readFileSync(controllerPath, "utf8");
+    expect(controller).toContain('"ModesBack", "返回大厅"');
+    expect(controller).toContain("HULEBU_V3_UI_SPRITES.lobby.entryBar, false");
+  });
   test("archives every target page background", () => {
     const manifest = readJson<{
       pages: Record<string, { source: string; output: string }>;

@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "sampleRate": 22050,
+  "clips": {
+    "table": {
+      "file": "table.wav",
+      "resource": "audio/m2/table",
+      "bus": "music",
+      "loop": true,
+      "gain": 0.55,
+      "duration": 8,
+      "sha256": "01f06cf2825f0738402ff4b97dc657de6c227edf924971a00ede5f67af5e05c4",
+      "license": "project-original"
+    },
+    "tile": {
+      "file": "tile.wav",
+      "resource": "audio/m2/tile",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.65,
+      "duration": 0.12,
+      "sha256": "e565c2716f47cbe925b63d7d0e6be91e6497f816f39e872f0c847b5c03da562e",
+      "license": "project-original"
+    },
+    "chi": {
+      "file": "chi.wav",
+      "resource": "audio/m2/chi",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.7,
+      "duration": 0.28,
+      "sha256": "157ffa98baedabd7757464af63f6bad0495d02920802e47a0218495b8abad357",
+      "license": "project-original"
+    },
+    "peng": {
+      "file": "peng.wav",
+      "resource": "audio/m2/peng",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.75,
+      "duration": 0.24,
+      "sha256": "15f34f698786d533ea3b22c2037ed1b72297374a53482d8b2d984c4d9802e7e0",
+      "license": "project-original"
+    },
+    "gang": {
+      "file": "gang.wav",
+      "resource": "audio/m2/gang",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.85,
+      "duration": 0.48,
+      "sha256": "a58221ee5462e36739817922063d345a0abb767425dbaf899516ede10ae040af",
+      "license": "project-original"
+    },
+    "bugang": {
+      "file": "bugang.wav",
+      "resource": "audio/m2/bugang",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.85,
+      "duration": 0.52,
+      "sha256": "a18c69da574de667ff0e66975764cc04ec703bf5fe6a15c885e40c96ac6f1c83",
+      "license": "project-original"
+    },
+    "hu": {
+      "file": "hu.wav",
+      "resource": "audio/m2/hu",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.9,
+      "duration": 0.72,
+      "sha256": "6861d1fa24b1536ed21372cf1c91fca10f677293e6cdc5bde3724204ee283cb5",
+      "license": "project-original"
+    },
+    "shuffle": {
+      "file": "shuffle.wav",
+      "resource": "audio/m2/shuffle",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.65,
+      "duration": 0.45,
+      "sha256": "21c48c873c403e75db4bc3000f7a139f4be937b4ea962fb8f16335709e8b16e5",
+      "license": "project-original"
+    },
+    "undo": {
+      "file": "undo.wav",
+      "resource": "audio/m2/undo",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.6,
+      "duration": 0.3,
+      "sha256": "20dbea03463371627627019cca8c74e01702bfc12dd79d2936feec5c8b69bcf3",
+      "license": "project-original"
+    },
+    "discard": {
+      "file": "discard.wav",
+      "resource": "audio/m2/discard",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.6,
+      "duration": 0.18,
+      "sha256": "3c7f429d1b71b0df637274172d11898a428da00fd26c61d7370003ba9c98ba6e",
+      "license": "project-original"
+    },
+    "reward": {
+      "file": "reward.wav",
+      "resource": "audio/m2/reward",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.7,
+      "duration": 0.5,
+      "sha256": "b8f53923d0251fb2ab88c660400f7db72a34153c8f680e9eb18551a58f583885",
+      "license": "project-original"
+    },
+    "clear": {
+      "file": "clear.wav",
+      "resource": "audio/m2/clear",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.65,
+      "duration": 0.9,
+      "sha256": "4953d671a035db4c7569a5bc36dabc9b0c5750034e0eebb4f751b28b4d6b1c75",
+      "license": "project-original"
+    },
+    "failed": {
+      "file": "failed.wav",
+      "resource": "audio/m2/failed",
+      "bus": "sfx",
+      "loop": false,
+      "gain": 0.6,
+      "duration": 0.65,
+      "sha256": "939b802aadf25d3f74287339a990f0db0120d829357b9fd2f6fbcdb26e02d453",
+      "license": "project-original"
+    }
+  }
+}

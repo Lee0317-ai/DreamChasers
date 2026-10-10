@@ -206,7 +206,6 @@ export class ComboBarBinder extends Component {
   private bindComboClick(node: Node, control: HulebuComboControlModel): void {
     const existing = this.comboTouchHandlers.get(node);
     if (existing) {
-      node.off(Node.EventType.TOUCH_END, existing, this);
       node.off(Button.EventType.CLICK, existing, this);
     }
 
@@ -218,7 +217,6 @@ export class ComboBarBinder extends Component {
       this.comboClickHandler?.(control.combo);
     };
 
-    node.on(Node.EventType.TOUCH_END, handler, this);
     node.on(Button.EventType.CLICK, handler, this);
     this.comboTouchHandlers.set(node, handler);
   }

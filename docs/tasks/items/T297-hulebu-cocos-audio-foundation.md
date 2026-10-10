@@ -1,0 +1,33 @@
+# T297：胡了卜 Cocos 音频基础链路
+
+- 任务编号：T297
+- 负责人：Lee
+- 日期：2026-09-08
+- 优先级：P0
+- 状态：基础链路已由 T299 承接，变体与切换淡化待补
+- 2026-09-14：T299 已实现服务、驱动、13 个临时 WAV 和 Controller 接线。本分片原始规格中的音色变体与 BGM 切换淡化未交付，不按原始规格整体验收完成；当前实现以 T299 记录为准。
+- 依赖：T290、T291；事件接线待 T296 释放 `GameSceneController.ts`
+- 背景：完成音效研究后，需要把《胡了卜》的 BGM、关键操作音效和领域事件映射落实为可测试、可降级的 Cocos 音频基础设施。
+- 目标：实现不依赖 Cocos 的 `AudioService` 与契约、Cocos `AudioDriver`、稳定事件路由、M2 音频 manifest、项目自生成原创 WAV 和许可证记录。
+- 允许修改文件：
+  - `apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/audio/**`
+  - `apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/audio/m2/**`
+  - `apps/game/mahjong-roguelike/scripts/generate-hulebu-m2-audio.cjs`
+  - `packages/shared/src/hulebu-cocos-m2-audio.test.ts`
+  - `docs/tasks/CHANGE_INTAKE.md`
+  - T297 任务/领取/进展/完成文档及 `npm run docs:sync` 自动摘要
+- 禁止修改文件：`GameSceneController.ts`、`HulebuComboFeedback.ts`、`HulebuComboFeedback.test.ts`、玩法规则、计分、关卡、存档、局外 UI、Web Demo、横屏逻辑和其他任务资源。
+- 验收标准：
+  - 首次手势前播放请求排队，解锁后按序刷新；BGM 支持切换、停止和淡入淡出请求。
+  - `master/music/sfx` 音量按总线相乘；SFX 最多 8 个并发，同 key 50ms 内节流。
+  - 页面隐藏暂停、恢复继续；单个 clip 失败只静音对应 key，不穿透到玩法层。
+  - 领域事件映射到固定 key 与 `chi/peng/gang/hu`、`clear/failed` 变体，重复路由无重复 effect。
+  - manifest 含完整路径、SHA-256、bus、loop、gain、variants 和 license 字段；生成器重复运行结果稳定。
+- 验证命令：
+  - `npm exec -w packages/shared vitest -- run hulebu-cocos-m2-audio`
+  - `node apps/game/mahjong-roguelike/scripts/generate-hulebu-m2-audio.cjs`（连续运行并比较 SHA-256）
+  - `npm exec -w packages/shared vitest -- run mahjong-cocos-project`（记录既有失败）
+  - `npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json`（记录 T296 当前阻塞）
+  - `npm run docs:sync`
+  - `git diff --check`
+- 当前边界：音频路由提供独立 `route(...)` API，本任务不改 T296 占用的 Controller；正式事件接线另立任务。

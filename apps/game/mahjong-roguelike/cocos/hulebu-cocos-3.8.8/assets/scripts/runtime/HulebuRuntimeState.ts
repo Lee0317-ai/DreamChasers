@@ -14,7 +14,7 @@ import {
   type HulebuTileSuit,
   type HulebuToolType,
 } from "../config/HulebuLevelConfig";
-import { resolveHulebuPortraitZones } from "../bootstrap/HulebuPortraitLayout";
+import { resolveHulebuPortraitZones } from "./HulebuPortraitLayout";
 
 interface HulebuRuntimeTile extends HulebuLevelTileConfig {
   location: "board" | "slot" | "reserve" | "river" | "removed";

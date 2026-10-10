@@ -24,6 +24,8 @@ export interface HulebuLayoutSize {
   height: number;
   cssWidth?: number;
   cssHeight?: number;
+  backdropWidth?: number;
+  backdropHeight?: number;
   scale?: number;
 }
 
@@ -45,19 +47,30 @@ export function centerLayoutY(y: number, layout: HulebuLayoutSize): number {
 
 export function resolveHulebuRuntimeLayout(): Required<HulebuLayoutSize> {
   const visibleSize = view.getVisibleSize();
-  const frameSize = view.getFrameSize();
+  const windowSize = screen.windowSize;
   const canvas = game.canvas;
-  const cssWidth = Math.max(320, canvas?.clientWidth ?? frameSize.width / screen.devicePixelRatio);
-  const cssHeight = Math.max(568, canvas?.clientHeight ?? frameSize.height / screen.devicePixelRatio);
-  const width = Math.max(320, Math.round(visibleSize.width));
-  const height = Math.max(568, Math.round(visibleSize.height));
-  const scale = Math.min(1, width / 390, height / 844);
+  const cssWidth = Math.max(320, canvas?.clientWidth ?? windowSize.width / screen.devicePixelRatio);
+  const cssHeight = Math.max(568, canvas?.clientHeight ?? windowSize.height / screen.devicePixelRatio);
+  // UI coordinates are authored against 390 x 844. SHOW_ALL may expand the
+  // visible design area when the preview aspect ratio differs; that expansion
+  // belongs to the backdrop and camera, not the foreground coordinate system.
+  const fitScale = Math.min(cssWidth / 390, cssHeight / 844) || 1;
+  const fullWidth = Math.round(cssWidth / fitScale);
+  const fullHeight = Math.round(cssHeight / fitScale);
+  // Keep the authored 390 x 844 foreground coordinate system stable. The
+  // backdrop/camera absorbs aspect-ratio differences; shrinking the logical
+  // layout from visibleSize makes desktop UI drift into a narrow column.
+  const scale = 1;
+  const width = scaleLayoutValue(SCREEN_WIDTH, scale);
+  const height = scaleLayoutValue(SCREEN_HEIGHT, scale);
 
   return {
     width,
     height,
     cssWidth: Math.round(cssWidth),
     cssHeight: Math.round(cssHeight),
+    backdropWidth: Math.max(width, fullWidth, Math.round(visibleSize.width)),
+    backdropHeight: Math.max(height, fullHeight, Math.round(visibleSize.height)),
     scale,
   };
 }

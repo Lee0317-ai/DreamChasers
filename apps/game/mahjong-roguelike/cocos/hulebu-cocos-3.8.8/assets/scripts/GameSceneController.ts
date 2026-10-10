@@ -1835,7 +1835,7 @@ export class GameSceneController extends Component {
       HULEBU_META_FLOW_PRIMARY_TEXT,
       17,
     );
-    this.applyMetaFlowArt(wechatLogin, HULEBU_V3_UI_SPRITES.jadeTable.primaryButton, true);
+    this.applyMetaFlowArt(wechatLogin, HULEBU_V3_UI_SPRITES.t291.loginWechat, false);
     this.drawMetaFlowChildSprite(wechatLogin, "WechatIcon", HULEBU_V3_UI_SPRITES.t291.wechatIcon, -106, 0, 30, 30, layout);
     const guestLogin = this.drawMetaFlowActionButton(
       overlay,
@@ -1852,7 +1852,7 @@ export class GameSceneController extends Component {
       HULEBU_META_FLOW_BODY,
       15,
     );
-    this.applyMetaFlowArt(guestLogin, HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(guestLogin, HULEBU_V3_UI_SPRITES.t291.loginGuest, false);
     this.drawMetaFlowLabel(overlay, "TitleNoteText", "登录后同步云端进度，游玩记录不丢失", 195, 642, 314, 28, 11, HULEBU_META_FLOW_TITLE, layout);
   }
 
@@ -1999,7 +1999,7 @@ export class GameSceneController extends Component {
       this.drawMetaFlowChildLabel(card, "ModeDetail", mode.detail, 18, -4, 188, 18, 10, HULEBU_META_FLOW_MUTED, layout);
       this.drawMetaFlowChildLabel(card, "ModeBadge", mode.badge, 18, -26, 188, 16, 9, HULEBU_META_FLOW_ACCENT, layout);
     });
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "ModesBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "ModesBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
   }
 
   private showMainlineMapOverlay(): void {
@@ -2037,7 +2037,7 @@ export class GameSceneController extends Component {
       }
     });
     this.drawMetaFlowLabel(overlay, "MapHint", "点击当前节点开始本局，通关后自动解锁下一层", 195, 688, 336, 26, 11, HULEBU_META_FLOW_BODY, layout);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MapBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MapBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
   }
 
   private showMetaUpgradeOverlay(): void {
@@ -2051,7 +2051,7 @@ export class GameSceneController extends Component {
     this.applyMetaFlowArt(this.ensureChild(overlay, "MetaCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
     this.drawMetaFlowLabel(overlay, "MetaCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawMetaUpgradeChoices(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MetaUpgrade_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MetaUpgrade_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
   }
 
   private showCollectionOverlay(): void {
@@ -2065,7 +2065,7 @@ export class GameSceneController extends Component {
     this.applyMetaFlowArt(this.ensureChild(overlay, "CollectionCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
     this.drawMetaFlowLabel(overlay, "CollectionCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawCollectionSummary(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "Collection_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "Collection_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
   }
 
   private showAdvancedRunOverlay(): void {
@@ -4162,7 +4162,8 @@ export class GameSceneController extends Component {
     document.body.style.overflow = "hidden";
 
     const canvas = game.canvas;
-    const elements = [canvas, canvas?.parentElement, canvas?.parentElement?.parentElement];
+    const gameDiv = document.getElementById("GameDiv");
+    const elements = [canvas, canvas?.parentElement];
     elements.forEach((element) => {
       if (!element) {
         return;
@@ -4171,6 +4172,24 @@ export class GameSceneController extends Component {
       element.style.setProperty("height", "100%", "important");
       element.style.setProperty("margin", "0", "important");
     });
+    // Keep the authored 390x844 portrait surface proportional in the desktop
+    // Creator preview while still filling a real portrait phone viewport.
+    if (gameDiv) {
+      const host = gameDiv.parentElement;
+      const resizePortraitHost = (): void => {
+        const hostWidth = host?.clientWidth || window.innerWidth;
+        const hostHeight = host?.clientHeight || window.innerHeight;
+        const width = Math.max(1, Math.floor(Math.min(hostWidth, hostHeight * (390 / 844))));
+        const height = Math.max(1, Math.floor(width * (844 / 390)));
+        gameDiv.style.setProperty("width", `${width}px`, "important");
+        gameDiv.style.setProperty("height", `${height}px`, "important");
+      };
+      gameDiv.style.setProperty("flex", "0 0 auto", "important");
+      gameDiv.style.setProperty("max-width", "100%", "important");
+      gameDiv.style.setProperty("max-height", "100%", "important");
+      resizePortraitHost();
+      window.addEventListener("resize", resizePortraitHost);
+    }
     view.resizeWithBrowserSize(true);
   }
 

@@ -1,5 +1,9 @@
 # 任务领取与冲突登记
 
+2026-09-16：Lee 续领 T298 玩家实测回归修复，范围为局外 Catalog、Controller 的显示/点击坐标、bootstrap 布局和专项测试；不修改 T299 音频动画与存档。
+
+2026-09-15：Lee 续领 T299 音效和动画接入核验，允许范围与验证命令见 `claims/T299-lee.md`；保留其他任务的工作区修改。
+
 **最后更新**：2026-05-23
 **用途**：记录谁正在做什么，锁定文件范围，避免两个人和各自 AI 冲突。
 
@@ -19,6 +23,15 @@
 后续分步操作不要反复修改本文档；完整任务完成后再把状态、备注和交接信息汇总回来。详细规则见 `docs/workflow/doc-sync-policy.md`。
 
 ## 2. 当前领取
+
+### T293：胡了卜启动首页与胡按钮回归修复
+
+- 领取人：Lee
+- 领取时间：2026-08-20
+- 状态：待验收
+- 允许修改文件：GameSceneController.ts、ComboBarBinder.ts、application/HulebuAuthAdapter.ts、mahjong-cocos-project.test.ts、任务/模块/进展/完成文档
+- 禁止修改文件：settings/v2/packages/information.json、临时截图和输出目录、其他模块
+- 验证命令：共享 Cocos 测试、Cocos TypeScript、production build/verify、npm run docs:sync、git diff --check
 
 ### T044：麻将 Roguelike 最小可玩验证原型
 
@@ -693,4 +706,11 @@
 | T289 | 未命名任务 | 未填写 | 已放弃（2026-08-17） | 2026-08-17 | 未填写 | 未填写 | 未填写 |
 | T290 | 未命名任务 | 未填写 | 已完成 | 2026-08-17 | 未填写 | 未填写 | 未填写 |
 | T291 | 未命名任务 | 未填写 | 进行中 | 2026-08-18 | 未填写 | 未填写 | 未填写 |
+| T293 | 胡了卜启动首页与胡按钮回归修复 | Lee | 待验收 | 2026-08-20 | GameSceneController.ts、ComboBarBinder.ts、mahjong-cocos-project.test.ts、任务/模块/进展/完成文档 | 共享 Cocos 测试、Cocos TypeScript、production build/verify、npm run docs:sync、git diff --check | 未填写 |
+| T294 | 胡了卜第三关奖励选择页视觉重做 | Lee | 已完成实现，待验收 | 2026-08-27 | `GameSceneController.ts`、`HulebuV3UiCatalog.ts`、`assets/resources/ui/hulebu/t294-reward/**`、`packages/shared/src/mahjong-cocos-project.test.ts`、T294 相关文档。 | 共享 Cocos 测试、Cocos TypeScript、隔离 Web Mobile production build、390×844 奖励选择实测、`npm run docs:sync`、`git diff --check`。 | 未填写 |
+| T295 | 未命名任务 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 |
+| T296 | 未命名任务 | 未填写 | 已完成实现，待正式包验收 | 未填写 | apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts、apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback.ts、apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback.test.ts、packages/shared/src/mahjong-cocos-project.test.ts、T296 任务/进展/完成文档和同步摘要 | 共享 Cocos 测试；反馈 helper 单测；Cocos TypeScript；390×844 触发胡/杠反馈检查；npm run docs:sync；git diff --check | 未填写 |
+| T297 | 胡了卜 Cocos 音频基础链路 | Lee | 已交接 | 2026-09-08 | `apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/audio/**`、`apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/audio/m2/**`、`apps/game/mahjong-roguelike/scripts/generate-hulebu-m2-audio.cjs`、`packages/shared/src/hulebu-cocos-m2-audio.test.ts`、T297 任务/领取/进展/完成文档和 docs:sync 自动摘要。 | 音频专项 Vitest；生成器双次 SHA-256；`mahjong-cocos-project`；Cocos TypeScript；`npm run docs:sync`；`git diff --check`。 | 只交付音频基础链路和独立事件路由；待 T296 释放 Controller 后再接入实际领域事件调用点。 |
+| T298 | 胡了卜 Lovart UI 整体迁移 | Lee | 待验收 | 2026-09-11 | apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/lovart-20260911/**、apps/game/mahjong-roguelike/scripts/generate-hulebu-lovart-ui-assets.cjs、assets/scripts/assets/HulebuLovartUiCatalog.ts、assets/scripts/assets/HulebuV3UiCatalog.ts、assets/scripts/assets/HulebuFormalUiCatalog.ts、assets/scripts/GameSceneController.ts（仅页面背景与 Lovart UI 资源接线）、packages/shared/src/hulebu-lovart-ui.test.ts、T298 任务/领取/进展/完成文档和 docs:sync 自动摘要。 | npm exec -w packages/shared vitest -- run hulebu-lovart-ui；npm exec -w packages/shared vitest -- run mahjong-cocos-project；npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json；npm run docs:sync；git diff --check；Cocos production build 与 390x844 逐页检查。 | 未填写 |
+| T299 | 胡了卜音效落地与组合动画修复 | Lee | 待验收 | 2026-09-14 | 独立音频目录和资源、生成器、GameSceneController.ts 反馈接线、HulebuComboFeedback.ts、音频及反馈测试、关联任务和模块文档。 | 专项测试、Cocos tsc、音频 hash、预览（可用时）、docs:sync、git diff --check。 | 按用户继续指令承接未落地的 T297；T296 已释放 Controller，保留 T298 改动。 |
 <!-- DOCS_SYNC_CLAIMS_END -->

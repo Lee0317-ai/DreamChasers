@@ -1,0 +1,26 @@
+# 胡了卜 Lovart UI 接入阶段记录
+
+- 任务编号：Lovart UI 全量接入阶段任务
+- 负责人：Lee
+- 日期：2026-09-08
+- 修改文件：
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuPortraitLayout.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/bootstrap/HulebuPortraitLayout.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuRuntimeState.ts
+  - docs/superpowers/plans/2026-09-08-hulebu-lovart-ui-integration.md
+- 实现内容：
+  - 保留现有 Lovart UI Catalog、登录、大厅、底部导航、局内 HUD、奖励和结算接入。
+  - 将纯布局计算移至 runtime 层，保留 bootstrap 兼容导出，修复领域/运行时依赖图违规。
+- 验证命令：
+  - npm run test -w packages/shared -- hulebu
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - git diff --check
+  - npm run game:hulebu:build
+  - npm run game:hulebu:verify-build
+- 验证结果：
+  - 胡了卜测试 309/309 通过。
+  - Cocos TypeScript 检查通过。
+  - diff 格式检查通过。
+  - 两个正式构建命令均被现有 dirty-input 门禁拦截，原因是 UI 资源、脚本和 Creator 配置仍存在未提交工作区改动；未强行绕过门禁。
+- 遗留问题：
+  - 需要在确认这些资源改动已形成正式提交快照后，再运行 production build 和浏览器逐屏验收。

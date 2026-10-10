@@ -243,6 +243,24 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(persistFlow).toContain('coordinatorSnapshot.phase === "bossIntro"');
   });
 
+  test("always exposes the entry flow before restoring an active run", () => {
+    const controllerText = readText("assets/scripts/GameSceneController.ts");
+    const startupFlow = controllerText.slice(
+      controllerText.indexOf("private enterDefaultTutorialLevel(): void"),
+      controllerText.indexOf("resumeActiveRun(): void"),
+    );
+
+    expect(startupFlow).toContain("this.showTitleOverlay();");
+    expect(startupFlow).not.toContain("this.resumeActiveRun();");
+  });
+
+  test("dispatches each combo button through one Cocos click event", () => {
+    const comboBinderText = readText("assets/scripts/ComboBarBinder.ts");
+
+    expect(comboBinderText).toContain("node.on(Button.EventType.CLICK, handler, this);");
+    expect(comboBinderText).not.toContain("node.on(Node.EventType.TOUCH_END, handler, this);");
+  });
+
   test("deep-validates active runs and migrates reward or event context", () => {
     const controllerText = readText("assets/scripts/GameSceneController.ts");
 
@@ -393,7 +411,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     const hudBinder = readText("assets/scripts/HudBinder.ts");
     const formalUiCatalog = readText("assets/scripts/assets/HulebuFormalUiCatalog.ts");
     const meldRiverLayerBinder = readText("assets/scripts/MeldRiverLayerBinder.ts");
-    const portraitLayout = readText("assets/scripts/bootstrap/HulebuPortraitLayout.ts");
+    const portraitLayout = readText("assets/scripts/runtime/HulebuPortraitLayout.ts");
 
     expect(sampleSceneModel).toContain("export function createHulebuSampleSceneModel");
     expect(sampleSceneModel).toContain("createHulebuSampleSceneModelForLayout");
@@ -404,13 +422,16 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(sampleSceneModel).toContain("layout.height");
     expect(sampleSceneModel).toContain("layout.scale");
     expect(sampleSceneModel).toContain("cssWidth: Math.round(cssWidth)");
-    expect(sampleSceneModel).toContain("width = Math.max(320, Math.round(visibleSize.width))");
-    expect(sampleSceneModel).toContain("height = Math.max(568, Math.round(visibleSize.height))");
+    expect(sampleSceneModel).toContain("fullWidth = Math.round(cssWidth / fitScale)");
+    expect(sampleSceneModel).toContain("const width = scaleLayoutValue(SCREEN_WIDTH, scale)");
+    expect(sampleSceneModel).toContain("const height = scaleLayoutValue(SCREEN_HEIGHT, scale)");
+    expect(sampleSceneModel).toContain("backdropWidth: Math.max(width, fullWidth, Math.round(visibleSize.width))");
+    expect(sampleSceneModel).toContain("backdropHeight: Math.max(height, fullHeight, Math.round(visibleSize.height))");
     expect(sampleSceneModel).toContain("layout.width / layoutScale");
     expect(sampleSceneModel).toContain("screenHeight * 0.58");
     expect(sampleSceneModel).toContain("resolveHulebuRuntimeLayout");
-    expect(sampleSceneModel).toContain("Math.min(1, width / 390, height / 844)");
-    expect(sampleSceneModel).toContain("frameSize.width / screen.devicePixelRatio");
+    expect(sampleSceneModel).toContain("const scale = 1;");
+    expect(sampleSceneModel).toContain("windowSize.width / screen.devicePixelRatio");
     expect(sampleSceneModel).not.toContain("layout.cssWidth ?? layout.width / layoutScale");
     expect(sampleSceneModel).not.toContain("Math.max(1, screen.devicePixelRatio");
     expect(sampleSceneModel).not.toContain("Math.max(1, layout.scale ?? 1)");
@@ -446,6 +467,9 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("RuntimeCamera");
     expect(gameSceneController).toContain("Camera.ProjectionType.ORTHO");
     expect(gameSceneController).toContain("Camera.ClearFlag.SOLID_COLOR");
+    expect(gameSceneController).toContain("camera.orthoHeight = layout.backdropHeight / 2");
+    expect(gameSceneController).toContain("getLayoutDiagnostics");
+    expect(gameSceneController).toContain("cameraOrthoHeight");
     expect(gameSceneController).not.toContain("private readonly selectedSlots");
     expect(gameSceneController).toContain("handleTileClick");
     expect(gameSceneController).toContain("handleSlotClick");
@@ -473,11 +497,12 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("ToolButton_Wash\", counts.wash");
     expect(gameSceneController).toContain("ToolButton_Undo\", counts.undo");
     expect(gameSceneController).toContain("ToolButton_Hint\", counts.discard");
-    expect(formalUiCatalog).toContain("HULEBU_V3_UI_SPRITES.cards.reward");
-    expect(formalUiCatalog).toContain("HULEBU_V3_UI_SPRITES.cards.upgrade");
-    expect(gameSceneController).toContain("REWARD_CHOICE_CARD_WIDTH = 106");
-    expect(gameSceneController).toContain("REWARD_CHOICE_CARD_HEIGHT = 120");
-    expect(gameSceneController).toContain("REWARD_CHOICE_CARD_GAP = 112");
+    expect(formalUiCatalog).toContain('combo: "ui/formal-v1/cards/reward-combo/spriteFrame"');
+    expect(formalUiCatalog).toContain('score: "ui/formal-v1/cards/reward-score/spriteFrame"');
+    expect(formalUiCatalog).toContain('slot: "ui/formal-v1/cards/reward-slot/spriteFrame"');
+    expect(gameSceneController).toContain("REWARD_CHOICE_CARD_WIDTH = 94");
+    expect(gameSceneController).toContain("REWARD_CHOICE_CARD_HEIGHT = 184");
+    expect(gameSceneController).toContain("const positions = [");
     expect(formalUiCatalog).toContain("HULEBU_V3_UI_SPRITES.panels.comboChoice");
     expect(formalUiCatalog).toContain("HULEBU_V3_UI_SPRITES.panels.resultStats");
     expect(gameSceneController).toContain("HULEBU_META_FLOW_UI.result.victorySeal");
@@ -580,7 +605,6 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(comboBarBinder).toContain("clearProgrammaticButton");
     expect(comboBarBinder).toContain("resources.load");
     expect(comboBarBinder).toContain("setComboClickHandler");
-    expect(comboBarBinder).toContain("node.on(Node.EventType.TOUCH_END");
     expect(comboBarBinder).toContain("node.on(Button.EventType.CLICK");
     expect(comboBarBinder).toContain("this.comboClickHandler?.(control.combo)");
     expect(comboBarBinder).toContain("resolveHulebuRuntimeLayout");
@@ -669,7 +693,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     const slotLayerBinder = readText("assets/scripts/SlotLayerBinder.ts");
     const hudBinder = readText("assets/scripts/HudBinder.ts");
     const formalUiCatalog = readText("assets/scripts/assets/HulebuFormalUiCatalog.ts");
-    const portraitLayout = readText("assets/scripts/bootstrap/HulebuPortraitLayout.ts");
+    const portraitLayout = readText("assets/scripts/runtime/HulebuPortraitLayout.ts");
     const tutorialGuideFlow = gameSceneController.slice(
       gameSceneController.indexOf("private drawTutorialGuide("),
       gameSceneController.indexOf("private resolveTutorialGuideCopy("),
@@ -717,7 +741,16 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain('availableCombos.has("peng")');
     expect(gameSceneController).toContain('availableCombos.has("chi")');
     expect(gameSceneController).toContain('availableCombos.has("gang")');
-    expect(gameSceneController).toContain("LobbyMode_Tutorial");
+    expect(gameSceneController).toContain("LobbyEntry_Tutorial");
+    expect(gameSceneController).toContain('"LobbyBrandText", "胡了卜", 176, 98');
+    expect(gameSceneController).toContain('"LobbyEntryTitle", "更多入口", 102, 418');
+    expect(gameSceneController).toContain('"LobbyEntrySubtitle", "玩法、记录与教学", 127, 442');
+    expect(gameSceneController).toContain('"JourneyTitleTab"');
+    expect(gameSceneController).toContain('"JourneyTitleAccentLeft"');
+    expect(gameSceneController).toContain('"LobbyNavUnderline"');
+    expect(gameSceneController).not.toContain('"JourneyPlaque"');
+    expect(gameSceneController).toContain('const navButtonFill = new Color(0, 0, 0, 0);');
+    expect(gameSceneController).toContain('item.selected ? 30 : 28');
     expect(gameSceneController).toContain("新手教学");
     expect(gameSceneController).toContain("tutorialReplayMode");
     expect(gameSceneController).toContain("if (this.tutorialReplayMode) {\n      return true;\n    }");
@@ -842,6 +875,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     const runtimeState = readText("assets/scripts/runtime/HulebuRuntimeState.ts");
     const configuredBootstrap = readText("assets/scripts/bootstrap/HulebuConfiguredSceneModel.ts");
     const gameSceneController = readText("assets/scripts/GameSceneController.ts");
+    const comboFeedback = readText("assets/scripts/runtime/HulebuComboFeedback.ts");
 
     expect(levelConfig).toContain("export const HULEBU_LEVEL_CONFIGS");
     expect(levelConfig).toContain("export const HULEBU_REWARD_LEVEL_ORDERS");
@@ -888,6 +922,12 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("continueAfterClear");
     expect(gameSceneController).toContain("startNextLevel");
     expect(gameSceneController).toContain("this.ensureVisualShell(layout, this.runtimeState.getLevelOrder())");
+    expect(gameSceneController).toContain("getHulebuComboFeedbackProfile");
+    expect(gameSceneController).toContain("private playComboFeedback(");
+    expect(gameSceneController).toContain("private stopComboFeedback(");
+    expect(gameSceneController).toContain("ComboFeedbackOverlay");
+    expect(comboFeedback).toContain("intensity: \"strong\"");
+    expect(comboFeedback).toContain("shakeAmplitude");
     expect(gameSceneController).toContain("showRewardOverlay");
     expect(gameSceneController).toContain("drawRewardChoices");
     expect(gameSceneController).toContain("RewardChoice_");
@@ -1187,7 +1227,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("HULEBU_META_UPGRADE_COSTS");
     expect(gameSceneController).toContain("HULEBU_META_UPGRADE_MAX_LEVELS");
     expect(gameSceneController).toContain("private metaCoins = HULEBU_META_INITIAL_COINS");
-    expect(gameSceneController).toContain("LobbyMode_Upgrade");
+    expect(gameSceneController).toContain("LobbyNav_Growth");
     expect(gameSceneController).toContain("showMetaUpgradeOverlay()");
     expect(gameSceneController).toContain("drawMetaUpgradeChoices(overlay)");
     expect(gameSceneController).toContain("upgradeMetaAxis(axis: HulebuMetaUpgradeAxis)");
@@ -1200,7 +1240,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("this.metaCoins += HULEBU_RUN_COMPLETE_META_COIN_REWARD");
     expect(gameSceneController).toContain("this.applyMetaUpgrades({ [axis]:");
     expect(gameSceneController).toContain("this.gamePhase = \"meta\"");
-    expect(gameSceneController).toContain("铜钱 ${this.metaCoins} / 点击升级，下一局生效");
+    expect(gameSceneController).toContain("铜钱 ${this.metaCoins} · 点击升级，下一局生效");
     expect(gameSceneController).toContain("铜钱 +${HULEBU_RUN_COMPLETE_META_COIN_REWARD}");
     expect(gameSceneController).toContain("满级");
 
@@ -1413,26 +1453,46 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("showLobbyOverlay()");
     expect(gameSceneController).toContain("showCollectionOverlay()");
     expect(gameSceneController).toContain("drawLobbyModeChoices(overlay)");
-    expect(gameSceneController).toContain("LobbyMode_Resume");
-    expect(gameSceneController).toContain("LobbyMode_Mainline");
+    expect(gameSceneController).toContain("LobbyPrimaryJourney");
+    expect(gameSceneController).toContain("hasActiveRun ? () => this.resumeActiveRun() : () => this.showMainlineMapOverlay()");
+    expect(gameSceneController).toContain("LobbyEntry_Modes");
+    expect(gameSceneController).toContain("LobbyEntry_Collection");
+    expect(gameSceneController).not.toContain("LobbyQuick_Growth");
+    expect(gameSceneController).toContain("LobbyEntry_Tutorial");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.journeyArt");
+    expect(gameSceneController).toContain("LobbyAvatarBadge");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.profileBadge");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.entryChallenge");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.entryCollection");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.entryTutorial");
+    expect(gameSceneController).toContain("LobbyLogout");
+    expect(gameSceneController).toContain("private signOutToTitle(): void");
+    expect(gameSceneController).toContain("LobbyNavArt");
+    expect(gameSceneController).toContain("LobbyNav_Home");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.navHome");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.navModes");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.navCollection");
+    expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.lobby.navGrowth");
     expect(gameSceneController).toContain('id: "endless"');
     expect(gameSceneController).toContain('id: "daily"');
-    expect(gameSceneController).toContain("LobbyMode_Collection");
+    expect(gameSceneController).toContain("LobbyEntry_Collection");
     expect(gameSceneController).toContain("drawCollectionSummary(overlay)");
-    expect(gameSceneController).toContain("writeOverlaySummaryLine(");
+    expect(gameSceneController).toContain('{ name: "CollectionSurface", title: "本轮与最近"');
+    expect(gameSceneController).toContain('{ name: "CollectionAchievements"');
+    expect(gameSceneController).toContain("this.applyMetaFlowArt(surface, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true)");
     expect(gameSceneController).toContain("formatMetaUpgradeSummary(): string");
     expect(gameSceneController).toContain("getNextLockedAchievement(): typeof HULEBU_ACHIEVEMENTS[number] | null");
     expect(gameSceneController).toContain("formatAchievementListSummary(): string");
     expect(gameSceneController).toContain("buildAchievementUnlocks(): HulebuAchievementSnapshot");
     expect(gameSceneController).toContain("mergeAchievementSnapshot(");
-    expect(gameSceneController).toContain("查看本地累计进度与最近战绩");
+    expect(gameSceneController).toContain("查看当前旅程、最近战绩和账号状态");
     expect(gameSceneController).toContain("当前无进行中本轮");
     expect(gameSceneController).toContain("最近一轮暂无记录");
-    expect(gameSceneController).toContain("成长：");
-    expect(gameSceneController).toContain("图鉴：");
+    expect(gameSceneController).toContain('title: "永久成长"');
+    expect(gameSceneController).toContain('title: `图鉴 ${unlockedCount}/${HULEBU_ACHIEVEMENTS.length}`');
     expect(gameSceneController).toContain("下一项：");
     expect(gameSceneController).toContain("首批图鉴：");
-    expect(gameSceneController).toContain("Collection_AccountSync");
+    expect(gameSceneController).toContain('{ name: "CollectionAccount", title: "账号与同步"');
     expect(gameSceneController).toContain("getAccountSyncStatusText(): string");
     expect(gameSceneController).toContain("daily-first-checkin");
     expect(gameSceneController).toContain("upgrade-first-buy");
@@ -1563,10 +1623,11 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("showAdvancedRunOverlay()");
     expect(gameSceneController).toContain("drawAdvancedRunChoices(overlay)");
     expect(gameSceneController).toContain('id: "advanced"');
-    expect(gameSceneController).toContain("AdvancedRun_East");
-    expect(gameSceneController).toContain("AdvancedRun_South");
-    expect(gameSceneController).toContain("AdvancedRun_West");
-    expect(gameSceneController).toContain("AdvancedRun_North");
+    expect(gameSceneController).toContain("AdvancedRun_${field.id}");
+    expect(gameSceneController).toContain('id: "east", title: "东风场", mark: "东"');
+    expect(gameSceneController).toContain('id: "south", title: "南风场", mark: "南"');
+    expect(gameSceneController).toContain('id: "west", title: "西风场", mark: "西"');
+    expect(gameSceneController).toContain('id: "north", title: "北风场", mark: "北"');
     expect(gameSceneController).toContain("选择风场后进入本局流派");
     expect(gameSceneController).toContain("this.gamePhase = \"advanced\"");
     expect(gameSceneController).toContain("this.startRunWithProfile(createHulebuAdvancedRunProfile(tier))");
@@ -2398,8 +2459,18 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("resolveMetaFlowBackgroundSprite");
     expect(gameSceneController).toContain("resolveMetaFlowBackdropColor");
     expect(metaBackdropSection).toContain("const backdropColor = this.resolveMetaFlowBackdropColor()");
+    expect(gameSceneController).toContain("return new Color(24, 87, 65, 255)");
+    expect(metaBackdropSection).toContain("const artworkWidth = layout.width");
+    expect(metaBackdropSection).toContain("const artworkHeight = layout.height");
+    expect(metaBackdropSection).toContain('this.ensureChild(overlay, "MetaFlowBackdropArt")');
+    expect(metaBackdropSection).toContain("const coverScale = Math.max(backdropWidth / artworkWidth, backdropHeight / artworkHeight)");
+    expect(metaBackdropSection).toContain("uiTransform.setContentSize(artworkWidth, artworkHeight)");
+    expect(metaBackdropSection).toContain("if (!safeApplySpriteFrame(node, sprite, spriteFrame))");
+    expect(gameSceneController).toContain("private normalizeBrowserCanvasHost(): void");
+    expect(gameSceneController).toContain('backgroundColor = "#185741"');
+    expect(gameSceneController).toContain('style.setProperty("width", "100%", "important")');
     expect(gameSceneController).toContain("HULEBU_V3_UI_SPRITES.hud.counterPanel");
-    expect(gameSceneController).toContain('new Color(92, 58, 40, 255), layout);');
+    expect(gameSceneController).toContain('HULEBU_META_FLOW_BODY, layout);');
     expect(comboBarBinder).toContain("sprite.color = control.interactable");
     expect(slotLayerBinder).toContain("HandSlotArt");
     expect(meldRiverLayerBinder).toContain("HULEBU_V3_UI_SPRITES.playfield.meldPool");
@@ -2426,7 +2497,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(authAdapter).toContain("wechat");
     expect(authAdapter).not.toContain("appSecret");
     expect(controller).toContain("HulebuMascotGuide");
-    expect(controller).toContain("微信登录并开始");
+    expect(controller).toContain("微信登录");
     expect(controller).toContain("showMascotHint");
     expect(controller).toContain("游客试玩");
     expect(catalog).toContain("mascot");
@@ -2453,6 +2524,121 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(catalog).toContain("t291/speech-bubble-left");
     expect(catalog).toContain("t291/states/action-peng-disabled");
     expect(catalog).toContain("t291/result-title-victory");
+  });
+
+  test("uses the selected jade-table visual system across meta-flow screens", () => {
+    const themeRoot = path.join(cocosRoot, "assets/resources/ui/hulebu/t291-jade-table");
+    const expectedAssets = [
+      "background.png",
+      "button-primary.png",
+      "button-secondary.png",
+      "card-panel.png",
+      "currency-plaque.png",
+      "bottom-nav.png",
+    ];
+
+    for (const asset of expectedAssets) {
+      const assetPath = path.join(themeRoot, asset);
+      expect(fs.existsSync(assetPath), asset).toBe(true);
+      expect(fs.existsSync(`${assetPath}.meta`), `${asset}.meta`).toBe(true);
+    }
+
+    const catalog = readText("assets/scripts/assets/HulebuV3UiCatalog.ts");
+    const controller = readText("assets/scripts/GameSceneController.ts");
+    expect(catalog).toContain('background: sprite("t291-jade-table/background")');
+    expect(catalog).toContain('primaryButton: sprite("t291-jade-table/button-primary")');
+    expect(catalog).toContain('cardPanel: sprite("t291-jade-table/card-panel")');
+    expect(controller).toContain("HULEBU_V3_UI_SPRITES.jadeTable.background");
+    expect(controller).toContain("HULEBU_V3_UI_SPRITES.jadeTable.primaryButton");
+    expect(controller).toContain("HULEBU_V3_UI_SPRITES.jadeTable.cardPanel");
+    expect(controller).toContain("const backdropWidth = layout.backdropWidth");
+    expect(controller).toContain("const backdropHeight = layout.backdropHeight");
+    expect(controller).not.toContain("TitleMascotPedestal");
+  });
+
+  test("ships generated lobby artwork and wires it into the Cocos catalog", () => {
+    const lobbyRoot = path.join(cocosRoot, "assets/resources/ui/hulebu/t293-lobby");
+    const expectedAssets = [
+      "profile-badge.png",
+      "entry-challenge.png",
+      "entry-collection.png",
+      "entry-tutorial.png",
+      "nav-home.png",
+      "nav-modes.png",
+      "nav-collection.png",
+      "nav-growth.png",
+      "nav-selected.png",
+    ];
+
+    for (const asset of expectedAssets) {
+      const assetPath = path.join(lobbyRoot, asset);
+      expect(fs.existsSync(assetPath), asset).toBe(true);
+      expect(fs.existsSync(`${assetPath}.meta`), `${asset}.meta`).toBe(true);
+    }
+
+    const catalog = readText("assets/scripts/assets/HulebuV3UiCatalog.ts");
+    expect(catalog).toContain('profileBadge: sprite("t293-lobby/profile-badge")');
+    expect(catalog).toContain('entryChallenge: sprite("t293-lobby/entry-challenge")');
+    expect(catalog).toContain('navSelected: sprite("t293-lobby/nav-selected")');
+  });
+
+  test("renders reward choices as selectable floating cards with an explicit confirm action", () => {
+    const controller = readText("assets/scripts/GameSceneController.ts");
+    const catalog = readText("assets/scripts/assets/HulebuV3UiCatalog.ts");
+    const rewardOverlay = controller.slice(
+      controller.indexOf("private renderRewardOverlay(): void"),
+      controller.indexOf("private showEventOverlay(): void"),
+    );
+    const rewardChoices = controller.slice(
+      controller.indexOf("private drawRewardChoices(overlay: Node): void"),
+      controller.indexOf("private getCurrentRewardChoices(): string[]"),
+    );
+
+    expect(controller).toContain("private selectedRewardId: string | null = null");
+    expect(rewardOverlay).toContain("this.drawMetaFlowBackdrop(overlay, layout, true)");
+    expect(rewardOverlay).toContain("RewardConfirmButton");
+    expect(rewardOverlay).toContain("this.confirmSelectedReward()");
+    expect(rewardOverlay).toContain('"OverlayTitle", "本局奖励", 195, 124, 220, 30, 22');
+    expect(rewardOverlay).toContain('"OverlaySubtitle", "三选一", 195, 150, 140, 20, 12');
+    expect(rewardChoices).toContain("this.selectRewardChoice(rewardId)");
+    expect(rewardChoices).toContain("RewardSelectionGlow");
+    expect(rewardChoices).toContain("setRotationFromEuler");
+    expect(rewardChoices).toContain("RewardArtwork");
+    expect(rewardChoices).toContain("RewardArtworkBadge");
+    expect(rewardChoices).toMatch(/"RewardArtworkBadge",\s*0,\s*23,\s*50,\s*50/);
+    expect(rewardChoices).toMatch(/"RewardArtwork", visual\.artwork, 0, 23, 34, 34/);
+    expect(rewardChoices).not.toContain('"RewardArtwork", visual.artwork, 0, 19, 48, 48');
+    expect(rewardChoices).toContain("REWARD_CARD_VISUALS[rewardId]");
+    expect(rewardChoices).not.toContain("RewardMark");
+    expect(rewardChoices).toContain("RewardName");
+    expect(rewardChoices).toContain("RewardDetail");
+    expect(rewardChoices).not.toContain("if (!REWARD_CARD_SPRITES[rewardId])");
+    const rewardVisuals = controller.slice(
+      controller.indexOf("const REWARD_CARD_VISUALS"),
+      controller.indexOf("const HULEBU_META_UPGRADE_OPTIONS"),
+    );
+    const artworkPaths = [...rewardVisuals.matchAll(/artwork: (HULEBU_[^ }]+(?:\.[^ },]+)*)/g)].map((match) => match[1]);
+    expect(artworkPaths).toHaveLength(18);
+    expect(new Set(artworkPaths).size).toBe(18);
+    expect(catalog).toContain("rewardChoice: {");
+    expect(catalog).toContain('background: sprite("t293-lobby/lobby-bg")');
+    expect(catalog).toContain('title: sprite("t291/reward-title-panel")');
+    expect(catalog).toContain('confirm: sprite("t291-jade-table/button-primary")');
+  });
+
+  test("clears reward and event candidates before entering the next playable level", () => {
+    const controller = readText("assets/scripts/GameSceneController.ts");
+    const prepareLevel = controller.slice(
+      controller.indexOf("private prepareCoordinatorForLevel(): void"),
+      controller.indexOf("private requireRunTransition(phase: RunPhase): void"),
+    );
+
+    expect(prepareLevel).toContain('this.requireRunTransition("encounterIntro")');
+    expect(prepareLevel).toContain("this.gameCoordinator.updateContext({");
+    expect(prepareLevel).toContain("targetLevelOrder: null");
+    expect(prepareLevel).toContain("rewardCandidateIds: []");
+    expect(prepareLevel).toContain("eventOptionIds: []");
+    expect(prepareLevel).toContain("pendingCombo: null");
   });
 
   test("archives v6 non-tile UI resources for Cocos visual pass", () => {
@@ -3116,8 +3302,9 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(controller).toContain('body: "点击下方金色描边的槽内牌，移出误选牌并腾出位置。"');
     expect(controller).toContain("body.overflow = Label.Overflow.SHRINK");
     expect(controller).toContain("body.enableWrapText = true");
-    expect(controller).toContain("const iconSize = 146");
-    expect(controller).toContain("iconSize, iconSize");
+    expect(controller).toContain("const entries = [");
+    expect(controller).toContain("EntryTitle");
+    expect(controller).toContain("EntryDetail");
     expect(controller).toContain('"MetaFlowScene"');
 
     expect(slotBinder).toContain("setDiscardSelectionActive(active: boolean)");

@@ -2,6 +2,14 @@
 
 ## 当前状态
 
+- 2026-09-14 T299 承接 T297 音频基础并完成 T296 动画修复，释放 Controller。AudioService、Cocos 驱动及 13 个临时 WAV 已接实际动作；音频目录为 assets/resources/audio/m2，生成器在游戏 scripts/generate-hulebu-m2-audio.cjs。测试必须留在 packages/shared/src，不要放回 Cocos assets。
+- 最新验证：204 项测试、Cocos tsc、音频确定性校验和 Creator 浏览器预览通过；胡杠反馈在 Canvas 顶层、结算之后播放，切页与后台归位。以下 T296 的旧断言失败仅为历史，不再代表当前状态。
+- Inspector 参数 musicVolume、sfxVolume、reduceScreenShake 可调；没有新增玩家设置面板或存档字段。音色为临时合成，可替换同名 WAV 并更新 manifest/hash 后重新验收。
+- 正式包仍需整理未提交输入后重新构建，不得绕过 dirty-input 门禁。完整命令、结果与遗留问题见 docs/completion/2026-09-14-task-299-audio-feedback.md。
+
+- T296 已完成实现并释放 `GameSceneController.ts`：成功胡牌、杠牌和补杠现在接入短促结果徽记与运行时镜头震动，连续触发会归位；后续音频任务可以继续使用 Controller，但不要覆盖 `HulebuComboFeedback.ts` 和对应单测。
+- T296 验证：反馈 helper 4/4、Cocos TypeScript、`git diff --check` 通过；共享 Cocos 测试的 1 项失败是既有布局转出文件断言，与反馈改动无关。正式包的 390×844 视觉验收仍待干净构建环境完成。
+
 - T246 M2 三节点完整纵切设计已获 Lee 书面批准；T247 代码级实施计划已完成：采用 `Boot → Title → Game → Result` 四 Scene，三节点为碰教学、吃/多候选教学、奖励和 mini Boss。后续按 `docs/superpowers/plans/2026-07-30-hulebu-cocos-v1-m2-three-node-vertical-slice.md` 的五批边界实施，当前尚未开始 M2 代码。
 - M2 只验证 `8–12` 分钟完整产品闭环、第一版正式 Prefab、存档检查点和临时真实音频链路；完整十节点、最终 UI/音频和微信小游戏发布分别留到 M3、M4、M5。
 - T245 已完成：Cocos production source snapshot 的真实路径已统一，symlink worktree 路径回归覆盖通过，发布测试为 `189/189`。
@@ -439,3 +447,18 @@ T270 已把已碰牌池改为左下 `OpenMeldPoolEntry` 入口和向上展开的
 T272 已把震落 blocker 从普通牌山布局中分离。`HulebuRuntimeState.toSceneModel()` 通过配置几何差异标记 `displayZone: "loose"`，以 5 列网格定位；`BoardLayerBinder` 绘制 `ShakeLoosePoolBackdrop`，但震落牌仍在原 `TilePool` 内，因此点击、槽位和组合逻辑不变。普通牌山拟合只能使用 `mountainTiles`，不要重新把震落坐标计入包围盒。余牌下方 `ProgressDot_*` 已删除。production build ID 为 `fd6d1e39c26f-20260811T105137Z`。
 
 T276 已把此前只有配置的前五关教学补成可见运行时体验。`TutorialGuidePanel` 挂在 `ToolOverlayRoot`，根据 `currentDisplayLevelOrder`、已占槽位和可执行组合生成动态文案；它没有 `BlockInputEvents`，展开记牌器或进入流程弹层时自动隐藏。大厅 `LobbyMode_Tutorial` 会启动 `tutorialReplayMode`，该模式的 `commitActiveRun()` 直接返回且不覆盖原存档，第五关完成或中途退出后回大厅重新加载原 active run。后续不要把教学重玩改成先清空 active run，也不要给教学条增加全屏遮罩。production build ID 为 `dec5351f0057-20260811T144015Z`。
+T293 已完成代码修复，等待正式包验收：启动入口不再自动恢复 active run，首页/大厅的“继续本轮”仍保留显式恢复能力；动作按钮只由 Button.CLICK 派发一次，避免“胡”按钮重复触发。当前已通过 npm run test -w packages/shared -- mahjong-cocos-project（48/48）、Cocos tsc 和 git diff --check。由于工作区原有 settings/v2/packages/information.json 未提交修改，npm run game:hulebu:verify-build 被正式构建脏快照门禁拒绝；不要覆盖该文件，待其恢复干净后重跑 production build/verify 与 390×844/桌面交互检查。
+
+T294 奖励选择页已完成二次修复：18 个奖励均绑定不同的 Sprite 主图，禁止再用 `RewardMark` 单字占位；奖励卡底板使用 formal v1 的 combo/score/slot 三张国风卡面。确认奖励进入下一关前必须在 `encounterIntro` 清空 `rewardCandidateIds / eventOptionIds / pendingCombo`，否则进入 `playing.idle` 会触发快照语义校验异常。
+
+T298 Lovart UI 迁移已完成实现，当前待验收。运行时使用 `HulebuLovartUiCatalog` 的独立 `lovart-20260911` 资源版本，事件页已加入 `event` 背景映射和卡片式动态选项。不要把静态整屏稿中的文字当作运行时数据源，动态中文继续由 Cocos Label 渲染。已将含 Node 内置模块的资源生成器移到 `apps/game/mahjong-roguelike/scripts/generate-hulebu-lovart-ui-assets.cjs`，避免 Cocos 解析 `node:fs`；生成器重建、Lovart/组合反馈 10/10、`mahjong-cocos-project` 52/52 和 Cocos TypeScript 检查均通过。正式包验证还需等待 dirty-input 门禁解除。
+# 2026-09-18 T298 续接说明
+
+- `GameSceneController.normalizeBrowserCanvasHost()` 已修复桌面预览的竖屏拉伸：`GameDiv` 按父容器尺寸计算 `390:844` 等比宽高，并监听窗口变化。
+- 不要再把 `GameCanvas`、`Cocos3dGameContainer` 和 `GameDiv` 全部强制设为 `100% x 100%`，否则会恢复横向变形。
+- 当前可复验流程：游客试玩 -> 大厅 -> 挑战模式 -> 返回大厅。
+- 当前已知非阻塞日志：`/api/games/hulebu/progress` 返回 `404`，运行时会使用本地档案回退。
+
+- 2026-09-18 后续验收已补齐：`390x844` 下可走游客试玩 -> 大厅 -> 玩法 -> 主线闯关 -> 地图 1-1 -> 流派选择 -> 牌局；首张牌入槽、牌局退出回大厅、大厅左上角退出登录回标题页均通过。图鉴和成长底部导航也已单独点击确认。
+- 桌面预览画布保持约 `390:844` 等比，手机预览画布约 `366x792` 居中显示；手机页面总宽被 Creator 调试工具栏撑大属于预览壳问题，游戏画布本身未横向溢出。
+- 本轮最终专项验证为 63 项通过，Cocos TypeScript、`git diff --check` 和本地预览 HTTP 200 通过；无需为本轮验收追加代码改动。

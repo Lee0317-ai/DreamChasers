@@ -1,0 +1,29 @@
+# T296：胡了卜胡牌与杠牌反馈动画
+
+- 任务编号：T296
+- 负责人：Lee
+- 状态：已完成实现，待正式包验收
+- 2026-09-14 后续修复：T299 将反馈移至 Canvas 独立顶层并延后至结算/刷新之后播放，补缓动、透明度淡出和切页/后台清理。旧布局断言失败已不再存在；正式包仍受未提交输入门禁限制。
+- 背景：成功执行胡牌或杠牌时，当前牌局缺少足够的视觉反馈，动作的重量感和完成感不足。
+- 目标：为成功胡、杠、补杠增加一次性动画和短促画面震动。
+- 允许修改：
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback.test.ts
+  - packages/shared/src/mahjong-cocos-project.test.ts
+  - T296 任务、领取、进展、完成文档和同步摘要
+- 禁止修改：关卡配置、组合判定、计分规则、存档协议、Web Demo、正式图片资源、其他模块。
+- 验收标准：
+  - 成功胡牌触发强反馈，成功杠牌和补杠触发中强反馈。
+  - 普通选牌和打开候选菜单不触发反馈。
+  - 反馈自动衰减并恢复视觉根节点位置、缩放和旋转。
+  - 连续触发使用最新反馈或受控叠加，不产生永久偏移。
+- 反馈不阻塞输入、不改变规则状态、不改变牌面命中坐标。
+- 实现：新增 `HulebuComboFeedback.ts` 反馈配置；`GameSceneController` 在 `combo.executed` 成功事件中接入胡/杠/补杠的结果字样、缩放弹出和运行时镜头震动；连续触发会停止旧 Tween 并归位。
+- 验证结果：反馈 helper 单测 4/4 通过；Cocos TypeScript 检查通过；`git diff --check` 通过；共享 Cocos 测试 51/52 通过，剩余 1 项为既有 `bootstrap/HulebuPortraitLayout.ts` 转出后仍读取旧文件正文的布局断言，与本任务无关。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run mahjong-cocos-project
+  - npx vitest run apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback.test.ts
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check

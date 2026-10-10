@@ -1,0 +1,1383 @@
+{
+  "version": "lovart-20260911",
+  "sourceDirectory": "/tmp/hulebu-lovart-export-20260911",
+  "generatedAt": "2026-09-11",
+  "sources": [
+    {
+      "name": "Image Generator 1.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "6b097d17a37709330ef34aea7e04b0808b89152b5f2f96bf99a30d4ec9918b10"
+    },
+    {
+      "name": "胡了卜-UI框架组件透明素材组.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "ffd52dcc93c5192405c5b9e058d07cf71b971c9ca238a4626f36b64ee524c075"
+    },
+    {
+      "name": "胡了卜-主线地图页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "6b31e18fa52b11952dc2e64cf4a314555096d14b7406074f18087519fb814c76"
+    },
+    {
+      "name": "胡了卜-事件选择页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "b5e8e463c64c23be092a0d0ab0294173c915516a891e7ed6f7d6a1897709e845"
+    },
+    {
+      "name": "胡了卜-单图-吃按钮-disabled.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "30b01bffb65a079829831d27e8e6cc71e3355b1987269622b1284787a74cc000"
+    },
+    {
+      "name": "胡了卜-单图-吃按钮-normal.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "fb6ec421ce8e89e9c50f6c2c761f1e3f069f653899240bd5194fd1db36bb85f0"
+    },
+    {
+      "name": "胡了卜-单图-吃按钮-pressed.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "178010b19857cff692b839898f990157bbb2f9016e9b1043af861f8135435d9e"
+    },
+    {
+      "name": "胡了卜-单图-杠按钮-normal.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "8dd3a219e6181226ffb411d98387de184f9296884632119f01a5827061614137"
+    },
+    {
+      "name": "胡了卜-单图-碰按钮-normal.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "928fb6b6ce4c8d353fbe82574513aa8cd480c5e11a870a3fb292d706362a657e"
+    },
+    {
+      "name": "胡了卜-单图-碰按钮-pressed.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "905033fa5ebef45b0a797ce74fe43657feaab2c080ec87003bb2ddfc02653ffa"
+    },
+    {
+      "name": "胡了卜-单图-胡按钮-disabled.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "f0254a7b15519f2d1e256bf9f98ab0154eb99895b1b9d96594276435318783be"
+    },
+    {
+      "name": "胡了卜-单图-胡按钮-normal.webp",
+      "width": 2048,
+      "height": 2048,
+      "format": "webp",
+      "sha256": "780336d6af25f9a7082650b185407d5f7e2cfa482ba22da6a1cf9ab95a80cc57"
+    },
+    {
+      "name": "胡了卜-单图-胡按钮-pressed.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "e26e0a6d142192dac645a938961b648e13820362b7b7ea841447519bb9b0aa27"
+    },
+    {
+      "name": "胡了卜-单图-补杠按钮-normal.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "f7ef5b6fc808d5b81d9faaf36aa97f0c3dfa33cc8acd28a741a9368b6ea50ac1"
+    },
+    {
+      "name": "胡了卜-卡片三态透明素材组.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "7920a6daabd466667c33dff1c969309af032450e7d579f17c202fda82f12bfbd"
+    },
+    {
+      "name": "胡了卜-吃碰杠胡补杠按钮三态透明素材.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "46ce190d6e309942b71c1e2bd9d5086207f28dc556f69b797159200e8a26997b"
+    },
+    {
+      "name": "胡了卜-失败页概念图-v2.png",
+      "width": 941,
+      "height": 1672,
+      "format": "png",
+      "sha256": "b3fd85e872f476151b1cbe43a91fcc9dbc3646d2301bc5717fff397b89800a77"
+    },
+    {
+      "name": "胡了卜-失败页概念图.webp",
+      "width": 1152,
+      "height": 2048,
+      "format": "webp",
+      "sha256": "6b4a67787623692362a30e74b46fdae19af5017f86406c11437f7730da22d470"
+    },
+    {
+      "name": "胡了卜-奖励三选一选择页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "56ae1fae0115d3538431ba1a4e203a90d571e48b8091c00dfc3c1bd2ee02e52d"
+    },
+    {
+      "name": "胡了卜-奖励道具图标透明素材组.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "ce9235ca460f3e62763fcccdc1e24100d69d05865d7505d960e8e74316f9c023"
+    },
+    {
+      "name": "胡了卜-局外成长页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "ae50a2a8d672a60f810756aff3b975ef3677e53f51c966987aeb1f36e79cd2b8"
+    },
+    {
+      "name": "胡了卜-弹框底板透明素材组.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "6bf1df8ab81f5312f71027418a7db26ca594d58f03dbb228ee5977d566f68609"
+    },
+    {
+      "name": "胡了卜-成就图鉴页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "8b11cd05dcf3ff241a2fc78c2d100e9d91078b1367aba1bcb66c488fd417c10c"
+    },
+    {
+      "name": "胡了卜-整套UI视觉风格板.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "1b6625cb604112dd95ab5c198f0087ddaeb9dca959e20a23bc69d4d0de2a5db3"
+    },
+    {
+      "name": "胡了卜-模式选择页概念图.png",
+      "width": 853,
+      "height": 1844,
+      "format": "png",
+      "sha256": "4d7b619bc2b6fb35247b0f6c63b97ae5496d61e0346da499d41977866d9e3ba6"
+    },
+    {
+      "name": "胡了卜-游戏内主界面概念图-v3定稿.png",
+      "width": 941,
+      "height": 1672,
+      "format": "png",
+      "sha256": "69e16c4d2d60299b2f000480cd6df0297f1047a50141cc3916277798c5842bec"
+    },
+    {
+      "name": "胡了卜-游戏内主界面概念图-v4定稿.png",
+      "width": 941,
+      "height": 1672,
+      "format": "png",
+      "sha256": "a4cb8f8f688053f48d160a1eb644125e69410d52513dcf00f4ff18b9764584be"
+    },
+    {
+      "name": "胡了卜-游戏内主界面概念图-玩法模块优化版.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "178192e819cabd777123fb1d1445ef02186d68aa161134edad4740ba1d0cd99b"
+    },
+    {
+      "name": "胡了卜-游戏内主界面概念图-玩法模块优化版v2.png",
+      "width": 941,
+      "height": 1672,
+      "format": "png",
+      "sha256": "614b92c0d99d1fececb5464059d68e2e5f822fe00e45e18952b75415f4bd7d33"
+    },
+    {
+      "name": "胡了卜-游戏内主界面概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "0df7df4dc9d36a3a62412c469bccf3b7c8ae797cd4c79ada2869ed7e176dce57"
+    },
+    {
+      "name": "胡了卜-登录后大厅概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "7a2cfeb6946c121e6e3acc846f0bd48c6a4367401eea5b21d328b622ac995d06"
+    },
+    {
+      "name": "胡了卜-登录页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "3c620cefe6764b452d1d2c5292b0f3d270737d56e34f9392a12292919ddd4897"
+    },
+    {
+      "name": "胡了卜-背景与前景装饰分层素材.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "2439289c031c1f3d84609e42969ecc70665c3eb8e37e79f2f4abba849c21e9cb"
+    },
+    {
+      "name": "胡了卜-萝卜吉祥物透明素材组.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "b52bf196d61a9b03ee217991709217b1e4ff9f3c14d80a7928dccdef474fc472"
+    },
+    {
+      "name": "胡了卜-通关页概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "99758604e0787818105deaa22d07c1f9fd30d8ee67c29839eaebe08e606958c5"
+    },
+    {
+      "name": "胡了卜-通用弹框组件概念图.png",
+      "width": 1152,
+      "height": 2048,
+      "format": "png",
+      "sha256": "081e59c51134c09c4bcc57694392be12898dbb5ba091cae938fbb9ab1833a8c6"
+    },
+    {
+      "name": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "width": 2048,
+      "height": 1536,
+      "format": "png",
+      "sha256": "6e06667c83fddb0b67e4cde9aa31ae7a4567139f71d9725efabb9df32d639ac6"
+    },
+    {
+      "name": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "width": 2048,
+      "height": 1152,
+      "format": "png",
+      "sha256": "0ad69d0f88495dd9c7f9cc3b833f8b94784f0f6cb39a58996864f7dc40783b48"
+    },
+    {
+      "name": "胡了卜-麻将牌透明素材组.png",
+      "width": 2048,
+      "height": 2048,
+      "format": "png",
+      "sha256": "b5254a5518671b33b0eac265b0004f7b33aac90e517f2f353bd15eeceff97edd"
+    }
+  ],
+  "pages": {
+    "login": {
+      "source": "胡了卜-登录页概念图.png",
+      "output": "backgrounds/login.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "lobby": {
+      "source": "胡了卜-登录后大厅概念图.png",
+      "output": "backgrounds/lobby.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "modes": {
+      "source": "胡了卜-模式选择页概念图.png",
+      "output": "backgrounds/modes.png",
+      "width": 853,
+      "height": 1844,
+      "colorType": 2
+    },
+    "map": {
+      "source": "胡了卜-主线地图页概念图.png",
+      "output": "backgrounds/map.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "growth": {
+      "source": "胡了卜-局外成长页概念图.png",
+      "output": "backgrounds/growth.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "collection": {
+      "source": "胡了卜-成就图鉴页概念图.png",
+      "output": "backgrounds/collection.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "event": {
+      "source": "胡了卜-事件选择页概念图.png",
+      "output": "backgrounds/event.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "reward": {
+      "source": "胡了卜-奖励三选一选择页概念图.png",
+      "output": "backgrounds/reward.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "victory": {
+      "source": "胡了卜-通关页概念图.png",
+      "output": "backgrounds/victory.png",
+      "width": 1152,
+      "height": 2048,
+      "colorType": 2
+    },
+    "failure": {
+      "source": "胡了卜-失败页概念图-v2.png",
+      "output": "backgrounds/failure.png",
+      "width": 941,
+      "height": 1672,
+      "colorType": 2
+    },
+    "gameplay": {
+      "source": "胡了卜-游戏内主界面概念图-v4定稿.png",
+      "output": "backgrounds/gameplay.png",
+      "width": 941,
+      "height": 1672,
+      "colorType": 2
+    }
+  },
+  "components": {
+    "frameworkHeader": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 18,
+        "top": 22,
+        "width": 1116,
+        "height": 330
+      },
+      "output": "components/frameworkHeader.png",
+      "width": 1060,
+      "height": 301,
+      "colorType": 6
+    },
+    "frameworkGreenCard": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 32,
+        "top": 388,
+        "width": 390,
+        "height": 220
+      },
+      "output": "components/frameworkGreenCard.png",
+      "width": 348,
+      "height": 188,
+      "colorType": 6
+    },
+    "frameworkLightCard": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 410,
+        "top": 388,
+        "width": 365,
+        "height": 220
+      },
+      "output": "components/frameworkLightCard.png",
+      "width": 336,
+      "height": 182,
+      "colorType": 6
+    },
+    "frameworkLockedCard": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 750,
+        "top": 388,
+        "width": 370,
+        "height": 220
+      },
+      "output": "components/frameworkLockedCard.png",
+      "width": 338,
+      "height": 182,
+      "colorType": 6
+    },
+    "frameworkLongBar": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 32,
+        "top": 632,
+        "width": 1090,
+        "height": 190
+      },
+      "output": "components/frameworkLongBar.png",
+      "width": 1026,
+      "height": 153,
+      "colorType": 6
+    },
+    "frameworkProgress": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 28,
+        "top": 1635,
+        "width": 1096,
+        "height": 125
+      },
+      "output": "components/frameworkProgress.png",
+      "width": 1049,
+      "height": 96,
+      "colorType": 6
+    },
+    "frameworkBottomNav": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 28,
+        "top": 1195,
+        "width": 1096,
+        "height": 270
+      },
+      "output": "components/frameworkBottomNav.png",
+      "width": 1077,
+      "height": 234,
+      "colorType": 6
+    },
+    "cardNormal": {
+      "source": "胡了卜-卡片三态透明素材组.png",
+      "crop": {
+        "left": 80,
+        "top": 360,
+        "width": 610,
+        "height": 1500
+      },
+      "output": "components/cardNormal.png",
+      "width": 543,
+      "height": 1306,
+      "colorType": 6
+    },
+    "cardSelected": {
+      "source": "胡了卜-卡片三态透明素材组.png",
+      "crop": {
+        "left": 710,
+        "top": 360,
+        "width": 610,
+        "height": 1500
+      },
+      "output": "components/cardSelected.png",
+      "width": 601,
+      "height": 1411,
+      "colorType": 6
+    },
+    "cardLocked": {
+      "source": "胡了卜-卡片三态透明素材组.png",
+      "crop": {
+        "left": 1340,
+        "top": 360,
+        "width": 630,
+        "height": 1500
+      },
+      "output": "components/cardLocked.png",
+      "width": 546,
+      "height": 1291,
+      "colorType": 6
+    },
+    "modalCompact": {
+      "source": "胡了卜-通用弹框组件概念图.png",
+      "crop": {
+        "left": 110,
+        "top": 30,
+        "width": 932,
+        "height": 730
+      },
+      "output": "components/modalCompact.png",
+      "width": 932,
+      "height": 730,
+      "colorType": 6
+    },
+    "modalSettings": {
+      "source": "胡了卜-弹框底板透明素材组.png",
+      "crop": {
+        "left": 380,
+        "top": 390,
+        "width": 1290,
+        "height": 1180
+      },
+      "output": "components/modalSettings.png",
+      "width": 1071,
+      "height": 1180,
+      "colorType": 6
+    },
+    "modalResult": {
+      "source": "胡了卜-弹框底板透明素材组.png",
+      "crop": {
+        "left": 300,
+        "top": 1160,
+        "width": 1450,
+        "height": 820
+      },
+      "output": "components/modalResult.png",
+      "width": 1071,
+      "height": 812,
+      "colorType": 6
+    },
+    "rewardIconSet": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": null,
+      "output": "components/rewardIconSet.png",
+      "width": 1816,
+      "height": 1800,
+      "colorType": 6
+    }
+  },
+  "actions": {
+    "normal": {
+      "chi": {
+        "source": "胡了卜-单图-吃按钮-normal.png",
+        "output": "actions/chi-normal.png",
+        "width": 1081,
+        "height": 1082,
+        "colorType": 6
+      },
+      "peng": {
+        "source": "胡了卜-单图-碰按钮-normal.png",
+        "output": "actions/peng-normal.png",
+        "width": 963,
+        "height": 990,
+        "colorType": 6
+      },
+      "gang": {
+        "source": "胡了卜-单图-杠按钮-normal.png",
+        "output": "actions/gang-normal.png",
+        "width": 1206,
+        "height": 1258,
+        "colorType": 6
+      },
+      "bugang": {
+        "source": "胡了卜-单图-补杠按钮-normal.png",
+        "output": "actions/bugang-normal.png",
+        "width": 921,
+        "height": 717,
+        "colorType": 6
+      },
+      "hu": {
+        "source": "胡了卜-单图-胡按钮-normal.webp",
+        "output": "actions/hu-normal.png",
+        "width": 1156,
+        "height": 1338,
+        "colorType": 6
+      }
+    },
+    "pressed": {
+      "chi": {
+        "source": "胡了卜-单图-吃按钮-pressed.png",
+        "output": "actions/chi-pressed.png",
+        "width": 1079,
+        "height": 1085,
+        "colorType": 6
+      },
+      "peng": {
+        "source": "胡了卜-单图-碰按钮-pressed.png",
+        "output": "actions/peng-pressed.png",
+        "width": 821,
+        "height": 838,
+        "colorType": 6
+      },
+      "gang": {
+        "source": "胡了卜-单图-杠按钮-normal.png",
+        "output": "actions/gang-pressed.png",
+        "width": 1206,
+        "height": 1258,
+        "colorType": 6
+      },
+      "bugang": {
+        "source": "胡了卜-单图-补杠按钮-normal.png",
+        "output": "actions/bugang-pressed.png",
+        "width": 921,
+        "height": 717,
+        "colorType": 6
+      },
+      "hu": {
+        "source": "胡了卜-单图-胡按钮-pressed.png",
+        "output": "actions/hu-pressed.png",
+        "width": 1051,
+        "height": 1234,
+        "colorType": 6
+      }
+    },
+    "disabled": {
+      "chi": {
+        "source": "胡了卜-单图-吃按钮-disabled.png",
+        "output": "actions/chi-disabled.png",
+        "width": 1074,
+        "height": 1073,
+        "colorType": 6
+      },
+      "peng": {
+        "source": "胡了卜-单图-碰按钮-normal.png",
+        "output": "actions/peng-disabled.png",
+        "width": 963,
+        "height": 990,
+        "colorType": 6
+      },
+      "gang": {
+        "source": "胡了卜-单图-杠按钮-normal.png",
+        "output": "actions/gang-disabled.png",
+        "width": 1206,
+        "height": 1258,
+        "colorType": 6
+      },
+      "bugang": {
+        "source": "胡了卜-单图-补杠按钮-normal.png",
+        "output": "actions/bugang-disabled.png",
+        "width": 921,
+        "height": 717,
+        "colorType": 6
+      },
+      "hu": {
+        "source": "胡了卜-单图-胡按钮-disabled.png",
+        "output": "actions/hu-disabled.png",
+        "width": 1109,
+        "height": 1304,
+        "colorType": 6
+      }
+    }
+  },
+  "hud": {
+    "level": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 32,
+        "top": 388,
+        "width": 390,
+        "height": 220
+      },
+      "output": "components/frameworkGreenCard.png",
+      "width": 348,
+      "height": 188,
+      "colorType": 6
+    },
+    "score": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 410,
+        "top": 388,
+        "width": 365,
+        "height": 220
+      },
+      "output": "components/frameworkLightCard.png",
+      "width": 336,
+      "height": 182,
+      "colorType": 6
+    },
+    "remaining": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 32,
+        "top": 632,
+        "width": 1090,
+        "height": 190
+      },
+      "output": "components/frameworkLongBar.png",
+      "width": 1026,
+      "height": 153,
+      "colorType": 6
+    },
+    "counter": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 18,
+        "top": 22,
+        "width": 1116,
+        "height": 330
+      },
+      "output": "components/frameworkHeader.png",
+      "width": 1060,
+      "height": 301,
+      "colorType": 6
+    },
+    "currency": {
+      "source": "胡了卜-UI框架组件透明素材组.png",
+      "crop": {
+        "left": 32,
+        "top": 632,
+        "width": 1090,
+        "height": 190
+      },
+      "output": "components/frameworkLongBar.png",
+      "width": 1026,
+      "height": 153,
+      "colorType": 6
+    }
+  },
+  "tools": {
+    "shuffle": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 50,
+        "top": 700,
+        "width": 680,
+        "height": 580
+      },
+      "output": "tools/shuffle.png",
+      "width": 460,
+      "height": 463,
+      "colorType": 6
+    },
+    "vision": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 820,
+        "top": 700,
+        "width": 500,
+        "height": 540
+      },
+      "output": "tools/vision.png",
+      "width": 399,
+      "height": 473,
+      "colorType": 6
+    },
+    "discard": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 1320,
+        "top": 700,
+        "width": 680,
+        "height": 620
+      },
+      "output": "tools/discard.png",
+      "width": 560,
+      "height": 468,
+      "colorType": 6
+    },
+    "undo": {
+      "source": "component-pack-v3/tools/tool-undo.png",
+      "output": "tools/undo.png",
+      "width": 180,
+      "height": 180,
+      "colorType": 6
+    }
+  },
+  "rewardIcons": {
+    "amulet": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 180,
+        "top": 25,
+        "width": 850,
+        "height": 710
+      },
+      "output": "reward-icons/amulet.png",
+      "width": 740,
+      "height": 665,
+      "colorType": 6
+    },
+    "tileBox": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 980,
+        "top": 25,
+        "width": 880,
+        "height": 710
+      },
+      "output": "reward-icons/tileBox.png",
+      "width": 581,
+      "height": 513,
+      "colorType": 6
+    },
+    "shuffle": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 50,
+        "top": 700,
+        "width": 680,
+        "height": 580
+      },
+      "output": "reward-icons/shuffle.png",
+      "width": 460,
+      "height": 463,
+      "colorType": 6
+    },
+    "compass": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 820,
+        "top": 700,
+        "width": 500,
+        "height": 540
+      },
+      "output": "reward-icons/compass.png",
+      "width": 399,
+      "height": 473,
+      "colorType": 6
+    },
+    "coinTiles": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 1320,
+        "top": 700,
+        "width": 680,
+        "height": 620
+      },
+      "output": "reward-icons/coinTiles.png",
+      "width": 560,
+      "height": 468,
+      "colorType": 6
+    },
+    "coinString": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 50,
+        "top": 1330,
+        "width": 620,
+        "height": 700
+      },
+      "output": "reward-icons/coinString.png",
+      "width": 542,
+      "height": 530,
+      "colorType": 6
+    },
+    "mahjongWhirl": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 700,
+        "top": 1330,
+        "width": 620,
+        "height": 650
+      },
+      "output": "reward-icons/mahjongWhirl.png",
+      "width": 611,
+      "height": 540,
+      "colorType": 6
+    },
+    "honorSet": {
+      "source": "胡了卜-奖励道具图标透明素材组.png",
+      "crop": {
+        "left": 1320,
+        "top": 1330,
+        "width": 680,
+        "height": 700
+      },
+      "output": "reward-icons/honorSet.png",
+      "width": 568,
+      "height": 500,
+      "colorType": 6
+    }
+  },
+  "mascot": {
+    "happy": {
+      "source": "胡了卜-萝卜吉祥物透明素材组.png",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "output": "mascot/happy.png",
+      "width": 681,
+      "height": 714,
+      "colorType": 6
+    },
+    "guide": {
+      "source": "胡了卜-萝卜吉祥物透明素材组.png",
+      "crop": {
+        "left": 1024,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "output": "mascot/guide.png",
+      "width": 577,
+      "height": 891,
+      "colorType": 6
+    },
+    "failed": {
+      "source": "胡了卜-萝卜吉祥物透明素材组.png",
+      "crop": {
+        "left": 0,
+        "top": 1024,
+        "width": 1024,
+        "height": 1024
+      },
+      "output": "mascot/failed.png",
+      "width": 505,
+      "height": 691,
+      "colorType": 6
+    },
+    "idle": {
+      "source": "胡了卜-萝卜吉祥物透明素材组.png",
+      "crop": {
+        "left": 1024,
+        "top": 1024,
+        "width": 1024,
+        "height": 1024
+      },
+      "output": "mascot/idle.png",
+      "width": 565,
+      "height": 731,
+      "colorType": 6
+    }
+  },
+  "tiles": {
+    "wan-01": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 62,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-01.png",
+      "width": 162,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-02": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 284,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-02.png",
+      "width": 168,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-03": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 506,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-03.png",
+      "width": 177,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-04": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 728,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-04.png",
+      "width": 187,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-05": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 950,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-05.png",
+      "width": 179,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-06": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1172,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-06.png",
+      "width": 166,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-07": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1394,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-07.png",
+      "width": 190,
+      "height": 301,
+      "colorType": 6
+    },
+    "wan-08": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1616,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-08.png",
+      "width": 190,
+      "height": 302,
+      "colorType": 6
+    },
+    "wan-09": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1838,
+        "top": 150,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/wan-09.png",
+      "width": 127,
+      "height": 301,
+      "colorType": 6
+    },
+    "tiao-01": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 62,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-01.png",
+      "width": 162,
+      "height": 301,
+      "colorType": 6
+    },
+    "tiao-02": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 284,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-02.png",
+      "width": 168,
+      "height": 300,
+      "colorType": 6
+    },
+    "tiao-03": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 506,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-03.png",
+      "width": 177,
+      "height": 300,
+      "colorType": 6
+    },
+    "tiao-04": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 728,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-04.png",
+      "width": 187,
+      "height": 301,
+      "colorType": 6
+    },
+    "tiao-05": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 950,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-05.png",
+      "width": 178,
+      "height": 300,
+      "colorType": 6
+    },
+    "tiao-06": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1172,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-06.png",
+      "width": 166,
+      "height": 301,
+      "colorType": 6
+    },
+    "tiao-07": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1394,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-07.png",
+      "width": 190,
+      "height": 300,
+      "colorType": 6
+    },
+    "tiao-08": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1616,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-08.png",
+      "width": 190,
+      "height": 300,
+      "colorType": 6
+    },
+    "tiao-09": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1838,
+        "top": 585,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tiao-09.png",
+      "width": 127,
+      "height": 301,
+      "colorType": 6
+    },
+    "tong-01": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 62,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-01.png",
+      "width": 162,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-02": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 284,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-02.png",
+      "width": 168,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-03": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 506,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-03.png",
+      "width": 177,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-04": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 728,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-04.png",
+      "width": 187,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-05": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 950,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-05.png",
+      "width": 178,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-06": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1172,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-06.png",
+      "width": 165,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-07": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1394,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-07.png",
+      "width": 190,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-08": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1616,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-08.png",
+      "width": 190,
+      "height": 280,
+      "colorType": 6
+    },
+    "tong-09": {
+      "source": "胡了卜-麻将牌全套-万条筒透明大图.png",
+      "crop": {
+        "left": 1838,
+        "top": 1020,
+        "width": 190,
+        "height": 395
+      },
+      "output": "tiles/tong-09.png",
+      "width": 127,
+      "height": 280,
+      "colorType": 6
+    },
+    "honor-east": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 54,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-east.png",
+      "width": 215,
+      "height": 327,
+      "colorType": 6
+    },
+    "honor-south": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 300,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-south.png",
+      "width": 215,
+      "height": 329,
+      "colorType": 6
+    },
+    "honor-west": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 546,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-west.png",
+      "width": 213,
+      "height": 329,
+      "colorType": 6
+    },
+    "honor-north": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 792,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-north.png",
+      "width": 212,
+      "height": 329,
+      "colorType": 6
+    },
+    "honor-red": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 1038,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-red.png",
+      "width": 213,
+      "height": 329,
+      "colorType": 6
+    },
+    "honor-green": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 1284,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-green.png",
+      "width": 215,
+      "height": 329,
+      "colorType": 6
+    },
+    "honor-white": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 1530,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/honor-white.png",
+      "width": 215,
+      "height": 327,
+      "colorType": 6
+    },
+    "tile-back": {
+      "source": "胡了卜-麻将牌全套-字牌与牌背透明大图.png",
+      "crop": {
+        "left": 1776,
+        "top": 350,
+        "width": 215,
+        "height": 470
+      },
+      "output": "tiles/tile-back.png",
+      "width": 215,
+      "height": 327,
+      "colorType": 6
+    }
+  }
+}
