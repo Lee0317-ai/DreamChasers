@@ -1645,7 +1645,7 @@ export class GameSceneController extends Component {
     this.setGameplayPresentationVisible(false);
     this.drawMetaFlowBackdrop(overlay, layout);
     this.drawMetaFlowSprite(overlay, "EventTitleArt", HULEBU_V3_UI_SPRITES.t291.eventTitle, 195, 112, 260, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "EventTitleText", "关前事件", 195, 116, 220, 30, 21, new Color(255, 238, 190, 255), layout);
+    this.drawMetaFlowLabel(overlay, "EventTitleText", "关前事件", 195, 116, 220, 30, 21, new Color(31, 94, 66, 255), layout);
     this.drawMetaFlowLabel(
       overlay,
       "EventSubtitle",
@@ -2119,11 +2119,11 @@ export class GameSceneController extends Component {
     this.drawMetaFlowBackdrop(overlay, layout);
     this.drawMetaFlowSprite(overlay, "ResultSeal", HULEBU_META_FLOW_UI.result.victorySeal, 195, 226, 124, 124, layout);
     this.drawMetaFlowSprite(overlay, "ResultTitle", HULEBU_META_FLOW_UI.result.victoryTitle, 195, 332, 316, 86, layout, true);
-    this.drawMetaFlowLabel(overlay, "ResultTitleText", `${this.runProfile.displayName}通关`, 195, 332, 276, 34, 21, new Color(255, 239, 194, 255), layout);
+    this.drawMetaFlowLabel(overlay, "ResultTitleText", `${this.runProfile.displayName}通关`, 195, 332, 276, 34, 21, new Color(31, 94, 66, 255), layout);
     this.drawMetaFlowSprite(overlay, "ResultStats", HULEBU_META_FLOW_UI.result.statPlaque, 195, 430, 272, 84, layout);
     this.drawMetaFlowLabel(overlay, "ResultCoins", `铜钱 +${HULEBU_RUN_COMPLETE_META_COIN_REWARD}    奖励 ${this.runRewards.pickedRewards.length}`, 195, 430, 236, 28, 14, new Color(91, 57, 30, 255), layout);
     this.drawMetaFlowSprite(overlay, "ResultRibbon", HULEBU_META_FLOW_UI.result.unlockRibbon, 195, 524, 286, 54, layout, true);
-    this.drawMetaFlowLabel(overlay, "ResultRibbonText", "局外成长资源已经结算", 195, 524, 244, 24, 12, new Color(255, 238, 190, 255), layout);
+    this.drawMetaFlowLabel(overlay, "ResultRibbonText", "局外成长资源已经结算", 195, 524, 244, 24, 12, new Color(94, 59, 31, 255), layout);
     this.drawMetaFlowButton(overlay, "ContinueButton", HULEBU_META_FLOW_UI.result.primaryButton, "回到大厅", 195, 620, 188, 54, () => this.returnToLobby(), layout, true);
     if (!isNewSettlement) {
       this.clearActiveRun();
