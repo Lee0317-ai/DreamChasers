@@ -4704,7 +4704,7 @@ export class GameSceneController extends Component {
       "Count",
       String(tile.count),
       scaleLayoutValue(10, layout.scale),
-      tile.count > 0 ? new Color(255, 239, 194, 255) : new Color(166, 158, 139, 255),
+      tile.count > 0 ? new Color(94, 59, 31, 255) : new Color(166, 158, 139, 255),
       -scaleLayoutValue(14, layout.scale),
     );
     const countTransform = countLabel.node.getComponent(UITransform) ?? countLabel.node.addComponent(UITransform);
