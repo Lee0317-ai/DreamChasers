@@ -4189,7 +4189,7 @@ export class GameSceneController extends Component {
 
     const canvas = game.canvas;
     const gameDiv = document.getElementById("GameDiv");
-    const elements = [canvas, canvas?.parentElement];
+    const elements = [canvas, canvas?.parentElement, gameDiv];
     elements.forEach((element) => {
       if (!element) {
         return;
@@ -4198,44 +4198,11 @@ export class GameSceneController extends Component {
       element.style.setProperty("height", "100%", "important");
       element.style.setProperty("margin", "0", "important");
     });
-    // Keep the authored 390x844 portrait surface proportional in the desktop
-    // Creator preview while still filling a real portrait phone viewport.
-    if (gameDiv) {
-      const host = gameDiv.parentElement;
-      const resizePortraitHost = (): void => {
-        const hostWidth = host?.clientWidth || window.innerWidth;
-        const hostHeight = host?.clientHeight || window.innerHeight;
-        const width = Math.max(1, Math.floor(Math.min(hostWidth, hostHeight * (390 / 844))));
-        const height = Math.max(1, Math.floor(width * (844 / 390)));
-        gameDiv.style.setProperty("width", `${width}px`, "important");
-        gameDiv.style.setProperty("height", `${height}px`, "important");
-      };
-      gameDiv.style.setProperty("flex", "0 0 auto", "important");
-      gameDiv.style.setProperty("max-width", "100%", "important");
-      gameDiv.style.setProperty("max-height", "100%", "important");
-      resizePortraitHost();
-      window.addEventListener("resize", resizePortraitHost);
-      // The engine's resizeWithBrowserSize tracks the full window, which under
-      // a portrait-clamped GameDiv makes the render buffer disagree with the
-      // visible surface. Track the GameDiv box instead so the framebuffer,
-      // the visible size and the CSS surface stay the same portrait ratio.
-      view.resizeWithBrowserSize(false);
-      const syncFrameToGameDiv = (): void => {
-        const frameWidth = gameDiv.clientWidth;
-        const frameHeight = gameDiv.clientHeight;
-        if (frameWidth > 0 && frameHeight > 0) {
-          view.setFrameSize(frameWidth, frameHeight);
-        }
-      };
-      syncFrameToGameDiv();
-      if (typeof ResizeObserver !== "undefined") {
-        const observer = new ResizeObserver(() => syncFrameToGameDiv());
-        observer.observe(gameDiv);
-      } else {
-        window.addEventListener("resize", syncFrameToGameDiv);
-      }
-      return;
-    }
+    // With SHOW_ALL design resolution the engine keeps the whole 390 x 844
+    // authored surface visible on any window shape; the meta-flow backdrop
+    // fills the extra width. Do not clamp GameDiv into a portrait strip here —
+    // the engine sizes the framebuffer from the window, and a CSS-only clamp
+    // would squeeze that buffer instead of cropping it.
     view.resizeWithBrowserSize(true);
   }
 
