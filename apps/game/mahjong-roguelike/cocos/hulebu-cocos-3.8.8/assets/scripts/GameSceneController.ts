@@ -1477,7 +1477,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowSprite(overlay, "ClearSeal", HULEBU_META_FLOW_UI.result.victorySeal, 195, 158, 92, 92, layout);
     this.drawMetaFlowLabel(overlay, "ClearSealText", "胜", 195, 158, 60, 52, 30, new Color(33, 96, 68, 255), layout);
     this.drawMetaFlowSprite(overlay, "ClearTitle", HULEBU_META_FLOW_UI.result.victoryTitle, 195, 256, 300, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "ClearTitleText", title, 195, 256, 260, 30, 19, new Color(255, 238, 190, 255), layout);
+    this.drawMetaFlowLabel(overlay, "ClearTitleText", title, 195, 256, 260, 30, 19, new Color(31, 94, 66, 255), layout);
     this.drawMetaFlowLabel(overlay, "ClearSubtitle", subtitle, 195, 316, 280, 22, 11, new Color(231, 204, 150, 255), layout);
     this.drawMetaFlowSprite(overlay, "ClearStats", HULEBU_META_FLOW_UI.result.statPlaque, 195, 390, 300, 78, layout);
     const statColor = new Color(94, 59, 31, 255);
@@ -1514,7 +1514,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowSprite(overlay, "FailureSeal", HULEBU_META_FLOW_UI.result.failureSeal, 195, 178, 92, 92, layout);
     this.drawMetaFlowLabel(overlay, "FailureSealText", "败", 195, 178, 60, 52, 30, new Color(120, 58, 38, 255), layout);
     this.drawMetaFlowSprite(overlay, "FailureTitle", HULEBU_META_FLOW_UI.result.failureTitle, 195, 278, 300, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "FailureTitleText", "本关失败", 195, 278, 260, 30, 19, new Color(255, 238, 190, 255), layout);
+    this.drawMetaFlowLabel(overlay, "FailureTitleText", "本关失败", 195, 278, 260, 30, 19, new Color(120, 58, 38, 255), layout);
     this.drawMetaFlowLabel(overlay, "FailureSubtitle", "牌槽已满，且没有可用组合或弃牌空间", 195, 344, 310, 22, 11, new Color(231, 204, 150, 255), layout);
     this.drawMetaFlowSprite(overlay, "FailureSuggestion", HULEBU_META_FLOW_UI.result.suggestionPanel, 195, 420, 300, 78, layout, true);
     this.drawMetaFlowLabel(overlay, "FailureSuggestionText", "调整牌序后再试一次", 195, 420, 250, 22, 12, new Color(94, 59, 31, 255), layout);
