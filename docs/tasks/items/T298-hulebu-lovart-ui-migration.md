@@ -71,3 +71,14 @@
 - 正式包验收：build `56ae9387ead7-20261010T041717Z` 通过（sourceState clean、typecheck、5 条 smoke 200）。390x844 逐页截图验收：登录（微信文字可读）、大厅（退出按钮干净）、模式、图鉴、成长、章节地图、流派选择、局内 1-1、新手教学页均无黑边/断裂/拉伸；宽窗口 1280x760 登录和大厅完整居中显示。局内点击入槽、卡槽牌面、余牌计数、教学引导更新均正常。截图存于 tmp/t298/（tmp 不入库）。
 - 验证结果：`hulebu-lovart-ui` 11/11、`mahjong-cocos-project` 52/52、`hulebu-cocos-combo-feedback` 4/4、Cocos tsc 通过。
 - 遗留：事件/奖励/结算页正式包未实机触发（正式包无 debug 跳关，需玩到第 3 关奖励节点），其背景分支与已验收页面共用同一渲染路径；局内牌山偏小偏低的布局调优、card-panel 玉圆钮内无图标，留待后续美术迭代。
+
+## 2026-10-10 下午：正式包自动通关验收（登录→奖励页全链路）
+
+- 新增零依赖 CDP 通关驱动（tmp/pw-acceptance/playthrough.mjs，不入库）：headless Chrome 390x844，通过场景内 GameSceneController 实例驱动真实规则选牌/组合/领奖，自动打穿第 1-3 关（碰/吃/杠教学）并到达第 3 关后的奖励三选一页面。
+- 验收新覆盖：通关结算页、奖励三选一（含选中态、已选择提示、确认后进入第 4 关）。过程中 solver 触发过满槽救场、撤回、洗牌、河牌弃牌和残局收官，机制均正常响应。
+- 新发现并修复三个真实 UI 缺陷：
+  1. 通关/失败页横幅标题文字为浅金色 (255,238,190)，印在奶油色横幅图上不可读，改深绿/深棕。
+  2. 奖励页确认按钮无图案：Lovart Catalog 的 buttons.primary/secondary/compact 与 panels.card 指向不存在的 `components/greenCard|lightCard|longBar`，实际文件名是 `frameworkGreenCard|frameworkLightCard|frameworkLongBar`；修复后确认按钮显示绿色玉质底图。
+  3. 奖励页“三选一”副标题被标题牌遮挡半行，y 从 150 上移到 172。
+- 新补契约测试：Lovart Catalog 所有 sprite 路径必须解析到真实 PNG（防止再次出现同名不同款的引用漂移），12/12 通过。
+- 遗留：事件页与整局结算页正式包端对端未走到（事件在第 6 关前，solver 未过第 4 关胡教学——胡需要 3+3+2 构造，超出贪心 solver 能力）；奖励卡片奖励名文字与卡片装饰横带轻微重叠（可读，待美术对底图校准）；T299 实体手机听感未验。

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>胡了卜完成路线 · 差距分析与修订 roadmap（2026-10-10）</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 0; background: #f6f2e8; color: #2d2418; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 36px 0 10px; border-left: 4px solid #2a8667; padding-left: 10px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .meta { color: #6b5b40; font-size: 13px; margin-bottom: 24px; }
+  table { border-collapse: collapse; width: 100%; background: #fffdf6; font-size: 13.5px; }
+  th, td { border: 1px solid #ddd2b8; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #efe6cf; }
+  .ok { color: #1f7a4d; font-weight: 600; }
+  .warn { color: #b25e09; font-weight: 600; }
+  .bad { color: #b02a20; font-weight: 600; }
+  .card { background: #fffdf6; border: 1px solid #ddd2b8; border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #e7ddc4; margin-right: 6px; }
+  .tag.p0 { background: #f3d1c8; } .tag.p1 { background: #f7e6bd; } .tag.p2 { background: #dce8d4; }
+  code { background: #eee5ce; padding: 0 4px; border-radius: 4px; font-size: 12.5px; }
+  ul { margin: 6px 0; padding-left: 20px; } li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>胡了卜「完成整个游戏」差距分析与修订路线</h1>
+<p class="meta">2026-10-10 · Lee · 输入：T167–T299 完成记录、T298 正式包逐页验收、2026-07-30 M2 纵切计划 · 输出：收口路线与任务拆分建议</p>
+
+<h2>1. 现状盘点（Cocos 正式工程实际已具备）</h2>
+<table>
+<tr><th>层</th><th>内容</th><th>状态</th></tr>
+<tr><td>玩法规则</td><td>手动吃/碰/杠/补杠/胡、8 格主槽、备用槽、有限牌河、明碰区、残局收官、Graph 牌山生成器（9 模板）、遮挡解锁</td><td class="ok">完成，测试覆盖</td></tr>
+<tr><td>内容</td><td>20 关主线（第 10 关终局试炼、第 20 关胡了卜王）、奖励节点 6 个、特殊事件池、无尽/每日/高阶周目、成就 8 项、局外成长 6 轴、开局流派 6 种</td><td class="ok">完成，数值冻结在 T185 进行中</td></tr>
+<tr><td>局外</td><td>登录/游客、大厅、模式选择、章节地图、成长、图鉴、铜钱资产、本地+账号存档、活跃本轮恢复</td><td class="ok">完成</td></tr>
+<tr><td>表现</td><td>Lovart 全套 UI（T298 已逐页验收 390×844 + 宽窗口）、青瓷牌面、T296 胡杠反馈动画</td><td class="ok">完成，事件/奖励/结算页实机补验中</td></tr>
+<tr><td>音频</td><td>AudioService + Cocos 驱动 + 13 个<b>临时合成</b> WAV + 成功动作接线</td><td class="warn">链路完成，音色是临时的</td></tr>
+<tr><td>发布</td><td>Web Mobile 正式包（精确提交门禁 + smoke）</td><td class="warn">仅 Web；微信小游戏未做</td></tr>
+</table>
+
+<h2>2. 与"可发布完成"的差距</h2>
+<div class="card"><span class="tag p0">P0</span><b>验收收口</b>：T298 事件/奖励/结算页实机验收；T299 实体手机听感。不关掉这两项，后面所有工作都建在未验收地基上。</div>
+<div class="card"><span class="tag p0">P0</span><b>M2 计划修订</b>：2026-07-30 计划要求"重写 3781 行 Controller、换四 Scene + 15 Prefab"，但 T258–T299 已把局外 UI、音频、动画全部做进现有架构，Controller 现在 5600+ 行且承载着已验收的功能。<b>按原计划执行等于推翻三个月的已验收工作。</b>建议把 M2 修订为"增量收口"：保留现有单场景架构，只补它真正缺的——检查点精确恢复（batch 4 思路）、Boot 启动校验、Result 独立结算页可留可不留。</div>
+<div class="card"><span class="tag p1">P1</span><b>正式音频</b>：替换 13 个临时 WAV 为正式 BGM/音效（同 key 替换 + manifest/hash 更新即可，链路已就绪）。</div>
+<div class="card"><span class="tag p1">P1</span><b>数值冻结收尾</b>：T185 进行中，主线后半程和长跑节奏还剩若干刀。</div>
+<div class="card"><span class="tag p2">P2</span><b>微信小游戏发布</b>：构建目标切换、微信 SDK 登录/分享/广告、真机测试。规范明确这是 M5，且当前验收口径就是微信小程序竖屏体验。</div>
+<div class="card"><span class="tag p2">P2</span><b>美术迭代</b>：局内牌山在圆桌上偏小偏低、card-panel 玉圆钮内无图标、禁用态动作按钮对比度。</div>
+
+<h2>3. 建议执行顺序（每一步都是独立任务，可验收、可回退）</h3>
+<table>
+<tr><th>#</th><th>任务</th><th>产出</th><th>依赖</th></tr>
+<tr><td>1</td><td>T298/T299 验收收口（正式包玩通到奖励/事件/结算，实机听感）</td><td>两个待验收任务关闭</td><td>无，<b>本轮已开始</b></td></tr>
+<tr><td>2</td><td>M2 计划修订登记（把"推翻式纵切"改成"增量收口"）</td><td>修订后的实施计划 + 新任务 ID</td><td>Lee 确认本路线</td></tr>
+<tr><td>3</td><td>T185 数值冻结完成</td><td>Web + Cocos 共用配置定稿</td><td>1</td></tr>
+<tr><td>4</td><td>正式音频替换</td><td>正式 BGM/音效包</td><td>1（链路已就绪）</td></tr>
+<tr><td>5</td><td>微信小游戏发布通道</td><td>微信开发者工具可跑包</td><td>1–4 全部冻结后</td></tr>
+</table>
+
+<h2>4. 明确不做</h2>
+<ul>
+<li>不按 2026-07-30 M2 计划推翻现有单场景 Controller 架构重写四 Scene。</li>
+<li>不做横屏适配（Lee 已确认横屏非目标）。</li>
+<li>不在音频/内容冻结前接微信 SDK。</li>
+<li>不给失败态重新加结算分析页（已有明确回退口径）。</li>
+</ul>
+</main>
+</body>
+</html>
