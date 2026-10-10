@@ -15,3 +15,4 @@
 - 验证结果：`hulebu-lovart-ui` 6/6、`hulebu-cocos-combo-feedback` 4/4、Cocos TypeScript 检查和生成器重建均通过；`mahjong-cocos-project` 仍有 1 个既有 T291 布局正文断言失败。
 - 遗留问题：`npm run game:hulebu:verify-build` 仍被 dirty-input 门禁拦截，正式包和浏览器逐页验收待干净提交快照后执行。Cocos `node:fs` 与 Vitest runtime 报错对应的资源树污染已移除；T291 布局断言已修正并通过。
 - 下一步：保留前置任务改动，待干净提交快照后执行正式包与视口验收。
+- 2026-10-10 续领：Lee 完成正式包构建与逐页截图验收。定位构建失败根因为本机 `ELECTRON_RUN_AS_NODE=1` 泄漏进 Creator 子进程（构建需 `env -u ELECTRON_RUN_AS_NODE` 前缀）。修复局外背景错误落到 loading 烘焙白条图、secondaryButton 错指 entry-bar 白圈、微信登录白字不可读、FIXED_WIDTH 宽屏裁切四处问题。文件范围追加 settings/v2/packages/project.json 与 packages/shared/src/mahjong-cocos-project.test.ts。正式包 build 56ae9387ead7-20261010T041717Z 通过；390x844 与 1280x760 逐页截图验收通过；专项测试 67/67、Cocos tsc 通过。事件/奖励/结算页待实机玩到对应节点后补验。

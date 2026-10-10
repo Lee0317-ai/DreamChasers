@@ -59,3 +59,15 @@
 - Cocos 加载错误修复：已将含 `node:fs`、`node:path`、`node:crypto` 的 Lovart 资源生成器移出 `assets/resources`，迁移到 `apps/game/mahjong-roguelike/scripts/generate-hulebu-lovart-ui-assets.cjs`，并将输出根目录显式指回 Cocos 资源目录；新增资产契约扫描，禁止 Cocos `assets` 内出现 Node/Vitest 工具脚本。
 - 本次验证：生成器可重新产出 11 个页面背景、14 个组件和 35 个麻将牌资源；`hulebu-lovart-ui` 6/6、组合反馈 4/4、Cocos TypeScript 检查通过。
 - 下一步：待工作区形成正式提交快照后，重跑 production build、390x844 和宽窗口逐页验收。
+
+## 2026-10-10 验收修复与正式包逐页验收
+
+- 构建卡点定位：本机 shell 环境里 `ELECTRON_RUN_AS_NODE=1` 泄漏进 Creator 子进程，把 Creator 当成 Node 运行，导致 `--project` 报 bad option、构建产物为空。构建命令需用 `env -u ELECTRON_RUN_AS_NODE` 前缀运行；这不是仓库代码问题。
+- 修复一（背景分支）：`resolveMetaFlowBackgroundSprite` 之前只处理 title/lobby/map/cleared/failed/playing，模式、图鉴、成长、事件、奖励、高阶、流派页全部落到 `backgrounds/loading`；loading 图底部烘焙了一根白色进度条，与页面底部“返回大厅”按钮叠加成断裂白条。现已按 phase 分别路由到玉桌纯背景（V3 catalog 的 modes/collection/growth/event/reward 键），loading 图不再进入交互页面；宽屏填充色同步改为米色 (240,232,212)。
+- 修复二（secondaryButton 回归）：今天 0a1d9dff 把 `jadeTable.secondaryButton` 改成 `t293-lobby/entry-bar`（全宽横条带左圆圈右箭头），70x30“退出”和次级按钮被压出白圈。已恢复为 `t291-jade-table/button-secondary` 干净按钮；四个“返回大厅”仍保留 `lobby.entryBar` 横条设计（168x46 下完整可读）。
+- 修复三（微信登录文字）：奶油色按钮图上用近白色 PRIMARY_TEXT 导致文字不可读，改为深绿 TITLE。
+- 修复四（宽屏裁切）：工程 `designResolution` 未显式声明适配，Creator 3.8 默认产出 FIXED_WIDTH（policy 4），宽窗口可见区域被裁成 390x232，标题和底部按钮丢失；同时 T065 遗留的 GameDiv CSS 竖条与引擎按窗口渲染的缓冲不一致造成二次压缩。已把 `settings/v2/packages/project.json` 改为 fitWidth+fitHeight（SHOW_ALL），并移除 GameDiv 竖条 clamp，宽屏下完整 390x844 构图居中、两侧由 cover 背景填充，无黑边无变形。
+- 文件范围追加：`settings/v2/packages/project.json`（适配策略修复必需，属 RELEASE_SOURCE_INPUTS）、`packages/shared/src/mahjong-cocos-project.test.ts`（同步适配断言）。
+- 正式包验收：build `56ae9387ead7-20261010T041717Z` 通过（sourceState clean、typecheck、5 条 smoke 200）。390x844 逐页截图验收：登录（微信文字可读）、大厅（退出按钮干净）、模式、图鉴、成长、章节地图、流派选择、局内 1-1、新手教学页均无黑边/断裂/拉伸；宽窗口 1280x760 登录和大厅完整居中显示。局内点击入槽、卡槽牌面、余牌计数、教学引导更新均正常。截图存于 tmp/t298/（tmp 不入库）。
+- 验证结果：`hulebu-lovart-ui` 11/11、`mahjong-cocos-project` 52/52、`hulebu-cocos-combo-feedback` 4/4、Cocos tsc 通过。
+- 遗留：事件/奖励/结算页正式包未实机触发（正式包无 debug 跳关，需玩到第 3 关奖励节点），其背景分支与已验收页面共用同一渲染路径；局内牌山偏小偏低的布局调优、card-panel 玉圆钮内无图标，留待后续美术迭代。
