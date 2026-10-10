@@ -4627,7 +4627,7 @@ export class GameSceneController extends Component {
       "Title",
       "记牌器",
       scaleLayoutValue(14, layout.scale),
-      new Color(250, 226, 171, 255),
+      new Color(94, 59, 31, 255),
       scaleLayoutValue(98, layout.scale),
     );
 
