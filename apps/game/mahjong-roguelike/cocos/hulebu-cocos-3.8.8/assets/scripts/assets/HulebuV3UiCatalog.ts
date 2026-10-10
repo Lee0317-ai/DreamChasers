@@ -60,7 +60,7 @@ export const HULEBU_V3_UI_SPRITES = {
     // These assets match the existing meta-flow layout and text safe areas.
     background: sprite("t291-jade-table/background"),
     primaryButton: sprite("t291-jade-table/button-primary"),
-    secondaryButton: sprite("t293-lobby/entry-bar"),
+    secondaryButton: sprite("t291-jade-table/button-secondary"),
     cardPanel: sprite("t291-jade-table/card-panel"),
     currencyPlaque: sprite("component-pack-v3/hud/currency-plaque"),
     bottomNav: sprite("component-pack-v3/panels/bottom-nav-frame"),

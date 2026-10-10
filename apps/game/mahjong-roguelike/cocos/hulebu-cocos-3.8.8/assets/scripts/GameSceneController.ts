@@ -1832,7 +1832,7 @@ export class GameSceneController extends Component {
       layout,
       HULEBU_META_FLOW_PRIMARY,
       HULEBU_META_FLOW_PRIMARY,
-      HULEBU_META_FLOW_PRIMARY_TEXT,
+      HULEBU_META_FLOW_TITLE,
       17,
     );
     this.applyMetaFlowArt(wechatLogin, HULEBU_V3_UI_SPRITES.t291.loginWechat, false);
@@ -3747,7 +3747,22 @@ export class GameSceneController extends Component {
     if (this.gamePhase === "playing") {
       return HULEBU_V3_UI_SPRITES.backgrounds.gameplay;
     }
-    return HULEBU_V3_UI_SPRITES.backgrounds.loading;
+    if (this.gamePhase === "collection") {
+      return HULEBU_V3_UI_SPRITES.backgrounds.collection;
+    }
+    if (this.gamePhase === "meta") {
+      return HULEBU_V3_UI_SPRITES.backgrounds.growth;
+    }
+    if (this.gamePhase === "event") {
+      return HULEBU_V3_UI_SPRITES.backgrounds.event;
+    }
+    if (this.gamePhase === "reward") {
+      return HULEBU_V3_UI_SPRITES.backgrounds.reward;
+    }
+    // Modes, advanced, advancedAbility and archetype menus share the plain
+    // jade-table backdrop; the loading artwork bakes a progress bar into the
+    // bottom of the frame and must not leak into interactive pages.
+    return HULEBU_V3_UI_SPRITES.backgrounds.modes;
   }
 
   private resolveMetaFlowBackdropColor(): Color {
@@ -3755,6 +3770,17 @@ export class GameSceneController extends Component {
       return new Color(240, 232, 212, 255);
     }
     if (this.gamePhase === "reward") {
+      return new Color(240, 232, 212, 255);
+    }
+    if (
+      this.gamePhase === "modes" ||
+      this.gamePhase === "collection" ||
+      this.gamePhase === "meta" ||
+      this.gamePhase === "event" ||
+      this.gamePhase === "advanced" ||
+      this.gamePhase === "advancedAbility" ||
+      this.gamePhase === "archetype"
+    ) {
       return new Color(240, 232, 212, 255);
     }
     if (this.gamePhase === "cleared" || this.gamePhase === "failed") {

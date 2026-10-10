@@ -49,7 +49,7 @@ describe("hulebu Lovart UI asset contract", () => {
   });
   test("uses a single horizontal panel for meta-flow cards", () => {
     expect(HULEBU_V3_UI_SPRITES.jadeTable.cardPanel).toBe("ui/hulebu/t291-jade-table/card-panel/spriteFrame");
-    expect(HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton).toBe("ui/hulebu/t293-lobby/entry-bar/spriteFrame");
+    expect(HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton).toBe("ui/hulebu/t291-jade-table/button-secondary/spriteFrame");
   });
   test("uses the verified lobby entry bar for menu back actions", () => {
     const controller = fs.readFileSync(controllerPath, "utf8");
