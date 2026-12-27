@@ -9,7 +9,7 @@ import type { HulebuOpenMeldNodeModel, HulebuRiverNodeModel } from "./contracts/
 import { HulebuTileSpriteCatalog } from "./assets/HulebuTileSpriteCatalog";
 import { safeApplySpriteFrame } from "./utils/HulebuSpriteSafety";
 import { resolveHulebuPortraitZones } from "./bootstrap/HulebuPortraitLayout";
-import { HULEBU_V3_UI_SPRITES } from "./assets/HulebuV3UiCatalog";
+import { HULEBU_SEASIDE_UI_SPRITES } from "./assets/HulebuSeasideUiCatalog";
 
 const { ccclass, property } = _decorator;
 const MELD_WIDTH = 82;
@@ -19,13 +19,14 @@ const MELD_TILE_WIDTH = 19;
 const MELD_TILE_HEIGHT = 27;
 const MELD_ENTRY_WIDTH = 122;
 const MELD_ENTRY_HEIGHT = 36;
-const PANEL_FILL = new Color(248, 238, 220, 242);
-const PANEL_STROKE = new Color(188, 146, 86, 235);
-const PANEL_EMPTY_FILL = new Color(110, 88, 66, 165);
+// T314 薄荷海风令牌: cream 面板 + ink 描边,徽章珊瑚红,深色衬底用 sea-deep。
+const PANEL_FILL = new Color(255, 243, 220, 255);
+const PANEL_STROKE = new Color(59, 42, 32, 255);
+const PANEL_EMPTY_FILL = new Color(242, 216, 164, 255);
 const DISCARD_SELECTION_STROKE = new Color(241, 181, 55, 255);
-const BADGE_FILL = new Color(43, 117, 89, 240);
+const BADGE_FILL = new Color(240, 74, 62, 240);
 const BADGE_TEXT = new Color(255, 248, 236, 255);
-const LABEL_TEXT = new Color(56, 42, 30, 255);
+const LABEL_TEXT = new Color(59, 42, 32, 255);
 
 @ccclass("MeldRiverLayerBinder")
 export class MeldRiverLayerBinder extends Component {
@@ -52,7 +53,7 @@ export class MeldRiverLayerBinder extends Component {
   }
 
   private applyOpenMelds(openMelds: HulebuOpenMeldNodeModel[], layout: ReturnType<typeof resolveHulebuRuntimeLayout>): void {
-    const y = resolveHulebuPortraitZones(layout).meldY;
+    const y = resolveHulebuPortraitZones(layout).riverY;
     const visibleMelds = openMelds.slice(0, 4);
     this.openMeldCount = visibleMelds.length;
     const totalWidth = visibleMelds.length * MELD_WIDTH + Math.max(0, visibleMelds.length - 1) * GAP;
@@ -103,17 +104,17 @@ export class MeldRiverLayerBinder extends Component {
     );
     const graphics = entry.getComponent(Graphics) ?? entry.addComponent(Graphics);
     graphics.clear();
-    graphics.fillColor = new Color(7, 64, 50, 242);
+    graphics.fillColor = PANEL_FILL;
     graphics.strokeColor = PANEL_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
     graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
     graphics.fill();
     graphics.stroke();
     const label = this.ensureLabel(entry, "Label");
-    label.string = `已碰牌池 ${meldCount}  ${this.meldPoolExpanded ? "收起" : "展开"}`;
-    label.fontSize = scaleLayoutValue(11, layout.scale);
+    label.string = `明牌 ${meldCount} · ${this.meldPoolExpanded ? "收起" : "展开"}`;
+    label.fontSize = scaleLayoutValue(14, layout.scale);
     label.lineHeight = scaleLayoutValue(14, layout.scale);
-    label.color = new Color(250, 226, 171, 255);
+    label.color = LABEL_TEXT;
     label.node.getComponent(UITransform)?.setContentSize(transform.width, transform.height);
 
     entry.getComponent(Button) ?? entry.addComponent(Button);
@@ -125,7 +126,7 @@ export class MeldRiverLayerBinder extends Component {
     this.meldPoolExpanded = !this.meldPoolExpanded;
     const entryLabel = this.node.getChildByName("OpenMeldPoolEntry")?.getComponentInChildren(Label);
     if (entryLabel) {
-      entryLabel.string = `已碰牌池 ${this.openMeldCount}  ${this.meldPoolExpanded ? "收起" : "展开"}`;
+      entryLabel.string = `明牌 ${this.openMeldCount} · ${this.meldPoolExpanded ? "收起" : "展开"}`;
     }
     const panel = this.node.getChildByName("OpenMeldPoolBackdrop");
     if (panel) {
@@ -156,7 +157,7 @@ export class MeldRiverLayerBinder extends Component {
     const graphics = panel.getComponent(Graphics) ?? panel.addComponent(Graphics);
     panel.getComponent(BlockInputEvents) ?? panel.addComponent(BlockInputEvents);
     graphics.clear();
-    graphics.fillColor = new Color(7, 64, 50, 224);
+    graphics.fillColor = new Color(20, 80, 96, 224);
     graphics.strokeColor = PANEL_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
     graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
@@ -187,7 +188,7 @@ export class MeldRiverLayerBinder extends Component {
     const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
     artNode.active = false;
-    resources.load(HULEBU_V3_UI_SPRITES.playfield.meldPool, SpriteFrame, (error, spriteFrame) => {
+    resources.load(HULEBU_SEASIDE_UI_SPRITES.board.meldPool, SpriteFrame, (error, spriteFrame) => {
       if (error || !spriteFrame || !safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
         return;
       }
@@ -200,10 +201,31 @@ export class MeldRiverLayerBinder extends Component {
     const y = resolveHulebuPortraitZones(layout).riverY;
     const occupiedCount = riverNodes.filter((river) => river.occupied).length;
     this.drawRiverStatus(y, occupiedCount, riverNodes.length, layout);
-    this.riverNodes.forEach((node) => {
-      node.active = false;
+    const s = (value: number) => scaleLayoutValue(value, layout.scale);
+    this.riverNodes.forEach((node, index) => { node.active = index < riverNodes.length; });
+    riverNodes.forEach((river, index) => {
+      const node = this.riverNodes[index] ?? this.ensureNode("River", index, 28, 38, layout.scale);
+      this.riverNodes[index] = node;
+      node.name = river.name;
+      node.active = true;
+      node.setPosition(new Vec3(centerLayoutX(layout.width - s(22 + (riverNodes.length - 1 - index) * 31), layout), centerLayoutY(y, layout), 1));
+      const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+      graphics.clear();
+      graphics.fillColor = PANEL_EMPTY_FILL;
+      graphics.strokeColor = PANEL_STROKE;
+      graphics.lineWidth = s(1);
+      graphics.roundRect(-s(14), -s(19), s(28), s(38), s(5));
+      graphics.fill();
+      graphics.stroke();
+      const label = this.ensureLabel(node, "FallbackLabel");
+      label.string = river.label ?? "";
+      label.fontSize = s(12);
+      label.color = LABEL_TEXT;
+      label.node.active = river.occupied;
+      const art = this.ensureTileArtNode(node, "RiverTile", 0, 26, 36, layout.scale);
+      this.applyTileSprite(art, river.prefabKey, river.label ?? "", layout.scale, label);
+      label.node.active = river.occupied && !art.active;
     });
-
   }
 
   private drawRiverStatus(
@@ -219,17 +241,17 @@ export class MeldRiverLayerBinder extends Component {
     }
     status.active = true;
     status.setPosition(new Vec3(
-      centerLayoutX(layout.width / 2, layout),
-      centerLayoutY(y + scaleLayoutValue(43, layout.scale), layout),
+      centerLayoutX(layout.width - scaleLayoutValue(113, layout.scale), layout),
+      centerLayoutY(y, layout),
       1,
     ));
     const transform = status.getComponent(UITransform) ?? status.addComponent(UITransform);
-    transform.setContentSize(scaleLayoutValue(228, layout.scale), scaleLayoutValue(26, layout.scale));
+    transform.setContentSize(scaleLayoutValue(82, layout.scale), scaleLayoutValue(38, layout.scale));
     const graphics = status.getComponent(Graphics) ?? status.addComponent(Graphics);
     graphics.clear();
     graphics.fillColor = this.discardSelectionActive
-      ? new Color(116, 76, 25, 244)
-      : new Color(7, 64, 50, 230);
+      ? new Color(255, 231, 204, 255)
+      : PANEL_FILL;
     graphics.strokeColor = this.discardSelectionActive ? DISCARD_SELECTION_STROKE : PANEL_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
     graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
@@ -238,11 +260,11 @@ export class MeldRiverLayerBinder extends Component {
 
     const label = this.ensureLabel(status, "Label");
     label.string = this.discardSelectionActive
-      ? `河牌救场 ${occupiedCount}/${capacity} · 点下方手牌移入河牌格`
-      : `河牌救场 ${occupiedCount}/${capacity} · 点右侧“弃牌”后选择`;
-    label.fontSize = scaleLayoutValue(9, layout.scale);
+      ? `选手牌入河\n${occupiedCount}/${capacity}`
+      : `牌河 ${occupiedCount}/${capacity}`;
+    label.fontSize = scaleLayoutValue(13, layout.scale);
     label.lineHeight = scaleLayoutValue(13, layout.scale);
-    label.color = new Color(255, 237, 191, 255);
+    label.color = LABEL_TEXT;
     label.node.getComponent(UITransform)?.setContentSize(transform.width, transform.height);
   }
 
@@ -352,6 +374,8 @@ export class MeldRiverLayerBinder extends Component {
     const sprite = tileNode.getComponent(Sprite) ?? tileNode.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
     sprite.spriteFrame = null;
+    this.pendingSpriteKeys.set(tileNode, prefabKey ?? "");
+    tileNode.active = false;
 
     if (!prefabKey) {
       tileNode.active = false;
@@ -360,7 +384,6 @@ export class MeldRiverLayerBinder extends Component {
       return;
     }
 
-    this.pendingSpriteKeys.set(tileNode, prefabKey);
     this.tileSpriteCatalog.loadTileSpriteFrame(prefabKey, (spriteFrame: SpriteFrame | null) => {
       if (this.pendingSpriteKeys.get(tileNode) !== prefabKey) {
         return;

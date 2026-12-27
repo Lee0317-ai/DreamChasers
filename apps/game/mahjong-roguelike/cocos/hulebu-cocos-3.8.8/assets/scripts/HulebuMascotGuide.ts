@@ -1,5 +1,5 @@
 import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, tween, UITransform, Vec3 } from "cc";
-import { HULEBU_V3_UI_SPRITES } from "./assets/HulebuV3UiCatalog";
+import { HULEBU_SEASIDE_UI_SPRITES } from "./assets/HulebuSeasideUiCatalog";
 import { centerLayoutX, centerLayoutY, resolveHulebuRuntimeLayout, scaleLayoutValue } from "./bootstrap/HulebuSampleSceneModel";
 
 const { ccclass } = _decorator;
@@ -7,11 +7,11 @@ const { ccclass } = _decorator;
 export type HulebuMascotState = "idle" | "guide" | "think" | "happy" | "failed";
 
 const MASCOT_SPRITES: Record<HulebuMascotState, string> = {
-  idle: HULEBU_V3_UI_SPRITES.mascot.idle,
-  guide: HULEBU_V3_UI_SPRITES.mascot.guide,
-  think: HULEBU_V3_UI_SPRITES.mascot.think,
-  happy: HULEBU_V3_UI_SPRITES.mascot.happy,
-  failed: HULEBU_V3_UI_SPRITES.mascot.failed,
+  idle: HULEBU_SEASIDE_UI_SPRITES.mascot.main,
+  guide: HULEBU_SEASIDE_UI_SPRITES.mascot.main,
+  think: HULEBU_SEASIDE_UI_SPRITES.mascot.main,
+  happy: HULEBU_SEASIDE_UI_SPRITES.mascot.main,
+  failed: HULEBU_SEASIDE_UI_SPRITES.mascot.failed,
 };
 
 @ccclass("HulebuMascotGuide")
@@ -97,7 +97,8 @@ export class HulebuMascotGuide extends Component {
     this.bubbleLabel.verticalAlign = Label.VerticalAlign.CENTER;
     this.bubbleLabel.enableWrapText = true;
     this.bubbleLabel.overflow = Label.Overflow.SHRINK;
-    this.bubbleLabel.color = new Color(92, 58, 40, 255);
+    // T316: 气泡换海风湖水蓝胶囊,文字用奶油色保持对比。
+    this.bubbleLabel.color = new Color(255, 243, 220, 255);
     const graphics = this.bubbleNode.getComponent(Graphics) ?? this.bubbleNode.addComponent(Graphics);
     graphics.clear();
     graphics.fillColor = new Color(255, 247, 236, 245);
@@ -117,7 +118,7 @@ export class HulebuMascotGuide extends Component {
     this.bubbleArt.setSiblingIndex(0);
     const bubbleSprite = this.bubbleArt.getComponent(Sprite) ?? this.bubbleArt.addComponent(Sprite);
     bubbleSprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    resources.load(HULEBU_V3_UI_SPRITES.t291.bubbleTop, SpriteFrame, (error, spriteFrame) => {
+    resources.load(HULEBU_SEASIDE_UI_SPRITES.misc.toast, SpriteFrame, (error, spriteFrame) => {
       if (error || !spriteFrame || !this.bubbleArt?.isValid) return;
       bubbleSprite.spriteFrame = spriteFrame;
       this.bubbleArt.active = true;

@@ -1,0 +1,28 @@
+# T307：胡了卜 C 版贴纸风设计令牌与组件包
+
+- 任务编号：T307
+- 负责人：Lee
+- 日期：2026-11-25
+- 优先级：P1
+- 状态：进行中
+- 依赖：方向已选定 C 潮流贴纸（见 docs/modules/mahjong-roguelike/ui-refresh-20261125/directions.html）
+- 目标：产出 C 版统一设计令牌与首批组件包（按钮/卡片/面板/HUD/工具/动作钮/托盘/桌面/吉祥物/toast），全部无字透明底图，接入独立 Sticker Catalog 并配契约测试。不做任何运行时接线。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/sticker-20261125/**（AI 原始图归档）
+  - apps/game/mahjong-roguelike/scripts/generate-hulebu-sticker-ui-assets.cjs（新增）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/sticker-20261125/**（新增）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuStickerUiCatalog.ts（新增）
+  - packages/shared/src/hulebu-sticker-ui.test.ts（新增）
+  - T307 任务/领取分片、NEXT_ID、CHANGE_INTAKE、模块 PROGRESS、当天进展与完成记录
+- 禁止修改文件：GameSceneController.ts 及一切运行时接线（属 T301/后续任务）、规则/存档/音频、其他 UI 资源目录、发布包；不提交、不推送。
+- 验收标准：
+  - 组件包覆盖按钮、卡片、面板、牌匾、徽章、记牌器面板、工具钮、动作钮（碰/吃/杠/胡底色）、手牌托盘、桌面、吉祥物、toast。
+  - 全部为无字底图（图标符号允许），中文一律引擎 Label 渲染。
+  - Sticker Catalog 每个键解析到真实 PNG，契约测试通过；生成器双次运行产物一致。
+- 验证命令：
+  - node apps/game/mahjong-roguelike/scripts/generate-hulebu-sticker-ui-assets.cjs（×2 + hash 对比）
+  - npm exec -w packages/shared vitest -- run hulebu-sticker-ui
+  - npm exec -w packages/shared vitest -- run mahjong-cocos-project
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check

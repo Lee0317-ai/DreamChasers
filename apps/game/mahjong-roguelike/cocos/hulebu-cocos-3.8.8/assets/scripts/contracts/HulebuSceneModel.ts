@@ -17,6 +17,7 @@ export interface HulebuBoardNodeModel {
   sourcePackage?: string;
   stackDepth?: number;
   visualScale?: number;
+  fittedStack?: boolean;
   displayZone?: "mountain" | "loose";
 }
 
@@ -83,6 +84,7 @@ export interface HulebuHudModel {
   toolText: string;
   tileCounter: HulebuTileCounterModel;
   bossText?: string;
+  bossProgress?: { count: string; lines: string[] };
 }
 
 export interface HulebuCocosSceneModel {

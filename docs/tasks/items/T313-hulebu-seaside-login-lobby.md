@@ -1,0 +1,24 @@
+# T313：胡了卜薄荷海风登录与大厅换皮
+
+- 任务编号：T313
+- 负责人：Lee
+- 日期：2026-12-16
+- 优先级：P1
+- 状态：已完成
+- 依赖：T312（组件包与 Seaside Catalog）
+- 目标：局外 meta-flow 页面（登录、大厅、模式、主线地图、成长、图鉴、高阶等共用 Catalog 的页面）整体从 qcartoon 切换到海风组件；背景解析器登录/大厅接海风场景背景；把 11-26 贴纸→qcartoon 迁移遗留的 3 条陈旧断言（hulebu-lovart-ui 2 条、hulebu-sticker-ui 1 条）同步更新到海风并恢复全绿。保留登录流程、存档与点击行为，牌面 tiles-v3 不动，局内不动。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts（局外 Catalog 引用与背景解析器）
+  - packages/shared/src/hulebu-lovart-ui.test.ts（陈旧断言更新）
+  - packages/shared/src/hulebu-sticker-ui.test.ts（陈旧断言更新）
+  - packages/shared/src/hulebu-seaside-ui.test.ts（接线断言补充）
+  - packages/shared/src/mahjong-cocos-project.test.ts（同一换皮链路上的 V3/坐标陈旧断言更新）
+  - seaside-20261216 资源（必要时补图）、任务与模块文档
+- 禁止修改文件：规则、存档、音频、局内牌局代码与布局、发布包；不提交、不推送。
+- 验收标准：390×844 与桌面宽屏下登录/大厅无黑边无拉伸，文字全部 Label 渲染且对比度可读，原可点击入口全部保持可用；相关契约测试全绿。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run hulebu-seaside-ui hulebu-lovart-ui hulebu-sticker-ui mahjong-cocos-project
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check
+  - 390×844 与桌面截图验收（Creator 预览或驱动脚本）

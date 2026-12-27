@@ -6143,7 +6143,7 @@
       function getFinalBossPack(levelIndex = model.levelIndex) {
         const archetype = getRunArchetypeConfig(model.runArchetype);
         const preferredRoute = model.preferredRoute || "局外偏好";
-        const comboText = getBossComboText(getCurrentFeaturedCombos(levelIndex));
+        const comboText = getBossComboText(getFriendDemoFeaturedCombos(levelIndex));
         const routeMasteryLevel = Math.max(0, Math.min(2, Number(model.routeMasteryLevel) || 0));
         const masteryText = routeMasteryLevel >= 2 ? "局外偏好第二档已挂稳" : routeMasteryLevel >= 1 ? "局外偏好第一档已挂稳" : "局外偏好还只是轻协同";
         return {
@@ -6159,7 +6159,7 @@
 
       function getFinalBossTrialPhases(levelIndex = model.levelIndex) {
         const pack = getFinalBossPack(levelIndex);
-        const comboText = getBossComboText(getCurrentFeaturedCombos(levelIndex));
+        const comboText = getBossComboText(getFriendDemoFeaturedCombos(levelIndex));
         return [
           {
             id: "opening",

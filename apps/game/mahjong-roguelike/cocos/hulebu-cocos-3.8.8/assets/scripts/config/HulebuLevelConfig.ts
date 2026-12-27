@@ -1,8 +1,10 @@
 import {
+  createSeededRandom,
   generateHulebuMountain,
   type HulebuGeneratedLevelTile,
   type HulebuMountainTemplateId,
 } from "./HulebuMountainGenerator";
+import { pickStackLayout, stackPositions } from "./HulebuStackLayouts";
 
 export type HulebuTileSuit = "wan" | "tiao" | "tong" | "honor";
 export type HulebuComboType = "hu" | "gang" | "peng" | "chi" | "bugang";
@@ -14,6 +16,7 @@ export type HulebuSpecialEventRarity = "common" | "rare" | "advanced";
 export type HulebuBossVariantId = "main_trial" | "final_king" | "advanced_variant" | "endless_chapter" | "daily_mutator";
 
 export interface HulebuRunProfile {
+  layoutSeed?: number;
   mode: HulebuRunMode;
   displayName: string;
   startOrder: number;
@@ -99,6 +102,7 @@ export interface HulebuAdvancedAbilityConfig {
 }
 
 export interface HulebuRuntimeLevelConfig {
+  stackLayout?: string;
   id: string;
   order: number;
   name: string;
@@ -885,6 +889,7 @@ const HULEBU_GRAPH_LEVELS: HulebuGraphMountainLevelOptions[] = [
   },
 ];
 
+const dealOrderByLevel = new WeakMap<HulebuRuntimeLevelConfig, string[]>();
 export const HULEBU_LEVEL_ONE_CONFIG: HulebuRuntimeLevelConfig = createHulebuGraphMountainLevelConfig(HULEBU_GRAPH_LEVELS[0]);
 
 export const HULEBU_LEVEL_CONFIGS: HulebuRuntimeLevelConfig[] = [
@@ -1067,15 +1072,33 @@ export function createHulebuRuntimeLevelForRun(
   displayOrder?: number,
 ): HulebuRuntimeLevelConfig {
   const baseLevel = getHulebuLevelConfigByIndex(levelIndex);
-  const bossVariant = getHulebuBossVariantForRun(profile, displayOrder ?? baseLevel.order);
+  const order = displayOrder ?? baseLevel.order;
+  const result = cloneHulebuRuntimeLevelConfig(baseLevel);
+  if (profile.layoutSeed !== undefined && !(profile.mode === "mainline" && order === 1)) {
+    const step = Math.max(0, order - profile.startOrder - (profile.mode === "mainline" ? 1 : 0));
+    const shape = pickStackLayout(profile.layoutSeed, step);
+    const random = createSeededRandom(`deal:${profile.layoutSeed}:${order}`);
+    const points = stackPositions(shape, result.tiles.length).map(point => ({ ...point, tie: random() }));
+    points.sort((a,b) => b.layer - a.layer || a.tie - b.tie);
+    const mid = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+    const cx = mid(points.map(p => p.x)), cy = mid(points.map(p => p.y));
+    const byId = new Map(result.tiles.map(tile => [tile.id, tile]));
+    // 原牌谱按合法组合的取牌顺序落到新桌面，从顶层往下发。
+    result.tiles = rebuildCocosBlockers(dealOrderByLevel.get(baseLevel)!.map((id, i) => ({
+      ...byId.get(id)!, layer: points[i].layer,
+      x: Math.round(310 + points[i].x - cx), y: Math.round(180 + points[i].y - cy),
+    })));
+    result.stackLayout = shape.name;
+  }
+  const bossVariant = getHulebuBossVariantForRun(profile, order);
   if (!bossVariant || baseLevel.bossGoals.length === 0) {
-    return cloneHulebuRuntimeLevelConfig(baseLevel);
+    return result;
   }
 
   const existingGoalKeys = new Set(baseLevel.bossGoals.map((goal) => getBossGoalKey(goal)));
   const extraGoals = bossVariant.extraGoals.filter((goal) => !existingGoalKeys.has(getBossGoalKey(goal)));
   return {
-    ...cloneHulebuRuntimeLevelConfig(baseLevel),
+    ...result,
     bossVariant: cloneBossVariant(bossVariant),
     bossGoals: [
       ...copyBossGoals(baseLevel.bossGoals),
@@ -1174,7 +1197,7 @@ export function createHulebuGraphMountainLevelConfig(options: HulebuGraphMountai
     openingFreeRange.max,
   );
 
-  return {
+  const level = {
     id: options.id,
     order: options.order,
     name: options.name,
@@ -1186,6 +1209,10 @@ export function createHulebuGraphMountainLevelConfig(options: HulebuGraphMountai
     initialReserveOrder: [],
     tiles,
   };
+  const orderedIds = generated.solution.steps.flatMap(step => step.nodeIds.map(id => `graph_${templateId}_${id}`));
+  const ordered = new Set(orderedIds);
+  dealOrderByLevel.set(level, [...orderedIds, ...tiles.filter(tile => !ordered.has(tile.id)).map(tile => tile.id)]);
+  return level;
 }
 
 function resolveCocosOpeningFreeRange(order: number): { min: number; max: number } {

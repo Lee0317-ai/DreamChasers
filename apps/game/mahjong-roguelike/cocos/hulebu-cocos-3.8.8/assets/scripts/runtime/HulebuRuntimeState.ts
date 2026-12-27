@@ -50,6 +50,16 @@ interface HulebuRuntimeOpenMeld {
   count: number;
 }
 
+export interface HulebuRescueUsage {
+  shieldsUsed: number;
+  firstProtectUsed: boolean;
+}
+
+export interface HulebuSlotRescue {
+  source: "reserve" | "shield" | "firstProtect";
+  tileId: string;
+}
+
 export interface HulebuRuntimeCoreSnapshot {
   tiles: HulebuRuntimeTile[];
   slot: string[];
@@ -62,13 +72,16 @@ export interface HulebuRuntimeCoreSnapshot {
   score: number;
   coins: number;
   tools: HulebuRuntimeTools;
+  rescueUsage?: HulebuRescueUsage;
 }
 
 export interface HulebuRuntimeSnapshot extends HulebuRuntimeCoreSnapshot {
+  levelModifiers?: HulebuLevelModifierState;
   history: HulebuRuntimeCoreSnapshot[];
 }
 
 export interface HulebuRuntimeLegacySnapshot extends HulebuRuntimeCoreSnapshot {
+  levelModifiers?: HulebuLevelModifierState;
   history?: never;
 }
 
@@ -94,6 +107,7 @@ export interface HulebuRunRewardState {
   toolBonus: HulebuRuntimeTools;
   scoreBonus: Record<HulebuComboType, number>;
   pickedRewards: string[];
+  rescueUsage?: HulebuRescueUsage;
 }
 
 export interface HulebuMetaUpgradeState {
@@ -156,6 +170,7 @@ export function createHulebuRunRewardState(): HulebuRunRewardState {
     },
     scoreBonus: createEmptyComboCounts(),
     pickedRewards: [],
+    rescueUsage: { shieldsUsed: 0, firstProtectUsed: false },
   };
 }
 
@@ -319,6 +334,7 @@ function cloneRunRewardState(state: HulebuRunRewardState): HulebuRunRewardState 
     toolBonus: { ...state.toolBonus },
     scoreBonus: { ...state.scoreBonus },
     pickedRewards: [...state.pickedRewards],
+    rescueUsage: cloneRescueUsage(state.rescueUsage),
   };
 }
 
@@ -364,6 +380,7 @@ export class HulebuRuntimeState {
   private history: HulebuRuntimeCoreSnapshot[] = [];
   private score = 0;
   private coins = 0;
+  private rescueUsage: HulebuRescueUsage;
 
   constructor(
     level: HulebuRuntimeLevelConfig,
@@ -374,6 +391,7 @@ export class HulebuRuntimeState {
   ) {
     this.level = level;
     this.runRewards = cloneRunRewardState(runRewards);
+    this.rescueUsage = cloneRescueUsage(runRewards.rescueUsage);
     this.levelModifiers = cloneLevelModifierState(levelModifiers);
     this.metaUpgrades = cloneMetaUpgradeState(metaUpgrades);
     this.runArchetype = cloneRunArchetypeState(runArchetype);
@@ -399,12 +417,17 @@ export class HulebuRuntimeState {
     metaUpgrades: HulebuMetaUpgradeState = createHulebuMetaUpgradeState(),
     runArchetype: HulebuRunArchetypeState = createHulebuRunArchetypeState(),
   ): HulebuRuntimeState {
-    const runtimeState = new HulebuRuntimeState(level, runRewards, levelModifiers, metaUpgrades, runArchetype);
+    const runtimeState = new HulebuRuntimeState(
+      level, runRewards, snapshot.levelModifiers ?? levelModifiers, metaUpgrades, runArchetype,
+    );
     runtimeState.restoreSnapshot(snapshot);
     if (Array.isArray(snapshot.history)) {
       runtimeState.history = snapshot.history
         .slice(-MAX_HISTORY_LENGTH)
-        .map((historySnapshot) => cloneRuntimeCoreSnapshot(historySnapshot));
+        .map((historySnapshot) => cloneRuntimeCoreSnapshot({
+          ...historySnapshot,
+          rescueUsage: historySnapshot.rescueUsage ?? runRewards.rescueUsage,
+        }));
     } else {
       runtimeState.history = [];
       runtimeState.tools.undo = 0;
@@ -540,10 +563,46 @@ export class HulebuRuntimeState {
   }
 
   isDeadlocked(): boolean {
-    return !this.isBoardCleared()
-      && this.slot.length >= this.level.defaults.slotLimit
-      && this.getComboCandidates().length === 0
-      && !this.canUseRiverDiscard();
+    return this.isFullSlotWithoutCombo()
+      && this.reserve.length >= this.getReserveLimit()
+      && this.getShieldCount() === 0
+      && !this.hasEffectiveRescueTool()
+      && !this.canUseFirstProtect();
+  }
+
+  resolveFullSlot(): HulebuSlotRescue | null {
+    if (!this.isFullSlotWithoutCombo()) {
+      return null;
+    }
+
+    let source: HulebuSlotRescue["source"];
+    if (this.reserve.length < this.getReserveLimit()) {
+      source = "reserve";
+    } else if (this.getShieldCount() > 0) {
+      source = "shield";
+    } else if (this.hasEffectiveRescueTool() || !this.canUseFirstProtect()) {
+      return null;
+    } else {
+      source = "firstProtect";
+    }
+
+    const tile = source === "firstProtect"
+      ? this.findTile(this.slot[Math.floor(Math.random() * this.slot.length)])
+      : this.getRescueTile();
+    if (!tile) {
+      return null;
+    }
+    // Rescue belongs to the triggering action so undo restores both together.
+    this.slot = this.slot.filter((tileId) => tileId !== tile.id);
+    tile.location = source === "reserve" ? "reserve" : "removed";
+    if (source === "reserve") {
+      this.reserve.push(tile.id);
+    } else if (source === "shield") {
+      this.rescueUsage.shieldsUsed += 1;
+    } else {
+      this.rescueUsage.firstProtectUsed = true;
+    }
+    return { source, tileId: tile.id };
   }
 
   getLevelConfig(): HulebuRuntimeLevelConfig {
@@ -561,6 +620,7 @@ export class HulebuRuntimeState {
   exportSnapshot(): HulebuRuntimeSnapshot {
     return {
       ...this.createCoreSnapshot(),
+      levelModifiers: cloneLevelModifierState(this.levelModifiers),
       history: this.history.map((historySnapshot) => cloneRuntimeCoreSnapshot(historySnapshot)),
     };
   }
@@ -580,7 +640,8 @@ export class HulebuRuntimeState {
       return Boolean(configuredTile)
         && (tile.x !== configuredTile!.x || tile.y !== configuredTile!.y || tile.layer !== configuredTile!.layer);
     };
-    const mountainTiles = boardTiles.filter((tile) => !isLooseTile(tile));
+    const stacked = Boolean(this.level.stackLayout);
+    const mountainTiles = stacked ? this.level.tiles : boardTiles.filter((tile) => !isLooseTile(tile));
     const looseTiles = boardTiles
       .filter(isLooseTile)
       .sort((left, right) => left.y - right.y || left.x - right.x || left.id.localeCompare(right.id));
@@ -594,8 +655,9 @@ export class HulebuRuntimeState {
       (screenHeight * 0.38) / (configHeight + 70),
     );
     const densityScaleFloor = boardTiles.length <= 48 ? 0.92 : boardTiles.length <= 96 ? 0.78 : 0.62;
-    const boardScale = Math.min(1.05, Math.max(densityScaleFloor, fittedBoardScale)) * layoutScale;
-    const boardVisualScale = Math.min(1.45, Math.max(1, boardScale / (0.62 * layoutScale)));
+    const stackScale = Math.min((screenWidth - 20) / (configWidth + 32), screenHeight * .36 / (configHeight + 43), 1.45);
+    const boardScale = (stacked ? stackScale : Math.min(1.05, Math.max(densityScaleFloor, fittedBoardScale))) * layoutScale;
+    const boardVisualScale = stacked ? stackScale : Math.min(1.45, Math.max(1, boardScale / (0.62 * layoutScale)));
     const portraitZones = resolveHulebuPortraitZones({
       width: layout.width,
       height: layout.height,
@@ -605,6 +667,7 @@ export class HulebuRuntimeState {
     const looseStartX = scaleLayoutValue(screenWidth - 210, layoutScale);
     const looseStartY = portraitZones.meldY - scaleLayoutValue(8, layoutScale);
 
+    const bossProgress = this.getBossProgress();
     return {
       boardNodes: boardTiles
         .sort((a, b) => Number(isLooseTile(a)) - Number(isLooseTile(b)) || a.layer - b.layer || a.id.localeCompare(b.id))
@@ -633,6 +696,7 @@ export class HulebuRuntimeState {
             sourcePackage: this.level.id,
             stackDepth: isLoose ? 1 : tile.layer + 1,
             visualScale: isLoose ? 1 : boardVisualScale,
+            fittedStack: stacked && !isLoose,
             displayZone: isLoose ? "loose" : "mountain",
           };
         }),
@@ -657,7 +721,8 @@ export class HulebuRuntimeState {
         coinsText: `铜钱 ${this.coins} / 护 ${this.getShieldCount()}`,
         toolText: `洗 ${this.tools.shuffle} / 撤 ${this.tools.undo} / 打 ${this.tools.discard} / 看 ${this.tools.vision} / 河 ${this.riverLimit} / 流 ${this.runArchetype.label} / 奖 ${this.runRewards.pickedRewards.length} / 事 ${this.levelModifiers.activeEventIds.length}`,
         tileCounter: this.getBoardTileCounter(),
-        bossText: this.getBossHudText(),
+        bossProgress,
+        bossText: bossProgress ? [this.level.bossVariant?.name ?? "Boss", bossProgress.count, ...bossProgress.lines].join(" ") : "",
       },
     };
   }
@@ -734,12 +799,14 @@ export class HulebuRuntimeState {
       }
     });
 
+    const supplementalGangFaces = new Set<string>();
     this.openMelds.forEach((meld) => {
-      if (meld.type !== "peng") {
+      if (meld.type !== "peng" || supplementalGangFaces.has(meld.tileKey)) {
         return;
       }
       const tile = slotTiles.find((slotTile) => `${slotTile.suit}-${slotTile.rank}` === meld.tileKey);
       if (tile) {
+        supplementalGangFaces.add(meld.tileKey);
         candidates.push(this.makeCandidate("bugang", [tile]));
       }
     });
@@ -784,7 +851,9 @@ export class HulebuRuntimeState {
       return [...counts.values()].every((count) => count === 0);
     }
 
-    const entry = [...counts.entries()].find(([, count]) => count > 0);
+    const entry = [...counts.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .find(([, count]) => count > 0);
     if (!entry) {
       return false;
     }
@@ -845,7 +914,8 @@ export class HulebuRuntimeState {
       return "可消除";
     }
     if (this.slot.length >= this.level.defaults.slotLimit) {
-      return this.canUseRiverDiscard() ? "槽位已满：点击河牌救场" : "槽位已满：请先消除组合";
+      if (this.canUseRiverDiscard()) return "槽位已满：点击河牌救场";
+      return this.hasEffectiveUndo() ? "槽位已满：可撤回救场" : "槽位已满";
     }
     return `槽位 ${this.slot.length}/${this.level.defaults.slotLimit}`;
   }
@@ -862,7 +932,48 @@ export class HulebuRuntimeState {
   }
 
   private getShieldCount(): number {
-    return this.level.defaults.shields + this.runRewards.shieldBonus + this.metaUpgrades.shieldBonus;
+    return Math.max(0, this.level.defaults.shields + this.runRewards.shieldBonus + this.metaUpgrades.shieldBonus - this.rescueUsage.shieldsUsed);
+  }
+
+  private isFullSlotWithoutCombo(): boolean {
+    return !this.isBoardCleared()
+      && this.slot.length >= this.level.defaults.slotLimit
+      && this.getComboCandidates().length === 0;
+  }
+
+  private canUseFirstProtect(): boolean {
+    return (this.level.defaults.firstProtect || this.runRewards.firstProtect) && !this.rescueUsage.firstProtectUsed;
+  }
+
+  private hasEffectiveUndo(): boolean {
+    return this.tools.undo > 0
+      && this.history.slice(-this.tools.undo).some((snapshot) => snapshot.slot.length < this.level.defaults.slotLimit);
+  }
+
+  private hasEffectiveRescueTool(): boolean {
+    return this.canUseRiverDiscard() || this.hasEffectiveUndo();
+  }
+
+  private getRescueTile(): HulebuRuntimeTile | undefined {
+    const slotTiles = this.slot.map((tileId) => this.findTile(tileId))
+      .filter((tile): tile is HulebuRuntimeTile => Boolean(tile));
+    const remainingTiles = this.tiles.filter((tile) => tile.location === "slot" || tile.location === "board");
+    return slotTiles.map((tile) => ({
+      tile,
+      future: this.getTileComboSupport(tile, remainingTiles) >= 2 ? 1 : 0,
+      current: this.getTileComboSupport(tile, slotTiles),
+    })).sort((a, b) => a.future - b.future || a.current - b.current)[0]?.tile;
+  }
+
+  private getTileComboSupport(tile: HulebuRuntimeTile, tiles: HulebuRuntimeTile[]): number {
+    let support = Math.min(2, tiles.filter((other) => other.id !== tile.id && other.suit === tile.suit && other.rank === tile.rank).length);
+    if (tile.suit !== "honor") {
+      for (let start = Math.max(1, tile.rank - 2); start <= Math.min(7, tile.rank); start += 1) {
+        const neighbors = [start, start + 1, start + 2].filter((rank) => rank !== tile.rank);
+        support = Math.max(support, neighbors.filter((rank) => tiles.some((other) => other.suit === tile.suit && other.rank === rank)).length);
+      }
+    }
+    return support;
   }
 
   private createEffectiveTools(): HulebuRuntimeTools {
@@ -1021,6 +1132,7 @@ export class HulebuRuntimeState {
       score: this.score,
       coins: this.coins,
       tools: this.tools,
+      rescueUsage: this.rescueUsage,
     });
   }
 
@@ -1036,6 +1148,7 @@ export class HulebuRuntimeState {
     this.score = snapshot.score;
     this.coins = snapshot.coins;
     this.tools = { ...snapshot.tools };
+    this.rescueUsage = cloneRescueUsage(snapshot.rescueUsage ?? this.runRewards.rescueUsage);
   }
 
   private recordBossProgress(candidate: HulebuComboCandidate): void {
@@ -1058,20 +1171,20 @@ export class HulebuRuntimeState {
     return this.getBossGoals().every((goal) => this.getBossGoalCurrentValue(goal) >= this.getBossGoalTargetValue(goal));
   }
 
-  private getBossHudText(): string {
+  private getBossProgress() {
     const goals = this.getBossGoals();
     if (goals.length === 0) {
-      return "";
+      return undefined;
     }
 
     const completeCount = goals.filter((goal) => this.getBossGoalCurrentValue(goal) >= this.getBossGoalTargetValue(goal)).length;
-    const summary = goals
-      .slice(0, 3)
-      .map((goal) => `${this.getBossGoalLabel(goal)} ${this.getBossGoalCurrentValue(goal)}/${this.getBossGoalTargetValue(goal)}`)
-      .join(" · ");
-
-    const variantName = this.level.bossVariant?.name ?? "Boss";
-    return `${variantName} ${completeCount}/${goals.length} · ${summary}`;
+    const combos: string[] = [], other: string[] = [];
+    for (const goal of goals) {
+      const target = this.getBossGoalTargetValue(goal);
+      const current = Math.min(target, this.getBossGoalCurrentValue(goal));
+      (goal.type === "combo_count" ? combos : other).push(this.getBossGoalLabel(goal) + " " + current + "/" + target);
+    }
+    return { count: completeCount + "/" + goals.length, lines: [combos, other].filter(row => row.length).map(row => row.join("　")) };
   }
 
   private getBossGoals(): HulebuBossGoalConfig[] {
@@ -1098,7 +1211,7 @@ export class HulebuRuntimeState {
       return "分";
     }
     if (goal.type === "suit_set") {
-      return "花色";
+      return goal.suits.map(suit => SUIT_LABELS[suit] || "字").join("") + "各";
     }
 
     return this.getComboLabel(goal.combo);
@@ -1191,6 +1304,10 @@ export function assertValidHulebuRuntimeSnapshot(
     requireNonNegativeInteger(limit, `runtime ${zone} limit`);
   });
   validateRuntimeCoreSnapshot(level, snapshot, "runtime", limits);
+  const modifiers = (snapshot as HulebuRuntimeSnapshot).levelModifiers;
+  if (modifiers !== undefined) {
+    validateLevelModifierSnapshot(modifiers);
+  }
   const history = (snapshot as { history?: unknown }).history;
   if (history === undefined) {
     return;
@@ -1386,6 +1503,15 @@ function validateRuntimeCoreSnapshot(
   requireNonNegativeInteger(snapshot.score, `${path} score`);
   requireNonNegativeInteger(snapshot.coins, `${path} coins`);
   validateRuntimeTools(snapshot.tools, `${path} tools`);
+  if (snapshot.rescueUsage !== undefined) {
+    if (!snapshot.rescueUsage || typeof snapshot.rescueUsage !== "object") {
+      throw new Error(`${path} rescueUsage must be an object.`);
+    }
+    requireNonNegativeInteger(snapshot.rescueUsage.shieldsUsed, `${path} rescueUsage.shieldsUsed`);
+    if (typeof snapshot.rescueUsage.firstProtectUsed !== "boolean") {
+      throw new Error(`${path} rescueUsage.firstProtectUsed must be a boolean.`);
+    }
+  }
 }
 
 function validateRuntimeZone(
@@ -1434,6 +1560,26 @@ function validateRuntimeTools(value: unknown, path: string): void {
   const tools = value as Partial<Record<HulebuToolType, unknown>>;
   for (const tool of ["shuffle", "undo", "discard", "vision"] as const) {
     requireNonNegativeInteger(tools[tool], `${path}.${tool}`);
+  }
+}
+
+function validateLevelModifierSnapshot(value: unknown): void {
+  const path = "runtime levelModifiers";
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`${path} must be an object.`);
+  }
+  const modifiers = value as Partial<HulebuLevelModifierState>;
+  if (!Array.isArray(modifiers.activeEventIds)
+    || modifiers.activeEventIds.some((id) => typeof id !== "string" || !id.trim())
+    || new Set(modifiers.activeEventIds).size !== modifiers.activeEventIds.length) {
+    throw new Error(`${path}.activeEventIds must contain unique non-empty strings.`);
+  }
+  requireNonNegativeInteger(modifiers.coinBonus, `${path}.coinBonus`);
+  validateRuntimeTools(modifiers.toolBonus, `${path}.toolBonus`);
+  if (!modifiers.toolLocks || typeof modifiers.toolLocks !== "object" || Array.isArray(modifiers.toolLocks)
+    || Object.entries(modifiers.toolLocks).some(([tool, locked]) =>
+      !["shuffle", "undo", "discard", "vision"].includes(tool) || typeof locked !== "boolean")) {
+    throw new Error(`${path}.toolLocks must contain valid tool flags.`);
   }
 }
 
@@ -1526,5 +1672,10 @@ function cloneRuntimeCoreSnapshot(snapshot: HulebuRuntimeCoreSnapshot): HulebuRu
     score: snapshot.score,
     coins: snapshot.coins,
     tools: { ...snapshot.tools },
+    rescueUsage: cloneRescueUsage(snapshot.rescueUsage),
   };
+}
+
+function cloneRescueUsage(usage: HulebuRescueUsage | undefined): HulebuRescueUsage {
+  return { shieldsUsed: usage?.shieldsUsed ?? 0, firstProtectUsed: usage?.firstProtectUsed ?? false };
 }

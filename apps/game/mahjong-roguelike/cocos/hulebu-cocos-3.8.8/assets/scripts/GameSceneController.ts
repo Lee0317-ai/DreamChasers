@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Button, Camera, Canvas, Color, Component, EventMouse, EventTouch, Game, game, Graphics, input, Input, Label, Layers, Node, resources, Sprite, SpriteFrame, sys, tween, UIOpacity, UITransform, Vec3, view } from "cc";
+import { _decorator, BlockInputEvents, Button, Camera, Canvas, Color, Component, EventMouse, EventTouch, Game, game, Graphics, input, Input, Label, LabelOutline, Layers, Node, resources, Sprite, SpriteFrame, sys, tween, UIOpacity, UITransform, Vec3, view } from "cc";
 import { DEBUG } from "cc/env";
 import { BoardLayerBinder } from "./BoardLayerBinder";
 import { ComboBarBinder } from "./ComboBarBinder";
@@ -6,8 +6,8 @@ import { HudBinder } from "./HudBinder";
 import { MeldRiverLayerBinder } from "./MeldRiverLayerBinder";
 import { SlotLayerBinder } from "./SlotLayerBinder";
 import { HulebuTileSpriteCatalog } from "./assets/HulebuTileSpriteCatalog";
-import { HULEBU_META_FLOW_UI } from "./assets/HulebuMetaFlowUiCatalog";
 import { HULEBU_LOVART_UI_SPRITES } from "./assets/HulebuLovartUiCatalog";
+import { HULEBU_SEASIDE_UI_SPRITES } from "./assets/HulebuSeasideUiCatalog";
 import { safeApplySpriteFrame } from "./utils/HulebuSpriteSafety";
 import { HULEBU_FORMAL_UI_SPRITES } from "./assets/HulebuFormalUiCatalog";
 import { HULEBU_V3_UI_SPRITES } from "./assets/HulebuV3UiCatalog";
@@ -105,53 +105,50 @@ const RUNTIME_CAMERA_NAME = "RuntimeCamera";
 const SHELL_ROOT_NAME = "VisualShellRoot";
 const TOOL_OVERLAY_ROOT_NAME = "ToolOverlayRoot";
 const CAMERA_Z = 1000;
-const TABLE_FELT_FILL = new Color(33, 88, 69, 255);
-const TABLE_FELT_SHADOW = new Color(16, 49, 41, 255);
-const TABLE_RIM_FILL = new Color(92, 57, 36, 255);
-const PLAQUE_FILL = new Color(248, 229, 191, 255);
-const PLAQUE_STROKE = new Color(176, 126, 67, 255);
-const PLAQUE_TEXT = new Color(70, 42, 24, 255);
+// T314 薄荷海风令牌: cream 面板 + ink 深可可描边/正文。
+const PLAQUE_FILL = new Color(255, 243, 220, 255);
+const PLAQUE_STROKE = new Color(59, 42, 32, 255);
+const PLAQUE_TEXT = new Color(59, 42, 32, 255);
 const JADE_FILL = new Color(42, 134, 103, 255);
 const WOOD_FILL = new Color(99, 59, 35, 255);
 const WOOD_STROKE = new Color(177, 116, 65, 255);
-const TOOL_FILL = new Color(49, 116, 87, 255);
+// T314: 弹层操作钮用 sea-deep,配奶油文字保持对比。
+const TOOL_FILL = new Color(30, 143, 168, 255);
+const CASUAL_PANEL = new Color(255, 243, 220, 255);
+const CASUAL_OUTLINE = new Color(59, 42, 32, 255);
+const CASUAL_INK = new Color(59, 42, 32, 255);
+// T314 顶部牌匾小面板配色: 关卡=香蕉黄、分数=珊瑚红、余牌=湖水蓝。
+const PLAQUE_LEVEL_FILL = new Color(255, 201, 60, 255);
+const PLAQUE_SCORE_FILL = new Color(240, 74, 62, 255);
+const PLAQUE_REMAIN_FILL = new Color(47, 185, 206, 255);
+const PLAQUE_LIGHT_TEXT = new Color(255, 255, 255, 255);
 const OVERLAY_BACKDROP = new Color(10, 25, 22, 220);
 const REWARD_CHOICE_CARD_WIDTH = 94;
 const REWARD_CHOICE_CARD_HEIGHT = 184;
-const TOOL_BUTTON_SPRITES: Record<string, string> = {
-  ToolButton_Wash: HULEBU_FORMAL_UI_SPRITES.tools.shuffle,
-  ToolButton_Undo: HULEBU_FORMAL_UI_SPRITES.tools.undo,
-  ToolButton_Hint: HULEBU_FORMAL_UI_SPRITES.tools.hint,
-};
-const TOP_PLAQUE_SPRITES: Record<string, string> = {
-  LevelPlaque: HULEBU_FORMAL_UI_SPRITES.hud.levelBadge,
-  ScorePlaque: HULEBU_FORMAL_UI_SPRITES.hud.scoreBadge,
-  ProgressPlaque: HULEBU_FORMAL_UI_SPRITES.hud.tileCounter,
-  CounterPlaque: HULEBU_FORMAL_UI_SPRITES.hud.counterToggle,
-};
-const HULEBU_SCENE_BACKGROUND_SPRITE = HULEBU_FORMAL_UI_SPRITES.background;
 const HULEBU_LEGACY_META_BACKGROUND_SPRITE = HULEBU_V3_UI_SPRITES.jadeTable.background;
 const OVERLAY_PANEL_BG_SPRITE = HULEBU_FORMAL_UI_SPRITES.modals.comboChoice;
 const CLEAR_OVERLAY_PANEL_BG_SPRITE = HULEBU_FORMAL_UI_SPRITES.modals.settlement;
+// T317: 奖励图标统一为海风 Q 版,消灭 Lovart 线稿与 V3 旧图混排。
 const REWARD_CARD_VISUALS: Record<string, { card: string; artwork: string }> = {
-  first_protect_shield: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.amulet },
-  reserve_plus_1: { card: HULEBU_FORMAL_UI_SPRITES.cards.slot, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.tileBox },
-  shield_plus_1: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.mahjongWhirl },
-  undo_plus_1: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_V3_UI_SPRITES.tools.undo },
-  vision_plus_1: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.compass },
-  gang_score_plus_25: { card: HULEBU_FORMAL_UI_SPRITES.cards.score, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.coinTiles },
-  chi_score_plus_8: { card: HULEBU_FORMAL_UI_SPRITES.cards.score, artwork: HULEBU_V3_UI_SPRITES.actions.chi },
-  coin_plus_20: { card: HULEBU_FORMAL_UI_SPRITES.cards.score, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.coinString },
-  peng_score_plus_10: { card: HULEBU_FORMAL_UI_SPRITES.cards.score, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.honorSet },
-  shuffle_plus_1: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_LOVART_UI_SPRITES.rewardIcons.shuffle },
-  advanced_east_probe: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_V3_UI_SPRITES.lobby.navHome },
-  advanced_east_flow: { card: HULEBU_FORMAL_UI_SPRITES.cards.score, artwork: HULEBU_V3_UI_SPRITES.lobby.navModes },
-  advanced_south_river_guard: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_V3_UI_SPRITES.lobby.navCollection },
-  advanced_south_stable_table: { card: HULEBU_FORMAL_UI_SPRITES.cards.slot, artwork: HULEBU_V3_UI_SPRITES.lobby.navGrowth },
-  advanced_west_trial_audit: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_V3_UI_SPRITES.map.event },
-  advanced_west_tail_gate: { card: HULEBU_FORMAL_UI_SPRITES.cards.slot, artwork: HULEBU_V3_UI_SPRITES.map.reward },
-  advanced_north_kong_tide: { card: HULEBU_FORMAL_UI_SPRITES.cards.combo, artwork: HULEBU_V3_UI_SPRITES.map.boss },
-  advanced_north_stable_life: { card: HULEBU_FORMAL_UI_SPRITES.cards.slot, artwork: HULEBU_V3_UI_SPRITES.map.normal },
+  first_protect_shield: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.shield },
+  reserve_plus_1: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.reserve },
+  shield_plus_1: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.shield },
+  undo_plus_1: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.undo },
+  vision_plus_1: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
+  gang_score_plus_25: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.gangTiles },
+  chi_score_plus_8: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.chiTiles },
+  coin_plus_20: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.coin },
+  peng_score_plus_10: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.pengTiles },
+  shuffle_plus_1: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle },
+  // T313: 高阶奖励图标配平为互不相同的海风图标(探查=提示、流转=洗牌、河守=撤回、稳桌=奖杯)。
+  advanced_east_probe: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
+  advanced_east_flow: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle },
+  advanced_south_river_guard: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.undo },
+  advanced_south_stable_table: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.trophy },
+  advanced_west_trial_audit: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
+  advanced_west_tail_gate: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.reserve },
+  advanced_north_kong_tide: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.gangTiles },
+  advanced_north_stable_life: { card: HULEBU_SEASIDE_UI_SPRITES.cards.reward, artwork: HULEBU_SEASIDE_UI_SPRITES.icons.shield },
 };
 const HULEBU_META_UPGRADE_OPTIONS: Array<{ axis: HulebuMetaUpgradeAxis; label: string; step: number }> = [
   { axis: "reserveBonus", label: "备用槽", step: 1 },
@@ -163,16 +160,17 @@ const HULEBU_META_UPGRADE_OPTIONS: Array<{ axis: HulebuMetaUpgradeAxis; label: s
 ];
 const HULEBU_META_INITIAL_COINS = 200;
 const HULEBU_RUN_COMPLETE_META_COIN_REWARD = 120;
-const HULEBU_META_FLOW_SURFACE_FILL = new Color(255, 248, 232, 244);
-const HULEBU_META_FLOW_SURFACE_STROKE = new Color(214, 166, 76, 255);
-const HULEBU_META_FLOW_TITLE = new Color(31, 94, 66, 255);
-const HULEBU_META_FLOW_BODY = new Color(92, 58, 40, 255);
-const HULEBU_META_FLOW_MUTED = new Color(105, 70, 42, 255);
-const HULEBU_META_FLOW_ACCENT = new Color(116, 51, 35, 255);
-const HULEBU_META_FLOW_PRIMARY = new Color(42, 134, 103, 255);
-const HULEBU_META_FLOW_PRIMARY_TEXT = new Color(255, 252, 242, 255);
-const HULEBU_META_FLOW_SOFT_GREEN = new Color(228, 242, 224, 255);
-const HULEBU_META_FLOW_SOFT_CORAL = new Color(255, 232, 220, 255);
+// T308: 方向C潮流贴纸令牌。描边用墨蓝不用纯黑,标题亮粉,正文深墨蓝。
+const HULEBU_META_FLOW_SURFACE_FILL = new Color(255, 246, 232, 244);
+const HULEBU_META_FLOW_SURFACE_STROKE = new Color(43, 43, 58, 255);
+const HULEBU_META_FLOW_TITLE = new Color(43, 43, 58, 255);
+const HULEBU_META_FLOW_BODY = new Color(72, 72, 92, 255);
+const HULEBU_META_FLOW_MUTED = new Color(138, 138, 154, 255);
+const HULEBU_META_FLOW_ACCENT = new Color(255, 92, 138, 255);
+const HULEBU_META_FLOW_PRIMARY = new Color(62, 213, 152, 255);
+const HULEBU_META_FLOW_PRIMARY_TEXT = new Color(255, 255, 255, 255);
+const HULEBU_META_FLOW_SOFT_GREEN = new Color(214, 245, 232, 255);
+const HULEBU_META_FLOW_SOFT_CORAL = new Color(255, 224, 235, 255);
 const HULEBU_META_UPGRADE_COSTS: Record<HulebuMetaUpgradeAxis, number[]> = {
   reserveBonus: [80, 240],
   shieldBonus: [120, 260, 420],
@@ -235,6 +233,7 @@ interface HulebuActiveRunSnapshot {
   runRewards: HulebuRunRewardState;
   metaUpgrades: HulebuMetaUpgradeState;
   metaCoins: number;
+  settlementMetaCoins?: number;
   runArchetypeId: HulebuRunArchetypeId;
   selectedAdvancedAbilityId: string | null;
   eventSeenLevelOrders: number[];
@@ -243,6 +242,7 @@ interface HulebuActiveRunSnapshot {
 }
 
 interface HulebuSettlementSnapshot {
+  checkpointUpdatedAt?: string;
   runProfile: HulebuRunProfile;
   reachedLevelOrder: number;
   metaCoinsEarned: number;
@@ -460,6 +460,12 @@ export class GameSceneController extends Component {
     if (!Number.isInteger(snapshot.metaCoins) || (snapshot.metaCoins ?? -1) < 0) {
       throw new Error("Active run snapshot has invalid meta coins.");
     }
+    if (snapshot.settlementMetaCoins !== undefined
+      && (snapshot.resumablePhase !== "settlement"
+        || !Number.isInteger(snapshot.settlementMetaCoins)
+        || snapshot.settlementMetaCoins !== snapshot.metaCoins! + HULEBU_RUN_COMPLETE_META_COIN_REWARD)) {
+      throw new Error("Active run snapshot has an invalid settlement balance.");
+    }
     if (!Array.isArray(snapshot.eventSeenLevelOrders)
       || snapshot.eventSeenLevelOrders.some((levelOrder) => !Number.isInteger(levelOrder) || levelOrder < 1)
       || new Set(snapshot.eventSeenLevelOrders).size !== snapshot.eventSeenLevelOrders.length) {
@@ -511,7 +517,8 @@ export class GameSceneController extends Component {
     }
 
     let session: GameSession | null = null;
-    if (snapshot.coordinatorSnapshot.sessionSnapshot) {
+    let coordinatorSnapshot = snapshot.coordinatorSnapshot;
+    if (coordinatorSnapshot.sessionSnapshot) {
       if (!snapshot.runtimeSnapshot) {
         throw new Error("Coordinator session requires a matching runtime snapshot.");
       }
@@ -524,10 +531,25 @@ export class GameSceneController extends Component {
         createHulebuRunArchetypeState(snapshot.runArchetypeId!),
       );
       session = new GameSession(runtimeState, snapshot.coordinatorSnapshot.sessionSnapshot.revision);
+      // Normalize both copies independently so legacy defaults cannot hide a real mismatch.
+      coordinatorSnapshot = {
+        ...coordinatorSnapshot,
+        sessionSnapshot: {
+          ...coordinatorSnapshot.sessionSnapshot,
+          runtime: normalizeHulebuRuntimeSnapshot(
+            levelConfig,
+            coordinatorSnapshot.sessionSnapshot.runtime,
+            snapshot.runRewards,
+            createHulebuLevelModifierState(),
+            snapshot.metaUpgrades,
+            createHulebuRunArchetypeState(snapshot.runArchetypeId!),
+          ),
+        },
+      };
     }
-    GameCoordinator.restore(snapshot.coordinatorSnapshot, session);
+    GameCoordinator.restore(coordinatorSnapshot, session);
 
-    return value as HulebuActiveRunSnapshot;
+    return { ...snapshot, coordinatorSnapshot } as HulebuActiveRunSnapshot;
   }
 
   private migrateLegacyActiveRunSnapshot(value: unknown): unknown {
@@ -710,40 +732,15 @@ export class GameSceneController extends Component {
     this.boardLayer?.applyBoardNodes(sceneModel.boardNodes);
     const discardSelectionActive = this.runStateMachine.phase === "playing.discardChoosing";
     this.slotLayer?.setDiscardSelectionActive(discardSelectionActive);
-    this.slotLayer?.applySlotNodes(sceneModel.slotNodes, []);
-    this.slotLayer?.applyRiverNodes(sceneModel.riverNodes);
+    this.slotLayer?.applySlotNodes(sceneModel.slotNodes, sceneModel.reserveNodes);
     this.meldRiverLayer?.setDiscardSelectionActive(discardSelectionActive);
     this.meldRiverLayer?.applyMeldRiverNodes(sceneModel.openMeldNodes, sceneModel.riverNodes);
     this.comboBar?.applyComboControls(sceneModel.comboControls);
     this.applyShellHud(sceneModel.hud);
-    this.updateMascotGuide(sceneModel);
+    this.hideMascotGuide();
     if (this.hud) {
       this.hud.node.active = false;
     }
-  }
-
-  private updateMascotGuide(sceneModel: HulebuCocosSceneModel): void {
-    if (this.gamePhase !== "playing") {
-      this.hideMascotGuide();
-      return;
-    }
-    const copy = this.resolveTutorialGuideCopy(sceneModel);
-    if (!copy) {
-      this.hideMascotGuide();
-      return;
-    }
-    const hintKey = `${copy.title}:${copy.body}`;
-    if (hintKey === this.lastMascotHint) {
-      return;
-    }
-    this.lastMascotHint = hintKey;
-    const hasAction = sceneModel.comboControls.some((control) => control.interactable);
-    this.showMascotHint(
-      this.ensureToolOverlayRoot(),
-      copy.body,
-      hasAction ? "guide" : "think",
-      3600,
-    );
   }
 
   private showMascotHint(
@@ -761,7 +758,11 @@ export class GameSceneController extends Component {
 
   private hideMascotGuide(): void {
     this.lastMascotHint = "";
-    this.mascotGuide?.hide();
+    if (this.mascotGuide?.isValid) {
+      this.mascotGuide.hide();
+    } else {
+      this.mascotGuide = null;
+    }
   }
 
   private exposeBrowserDebugApi(): void {
@@ -777,6 +778,7 @@ export class GameSceneController extends Component {
         startMainlineRun: () => void;
         startLevel: (displayLevelOrder: number) => void;
         selectTile: (tileId: string) => void;
+        previewOverlay: (name: "clear" | "failure" | "reward" | "event") => void;
       };
     }).__HULEBU_DEBUG__ = {
       getSceneModel: () => this.latestSceneModel,
@@ -804,6 +806,12 @@ export class GameSceneController extends Component {
       startMainlineRun: () => this.startMainlineRun(),
       startLevel: (displayLevelOrder: number) => this.startLevel(displayLevelOrder),
       selectTile: (tileId: string) => this.handleTileClick(tileId),
+      previewOverlay: (name) => {
+        if (name === "clear") { this.showClearOverlay(); return; }
+        if (name === "failure") { this.showFailureOverlay(); return; }
+        if (name === "reward") { this.renderRewardOverlay(); return; }
+        this.renderEventOverlay();
+      },
     };
   }
 
@@ -863,6 +871,9 @@ export class GameSceneController extends Component {
   }
 
   startDailyRun(dailySeed = this.getTodaySeed()): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.persistDailyParticipation(dailySeed);
     this.persistAchievements({ "daily-first-checkin": this.createAchievementTimestamp() });
     this.startRunWithProfile(createHulebuDailyRunProfile(dailySeed));
@@ -873,6 +884,9 @@ export class GameSceneController extends Component {
   }
 
   applyMetaUpgrades(upgrades: Partial<HulebuMetaUpgradeState>): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.metaUpgrades = {
       ...this.metaUpgrades,
       ...upgrades,
@@ -907,6 +921,9 @@ export class GameSceneController extends Component {
   }
 
   returnToLobby(): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.tutorialReplayMode = false;
     this.detachRuntimeState();
     this.pendingRunProfile = null;
@@ -1015,7 +1032,7 @@ export class GameSceneController extends Component {
   }
 
   private handleTileClick(tileId: string): void {
-    if (this.gamePhase !== "playing" || !this.runtimeState) {
+    if (this.gamePhase !== "playing" || !this.runtimeState || this.counterExpanded) {
       return;
     }
 
@@ -1023,7 +1040,7 @@ export class GameSceneController extends Component {
   }
 
   private handleComboClick(combo: HulebuComboType): void {
-    if (this.gamePhase !== "playing") {
+    if (this.gamePhase !== "playing" || this.counterExpanded) {
       return;
     }
 
@@ -1040,7 +1057,7 @@ export class GameSceneController extends Component {
   }
 
   private handleSlotClick(slotIndex: number): void {
-    if (this.gamePhase !== "playing" || !this.runtimeState) {
+    if (this.gamePhase !== "playing" || !this.runtimeState || this.counterExpanded) {
       return;
     }
 
@@ -1048,7 +1065,7 @@ export class GameSceneController extends Component {
   }
 
   private startDiscardSelection(): void {
-    if (this.gamePhase !== "playing" || !this.runtimeState) {
+    if (this.gamePhase !== "playing" || !this.runtimeState || this.counterExpanded) {
       return;
     }
 
@@ -1056,7 +1073,7 @@ export class GameSceneController extends Component {
   }
 
   private useShuffleTool(): void {
-    if (this.gamePhase !== "playing" || !this.runtimeState) {
+    if (this.gamePhase !== "playing" || !this.runtimeState || this.counterExpanded) {
       return;
     }
 
@@ -1064,7 +1081,7 @@ export class GameSceneController extends Component {
   }
 
   private useUndoTool(): void {
-    if (this.gamePhase !== "playing" || !this.runtimeState) {
+    if (this.gamePhase !== "playing" || !this.runtimeState || this.counterExpanded) {
       return;
     }
 
@@ -1113,6 +1130,9 @@ export class GameSceneController extends Component {
     if (this.runStateMachine.phase === "playing.comboChoosing"
       || this.runStateMachine.phase === "playing.discardChoosing") {
       this.requireRunTransition("playing.idle");
+      // 只清理即将释放的会话；已保存的候选仍用于续局。
+      this.gameCoordinator.updateContext({ pendingCombo: null });
+      this.pendingComboChoice = null;
     }
     if (this.runStateMachine.phase === "playing.idle") {
       this.requireRunTransition("failed");
@@ -1153,6 +1173,12 @@ export class GameSceneController extends Component {
   }
 
   private applyCoordinatorResult(result: CoordinatorResult): void {
+    if (result.snapshot) {
+      this.runRewards.rescueUsage = {
+        shieldsUsed: result.snapshot.runtime.rescueUsage?.shieldsUsed ?? 0,
+        firstProtectUsed: result.snapshot.runtime.rescueUsage?.firstProtectUsed ?? false,
+      };
+    }
     let openedFlowOverlay = false;
     let openedDiscardSelection = false;
     let feedbackCombo: HulebuComboType | null = null;
@@ -1461,48 +1487,60 @@ export class GameSceneController extends Component {
     const levelText = `${this.currentDisplayLevelOrder}`;
 
     this.drawMetaFlowBackdrop(overlay, layout, true);
+    // T316 重设计: 庆祝主角居中、面板贴合内容、标题骑跨面板顶、星星 pop 入场。
     this.drawRoundedPanel(
       overlay,
       "ClearPanel",
       layout.width / 2,
-      layout.height / 2,
+      scaleLayoutValue(404, layout.scale),
       scaleLayoutValue(348, layout.scale),
-      scaleLayoutValue(626, layout.scale),
+      scaleLayoutValue(520, layout.scale),
       scaleLayoutValue(24, layout.scale),
-      new Color(5, 53, 43, 238),
-      new Color(214, 166, 76, 255),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
       scaleLayoutValue(2, layout.scale),
       layout,
-    ).setSiblingIndex(2);
-    this.drawMetaFlowSprite(overlay, "ClearSeal", HULEBU_META_FLOW_UI.result.victorySeal, 195, 158, 92, 92, layout);
-    this.drawMetaFlowLabel(overlay, "ClearSealText", "胜", 195, 158, 60, 52, 30, new Color(33, 96, 68, 255), layout);
-    this.drawMetaFlowSprite(overlay, "ClearTitle", HULEBU_META_FLOW_UI.result.victoryTitle, 195, 256, 300, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "ClearTitleText", title, 195, 256, 260, 30, 19, new Color(31, 94, 66, 255), layout);
-    this.drawMetaFlowLabel(overlay, "ClearSubtitle", subtitle, 195, 316, 280, 22, 11, new Color(231, 204, 150, 255), layout);
-    this.drawMetaFlowSprite(overlay, "ClearStats", HULEBU_META_FLOW_UI.result.statPlaque, 195, 390, 300, 78, layout);
+    );
+    const titleArt = this.drawMetaFlowSprite(overlay, "ClearTitle", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 152, 300, 88, layout, true);
+    this.dropInNode(titleArt, 40);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "ClearTitleText", title, 195, 160, 260, 30, 21, CASUAL_INK, layout), 3);
+    const seal = this.drawMetaFlowSprite(overlay, "ClearSeal", HULEBU_SEASIDE_UI_SPRITES.icons.trophy, 195, 268, 118, 118, layout);
+    this.popInNode(seal, 0.1);
+    const starMid = this.drawMetaFlowSprite(overlay, "ClearStarM", HULEBU_SEASIDE_UI_SPRITES.icons.star, 195, 196, 40, 40, layout);
+    const starLeft = this.drawMetaFlowSprite(overlay, "ClearStarL", HULEBU_SEASIDE_UI_SPRITES.icons.star, 121, 228, 30, 30, layout);
+    const starRight = this.drawMetaFlowSprite(overlay, "ClearStarR", HULEBU_SEASIDE_UI_SPRITES.icons.star, 269, 228, 30, 30, layout);
+    starLeft.angle = -16;
+    starRight.angle = 16;
+    this.popInNode(starMid, 0.18);
+    this.popInNode(starLeft, 0.26);
+    this.popInNode(starRight, 0.34);
+    this.drawMetaFlowLabel(overlay, "ClearSubtitle", subtitle, 195, 350, 280, 22, 12, HULEBU_META_FLOW_MUTED, layout);
+    this.drawMetaFlowSprite(overlay, "ClearStats", HULEBU_SEASIDE_UI_SPRITES.cards.cream, 195, 418, 300, 86, layout);
     const statColor = new Color(94, 59, 31, 255);
-    this.drawMetaFlowLabel(overlay, "ClearStatScoreLabel", "本层得分", 108, 377, 78, 16, 10, statColor, layout);
-    this.drawMetaFlowLabel(overlay, "ClearStatScoreValue", score, 108, 404, 78, 22, 16, statColor, layout);
-    this.drawMetaFlowLabel(overlay, "ClearStatLevelLabel", "关卡", 195, 377, 78, 16, 10, statColor, layout);
-    this.drawMetaFlowLabel(overlay, "ClearStatLevelValue", levelText, 195, 404, 78, 22, 16, statColor, layout);
-    this.drawMetaFlowLabel(overlay, "ClearStatBoardLabel", "牌山", 282, 377, 78, 16, 10, statColor, layout);
-    this.drawMetaFlowLabel(overlay, "ClearStatBoardValue", "已清空", 282, 404, 78, 22, 14, statColor, layout);
-    this.drawMetaFlowSprite(overlay, "ClearRibbon", HULEBU_META_FLOW_UI.result.unlockRibbon, 195, 478, 286, 54, layout, true);
-    this.drawMetaFlowLabel(overlay, "ClearRibbonText", tutorialFinished ? "新手流程已完成" : "下一层已经开启", 195, 478, 238, 22, 12, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatScoreLabel", "本层得分", 108, 406, 78, 16, 11, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatScoreValue", score, 108, 436, 78, 24, 18, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatLevelLabel", "关卡", 195, 406, 78, 16, 11, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatLevelValue", levelText, 195, 436, 78, 24, 18, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatBoardLabel", "牌山", 282, 406, 78, 16, 11, statColor, layout);
+    this.drawMetaFlowLabel(overlay, "ClearStatBoardValue", "已清空", 282, 436, 78, 24, 15, statColor, layout);
+    this.drawMetaFlowSprite(overlay, "ClearRibbon", HULEBU_SEASIDE_UI_SPRITES.misc.toast, 195, 506, 286, 52, layout, true);
+    this.drawMetaFlowLabel(overlay, "ClearRibbonText", tutorialFinished ? "新手流程已完成" : "下一层已经开启", 195, 506, 238, 22, 12, new Color(255, 243, 220, 255), layout);
     this.drawMetaFlowButton(
       overlay,
       "ContinueButton",
-      HULEBU_META_FLOW_UI.result.primaryButton,
+      HULEBU_SEASIDE_UI_SPRITES.buttons.primary,
       tutorialFinished ? "回到大厅" : this.tutorialReplayMode ? "下一步" : "继续",
       195,
-      578,
-      210,
-      52,
+      602,
+      220,
+      62,
       () => this.continueAfterClear(),
       layout,
       true,
+      CASUAL_INK,
+      18,
     );
-    this.showMascotHint(overlay, tutorialFinished ? "新手流程完成啦！" : "做得好，继续整理下一层牌山。", "happy", 3200);
+    // 信息胶囊已承载鼓励文案,不再弹吉祥物气泡,避免盖住标题。
   }
 
   private showFailureOverlay(): void {
@@ -1511,15 +1549,29 @@ export class GameSceneController extends Component {
     const overlay = this.prepareFlowOverlay();
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.drawMetaFlowBackdrop(overlay, layout, true);
-    this.drawMetaFlowSprite(overlay, "FailureSeal", HULEBU_META_FLOW_UI.result.failureSeal, 195, 178, 92, 92, layout);
-    this.drawMetaFlowLabel(overlay, "FailureSealText", "败", 195, 178, 60, 52, 30, new Color(120, 58, 38, 255), layout);
-    this.drawMetaFlowSprite(overlay, "FailureTitle", HULEBU_META_FLOW_UI.result.failureTitle, 195, 278, 300, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "FailureTitleText", "本关失败", 195, 278, 260, 30, 19, new Color(120, 58, 38, 255), layout);
-    this.drawMetaFlowLabel(overlay, "FailureSubtitle", "牌槽已满，且没有可用组合或弃牌空间", 195, 344, 310, 22, 11, new Color(231, 204, 150, 255), layout);
-    this.drawMetaFlowSprite(overlay, "FailureSuggestion", HULEBU_META_FLOW_UI.result.suggestionPanel, 195, 420, 300, 78, layout, true);
-    this.drawMetaFlowLabel(overlay, "FailureSuggestionText", "调整牌序后再试一次", 195, 420, 250, 22, 12, new Color(94, 59, 31, 255), layout);
-    this.drawMetaFlowButton(overlay, "FailureRestartButton", HULEBU_META_FLOW_UI.result.primaryButton, "重新开始", 195, 548, 210, 52, () => this.restartRun(), layout, true);
-    this.showMascotHint(overlay, "别急，先找能组成吃碰杠的牌，再决定是否弃牌。", "failed", 3600);
+    // T316 重设计: 单萝卜主角、面板贴合内容、鼓励语进建议卡(不再弹气泡,避免双萝卜抢戏)。
+    this.drawRoundedPanel(
+      overlay,
+      "FailurePanel",
+      layout.width / 2,
+      scaleLayoutValue(424, layout.scale),
+      scaleLayoutValue(348, layout.scale),
+      scaleLayoutValue(464, layout.scale),
+      scaleLayoutValue(24, layout.scale),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
+      scaleLayoutValue(2, layout.scale),
+      layout,
+    );
+    const failureTitleArt = this.drawMetaFlowSprite(overlay, "FailureTitle", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 184, 300, 88, layout, true);
+    this.dropInNode(failureTitleArt, 40);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "FailureTitleText", "本关失败", 195, 192, 260, 30, 21, CASUAL_INK, layout), 3);
+    const failureSeal = this.drawMetaFlowSprite(overlay, "FailureSeal", HULEBU_SEASIDE_UI_SPRITES.mascot.failed, 195, 302, 118, 118, layout);
+    this.popInNode(failureSeal, 0.1);
+    this.drawMetaFlowLabel(overlay, "FailureSubtitle", "牌槽已满，且没有可用组合或弃牌空间", 195, 394, 310, 22, 12, HULEBU_META_FLOW_MUTED, layout);
+    this.drawMetaFlowSprite(overlay, "FailureSuggestion", HULEBU_SEASIDE_UI_SPRITES.cards.cream, 195, 462, 300, 78, layout, true);
+    this.drawMetaFlowLabel(overlay, "FailureSuggestionText", "别急，先找能组成吃碰杠的牌", 195, 462, 260, 22, 12, new Color(94, 59, 31, 255), layout);
+    this.drawMetaFlowButton(overlay, "FailureRestartButton", HULEBU_SEASIDE_UI_SPRITES.buttons.primary, "重新开始", 195, 576, 220, 62, () => this.restartRun(), layout, true, CASUAL_INK, 18);
   }
 
   private showRewardOverlay(): void {
@@ -1550,10 +1602,11 @@ export class GameSceneController extends Component {
     }
 
     this.drawMetaFlowBackdrop(overlay, layout, true);
+    // T316: 奖励标题换海风香蕉黄横幅。
     this.drawMetaFlowSprite(
       overlay,
       "RewardTitleArt",
-      HULEBU_V3_UI_SPRITES.rewardChoice.title,
+      HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque,
       195,
       116,
       260,
@@ -1561,9 +1614,9 @@ export class GameSceneController extends Component {
       layout,
       true,
     );
-    this.drawMetaFlowLabel(overlay, "OverlayTitle", "本局奖励", 195, 124, 220, 30, 22, new Color(25, 83, 61, 255), layout);
-    this.drawMetaFlowLabel(overlay, "OverlaySubtitle", "三选一", 195, 172, 140, 20, 12, new Color(91, 57, 36, 255), layout);
-    this.drawMetaFlowLabel(
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "OverlayTitle", "本局奖励", 195, 124, 220, 30, 22, CASUAL_INK, layout), 3);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "OverlaySubtitle", "三选一", 195, 172, 140, 20, 12, new Color(91, 57, 36, 255), layout));
+    this.applyCreamOutline(this.drawMetaFlowLabel(
       overlay,
       "RewardProgress",
       `第 ${this.currentDisplayLevelOrder} 关完成 · 选择后进入第 ${this.pendingRewardLevelIndex ?? this.currentDisplayLevelOrder + 1} 关`,
@@ -1574,13 +1627,13 @@ export class GameSceneController extends Component {
       13,
       new Color(91, 57, 36, 255),
       layout,
-    );
+    ));
     this.drawRewardChoices(overlay);
 
     const selectedLabel = this.selectedRewardId
       ? HULEBU_REWARD_LABELS[this.selectedRewardId] ?? this.selectedRewardId
       : "请选择一项奖励";
-    this.drawMetaFlowLabel(
+    this.applyCreamOutline(this.drawMetaFlowLabel(
       overlay,
       "RewardSelectedSummary",
       this.selectedRewardId ? `已选择 · ${selectedLabel}` : selectedLabel,
@@ -1591,11 +1644,11 @@ export class GameSceneController extends Component {
       14,
       new Color(44, 104, 76, 255),
       layout,
-    );
+    ));
     this.drawMetaFlowButton(
       overlay,
       "RewardConfirmButton",
-      HULEBU_V3_UI_SPRITES.rewardChoice.confirm,
+      HULEBU_SEASIDE_UI_SPRITES.buttons.primary,
       "确认选择",
       195,
       704,
@@ -1604,7 +1657,8 @@ export class GameSceneController extends Component {
       () => this.confirmSelectedReward(),
       layout,
       true,
-      new Color(255, 248, 224, 255),
+      CASUAL_INK,
+      18,
     );
   }
 
@@ -1619,7 +1673,8 @@ export class GameSceneController extends Component {
     if (this.runtimeState) {
       this.detachRuntimeState();
     }
-    if (this.runStateMachine.phase === "encounterCleared") {
+    if (this.runStateMachine.phase === "encounterCleared"
+      || this.runStateMachine.phase === "rewardChoice") {
       this.requireRunTransition("eventChoice");
     }
     this.gameCoordinator.updateContext({
@@ -1644,9 +1699,10 @@ export class GameSceneController extends Component {
     );
     this.setGameplayPresentationVisible(false);
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowSprite(overlay, "EventTitleArt", HULEBU_V3_UI_SPRITES.t291.eventTitle, 195, 112, 260, 76, layout, true);
-    this.drawMetaFlowLabel(overlay, "EventTitleText", "关前事件", 195, 116, 220, 30, 21, new Color(31, 94, 66, 255), layout);
-    this.drawMetaFlowLabel(
+    // T316: 事件标题换海风香蕉黄横幅。
+    this.drawMetaFlowSprite(overlay, "EventTitleArt", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 112, 260, 76, layout, true);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "EventTitleText", "关前事件", 195, 116, 220, 30, 21, CASUAL_INK, layout), 3);
+    this.applyCreamOutline(this.drawMetaFlowLabel(
       overlay,
       "EventSubtitle",
       level ? `${this.getRunModeLabel()}第 ${displayOrder} 层前选择一项` : "选择一项进入下一关",
@@ -1655,9 +1711,9 @@ export class GameSceneController extends Component {
       332,
       26,
       12,
-      HULEBU_META_FLOW_BODY,
+      new Color(91, 57, 36, 255),
       layout,
-    );
+    ));
     this.drawEventChoices(overlay);
   }
 
@@ -1669,7 +1725,6 @@ export class GameSceneController extends Component {
     this.pendingComboChoice = { combo, options };
     const overlay = this.prepareFlowOverlay();
     this.drawComboChoiceOptions(overlay, combo, options);
-    this.showMascotHint(overlay, "同类组合有多个选择，点一个你想消除的组合。", "guide", 3200);
   }
 
   private restorePendingComboChoiceOverlay(pendingCombo: PendingComboContext | null): void {
@@ -1699,43 +1754,42 @@ export class GameSceneController extends Component {
     options: HulebuRuntimeComboCandidateOption[],
   ): void {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
-    const anchor = this.resolveComboChoiceMenuAnchor(combo, layout);
-    const visibleOptions = options.slice(0, 3);
-    visibleOptions.forEach((option, index) => {
+    const s = (value: number) => scaleLayoutValue(value, layout.scale);
+    const rows = Math.ceil(options.length / 2);
+    const panelHeight = rows * 60 + 104;
+    const centerY = layout.height * 0.56;
+    const panel = this.drawRoundedPanel(overlay, "ComboChoicePanel", layout.width / 2, centerY,
+      s(346), s(panelHeight), s(8), CASUAL_PANEL, CASUAL_OUTLINE, s(2), layout);
+    panel.getComponent(BlockInputEvents) ?? panel.addComponent(BlockInputEvents);
+    this.writeShellLabel(panel, "Title", `选择${this.getComboDisplayName(combo)}牌组合`,
+      s(18), CASUAL_INK, s(panelHeight / 2 - 21));
+    options.forEach((option, index) => {
       const labels = option.labels.join(" ");
+      const x = options.length % 2 === 1 && index === options.length - 1 ? 0 : (index % 2 === 0 ? -80 : 80);
       const button = this.createOverlayButton(
         overlay,
         `ComboChoice_${index}`,
         labels || this.getComboDisplayName(option.type),
-        anchor.x,
-        anchor.y + 56 + index * 56,
+        x,
+        (centerY - layout.height / 2) / layout.scale + panelHeight / 2 - 73 - Math.floor(index / 2) * 60,
         () => this.executeComboCandidateOption(option),
-        142,
-        50,
+        152,
+        52,
       );
       this.drawComboChoiceTilePreview(button, option);
     });
-  }
-
-  private resolveComboChoiceMenuAnchor(combo: HulebuComboType, layout: RuntimeLayout): { x: number; y: number } {
-    const comboOrder: HulebuComboType[] = ["hu", "gang", "peng", "chi", "bugang"];
-    const comboIndex = Math.max(0, comboOrder.indexOf(combo));
-    const rawX = -142 + comboIndex * 71;
-    const maxX = Math.max(0, layout.cssWidth / 2 - 77);
-    const comboY = resolveHulebuPortraitZones(layout).comboY;
-    return {
-      x: Math.max(-maxX, Math.min(maxX, rawX)),
-      y: (comboY - layout.height / 2) / layout.scale,
-    };
+    this.createOverlayButton(overlay, "ComboChoiceCancel", "取消", 0,
+      (centerY - layout.height / 2) / layout.scale - panelHeight / 2 + 30,
+      () => this.closeComboChoiceOverlay(), 118, 40);
   }
 
   private drawComboChoiceTilePreview(button: Node, option: HulebuRuntimeComboCandidateOption): void {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
-    const tileKeys = option.prefabKeys.slice(0, 4);
+    const tileKeys = option.prefabKeys;
     const tileCount = Math.max(1, tileKeys.length);
-    const tileWidth = scaleLayoutValue(22, layout.scale);
+    const tileWidth = scaleLayoutValue(Math.min(22, 136 / tileCount), layout.scale);
     const tileHeight = scaleLayoutValue(30, layout.scale);
-    const gap = scaleLayoutValue(21, layout.scale);
+    const gap = scaleLayoutValue(Math.min(24, 138 / tileCount), layout.scale);
     const startX = -((tileCount - 1) * gap) / 2;
     tileKeys.forEach((tileKey, index) => {
       const artNode = this.ensureChild(button, `ComboChoiceTileArt_${index}`);
@@ -1759,7 +1813,14 @@ export class GameSceneController extends Component {
     });
     const label = button.getChildByName("Label");
     if (label) {
-      label.setPosition(new Vec3(0, -scaleLayoutValue(14, layout.scale), 1));
+      label.setPosition(new Vec3(0, -scaleLayoutValue(15, layout.scale), 1));
+      const text = label.getComponent(Label);
+      if (text) {
+        text.fontSize = scaleLayoutValue(12, layout.scale);
+        text.overflow = Label.Overflow.SHRINK;
+        text.enableWrapText = false;
+      }
+      label.getComponent(UITransform)?.setContentSize(scaleLayoutValue(142, layout.scale), scaleLayoutValue(18, layout.scale));
     }
   }
 
@@ -1802,7 +1863,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLeftLabel(overlay, "ArchetypeTitle", "选择本局流派", 100, 62, 170, 28, 20, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLeftLabel(overlay, "ArchetypeSubtitle", "每局开局前决定本局打法", 136, 92, 232, 20, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "ArchetypeCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "ArchetypeCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "ArchetypeCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "ArchetypeCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawRunArchetypeChoices(overlay);
   }
@@ -1816,44 +1877,42 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "TitleName", "胡了卜", 195, 116, 210, 48, 32, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "TitleTagline", "把每一手，走成自己的路", 195, 156, 300, 24, 13, HULEBU_META_FLOW_BODY, layout);
     this.drawMetaFlowSurface(overlay, "TitleDivider", 195, 186, 72, 2, layout, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_SURFACE_STROKE, 0);
-    this.drawMetaFlowSprite(overlay, "TitleMascot", HULEBU_V3_UI_SPRITES.mascot.happy, 122, 306, 104, 132, layout);
-    this.drawMetaFlowTile(overlay, "TitleTile_Hu", "tile.wan.5", 207, 310, 76, 102, -4, layout);
-    this.drawMetaFlowTile(overlay, "TitleTile_Red", "tile.honor.5", 265, 350, 50, 68, 9, layout);
-    this.drawMetaFlowTile(overlay, "TitleTile_Tong", "tile.tong.1", 310, 302, 52, 70, 16, layout);
     const wechatLogin = this.drawMetaFlowActionButton(
       overlay,
       "TitleAccount",
       "微信登录",
       195,
-      486,
+      596,
       280,
       62,
       () => this.startPreviewAuth("wechat"),
       layout,
       HULEBU_META_FLOW_PRIMARY,
       HULEBU_META_FLOW_PRIMARY,
-      HULEBU_META_FLOW_TITLE,
+      new Color(59, 42, 32, 255), // T313: 香蕉黄主按钮配深可可字,白字对比度不足。
       17,
     );
-    this.applyMetaFlowArt(wechatLogin, HULEBU_V3_UI_SPRITES.t291.loginWechat, false);
-    this.drawMetaFlowChildSprite(wechatLogin, "WechatIcon", HULEBU_V3_UI_SPRITES.t291.wechatIcon, -106, 0, 30, 30, layout);
+    // T308：贴纸风果冻主按钮，移除 Lovart 描金底图与微信图标。
+    this.applyMetaFlowArt(wechatLogin, HULEBU_SEASIDE_UI_SPRITES.buttons.primary, false);
     const guestLogin = this.drawMetaFlowActionButton(
       overlay,
       "TitleGuest",
       "游客试玩",
       195,
-      558,
+      668,
       252,
       52,
       () => this.startPreviewAuth("guest"),
       layout,
       HULEBU_META_FLOW_SURFACE_FILL,
       HULEBU_META_FLOW_SURFACE_STROKE,
-      HULEBU_META_FLOW_BODY,
+      new Color(124, 63, 33, 255),
       15,
     );
-    this.applyMetaFlowArt(guestLogin, HULEBU_V3_UI_SPRITES.t291.loginGuest, false);
-    this.drawMetaFlowLabel(overlay, "TitleNoteText", "登录后同步云端进度，游玩记录不丢失", 195, 642, 314, 28, 11, HULEBU_META_FLOW_TITLE, layout);
+    // T308：贴纸风果冻次按钮。
+    this.applyMetaFlowArt(guestLogin, HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
+    // T308：提示文字放到标题区下方的干净蓝天区，彻底避开背景元素。
+    this.drawMetaFlowLabel(overlay, "TitleNoteText", "登录后同步云端进度，游玩记录不丢失", 195, 246, 314, 24, 11, new Color(255, 255, 255, 255), layout);
   }
 
   private startPreviewAuth(mode: HulebuAuthMode): void {
@@ -1877,6 +1936,9 @@ export class GameSceneController extends Component {
   }
 
   private showLobbyOverlay(): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.hideTutorialGuide();
     const overlay = this.prepareFlowOverlay();
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
@@ -1898,57 +1960,32 @@ export class GameSceneController extends Component {
       HULEBU_META_FLOW_MUTED,
       10,
     );
-    this.applyMetaFlowArt(logout, HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
-    this.drawMetaFlowSprite(overlay, "LobbyAvatarBadge", HULEBU_V3_UI_SPRITES.lobby.profileBadge, 61, 108, 54, 54, layout);
-    this.drawMetaFlowLeftLabel(overlay, "LobbyBrandText", "胡了卜", 176, 98, 130, 26, 19, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowLeftLabel(overlay, "LobbySubtitle", `${this.authSession?.displayName ?? "旅人档案"} · 今日继续`, 190, 124, 158, 20, 10, HULEBU_META_FLOW_MUTED, layout);
+    // T308：退出按钮换贴纸次按钮。
+    this.applyMetaFlowArt(logout, HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
+    // T315: 产品级 Logo——逐字独立倾角与错位 + 深可可投影 + 白描边,卜字挂红白泳圈(概念稿签名元素)。
+    this.drawLobbyLogo(overlay, layout);
     this.drawMetaFlowSurface(overlay, "LobbyCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "LobbyCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
-    this.drawMetaFlowLabel(overlay, "LobbyCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    // T308：铜钱胶囊换贴纸徽章。
+    this.applyMetaFlowArt(this.ensureChild(overlay, "LobbyCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
+    this.drawMetaFlowLabel(overlay, "LobbyCoins", `${this.metaCoins} 铜钱`, 322, 62, 80, 22, 12, HULEBU_META_FLOW_TITLE, layout);
     this.drawLobbyModeChoices(overlay);
-    this.drawMetaFlowSurface(overlay, "LobbyBottomNav", 195, 796, 354, 64, layout, new Color(255, 250, 238, 250), HULEBU_META_FLOW_SURFACE_STROKE, 20);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "LobbyBottomNav"), HULEBU_V3_UI_SPRITES.lobby.bottomnavBg, false);
+    // T315: 概念稿底导航无容器——图标直接浮在沙滩上,选中态靠香蕉黄块表达。
+    // T315: 底导航与入口卡统一为彩色方卡家族;选中项更大并上抬。
     const navItems = [
-      { name: "LobbyNav_Home", label: "大厅", art: HULEBU_V3_UI_SPRITES.lobby.navHome, x: 66, selected: true, handler: () => this.showLobbyOverlay() },
-      { name: "LobbyNav_Modes", label: "玩法", art: HULEBU_V3_UI_SPRITES.lobby.navModes, x: 152, selected: false, handler: () => this.showModeSelectionOverlay() },
-      { name: "LobbyNav_Collection", label: "图鉴", art: HULEBU_V3_UI_SPRITES.lobby.navCollection, x: 238, selected: false, handler: () => this.showCollectionOverlay() },
-      { name: "LobbyNav_Growth", label: "成长", art: HULEBU_V3_UI_SPRITES.lobby.navGrowth, x: 324, selected: false, handler: () => this.showMetaUpgradeOverlay() },
+      { name: "LobbyNav_Home", label: "大厅", art: HULEBU_SEASIDE_UI_SPRITES.nav.home, x: 66, selected: true, handler: () => this.showLobbyOverlay() },
+      { name: "LobbyNav_Modes", label: "玩法", art: HULEBU_SEASIDE_UI_SPRITES.nav.mahjong, x: 152, selected: false, handler: () => this.showModeSelectionOverlay() },
+      { name: "LobbyNav_Collection", label: "图鉴", art: HULEBU_SEASIDE_UI_SPRITES.nav.book, x: 238, selected: false, handler: () => this.showCollectionOverlay() },
+      { name: "LobbyNav_Growth", label: "成长", art: HULEBU_SEASIDE_UI_SPRITES.nav.sprout, x: 324, selected: false, handler: () => this.showMetaUpgradeOverlay() },
     ];
-    const navButtonFill = new Color(0, 0, 0, 0);
     navItems.forEach((item) => {
-      const navButton = this.drawMetaFlowActionButton(
-        overlay,
-        item.name,
-        "",
-        item.x,
-        796,
-        76,
-        54,
-        item.handler,
-        layout,
-        navButtonFill,
-        navButtonFill,
-        item.selected ? HULEBU_META_FLOW_TITLE : HULEBU_META_FLOW_BODY,
-        11,
-      );
-      if (item.selected) {
-        this.drawMetaFlowChildSprite(navButton, "LobbyNavSelected", HULEBU_V3_UI_SPRITES.lobby.navSelected, 0, 10, 34, 34, layout);
-        this.drawMetaFlowChildSurface(
-          navButton,
-          "LobbyNavUnderline",
-          0,
-          -25,
-          24,
-          2,
-          layout,
-          HULEBU_META_FLOW_SURFACE_STROKE,
-          HULEBU_META_FLOW_SURFACE_STROKE,
-          1,
-        );
-      }
-      const navIconSize = item.selected ? 30 : 28;
-      this.drawMetaFlowChildSprite(navButton, "LobbyNavArt", item.art, 0, 10, navIconSize, navIconSize, layout);
-      this.drawMetaFlowChildLabel(navButton, "LobbyNavLabel", item.label, 0, -16, 64, 16, 10, item.selected ? HULEBU_META_FLOW_TITLE : HULEBU_META_FLOW_BODY, layout);
+      const size = item.selected ? 68 : 60;
+      const y = item.selected ? 780 : 784;
+      this.drawMetaFlowButton(overlay, item.name, item.art, "", item.x, y, size, size, item.handler, layout, false);
+      const navLabelColor = item.selected ? new Color(240, 74, 62, 255) : new Color(59, 42, 32, 255);
+      const navLabel = this.drawMetaFlowLabel(overlay, `${item.name}Label`, item.label, item.x, 824, 72, 18, 11, navLabelColor, layout);
+      const navOutline = navLabel.node.getComponent(LabelOutline) ?? navLabel.node.addComponent(LabelOutline);
+      navOutline.color = new Color(255, 243, 220, 255);
+      navOutline.width = 2;
     });
   }
 
@@ -1957,6 +1994,30 @@ export class GameSceneController extends Component {
       this.authSession = null;
       this.showTitleOverlay();
     });
+  }
+
+  // T315: 大厅 Logo 组合字。引擎渲染规避 AI 中文乱码;逐字倾角与投影制造手绘感。
+  private drawLobbyLogo(overlay: Node, layout: RuntimeLayout): void {
+    const chars = [
+      { name: "LobbyLogo_Hu", text: "胡", x: 128, y: 112, angle: -7 },
+      { name: "LobbyLogo_Liao", text: "了", x: 196, y: 104, angle: 4 },
+      { name: "LobbyLogo_Bu", text: "卜", x: 262, y: 114, angle: -3 },
+    ];
+    chars.forEach((char) => {
+      const shadow = this.drawMetaFlowLabel(overlay, `${char.name}Shadow`, char.text, char.x + 2, char.y + 5, 90, 84, 60, new Color(59, 42, 32, 210), layout);
+      shadow.node.angle = char.angle;
+      const face = this.drawMetaFlowLabel(overlay, char.name, char.text, char.x, char.y, 90, 84, 60, new Color(240, 74, 62, 255), layout);
+      const outline = face.node.getComponent(LabelOutline) ?? face.node.addComponent(LabelOutline);
+      outline.color = new Color(255, 255, 255, 255);
+      outline.width = 7;
+      face.node.angle = char.angle;
+    });
+    const ring = this.drawMetaFlowSprite(overlay, "LobbyLogoRing", HULEBU_SEASIDE_UI_SPRITES.misc.swimRing, 292, 88, 46, 46, layout);
+    ring.angle = -14;
+    const progressText = this.activeRunSnapshot
+      ? `第 ${this.activeRunSnapshot.currentDisplayLevelOrder ?? 1} 关 · 继续中`
+      : this.getMainlineProgressText();
+    this.drawMetaFlowLabel(overlay, "LobbySubtitle", `${this.authSession?.displayName ?? "旅人档案"} · ${progressText}`, 195, 168, 260, 20, 11, new Color(59, 42, 32, 255), layout);
   }
 
   private showModeSelectionOverlay(): void {
@@ -1968,7 +2029,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "ModesTitleText", "选择模式", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "ModesSubtitle", "想打哪一种，先从下面选", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "ModesCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "ModesCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "ModesCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "ModesCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     const modes: Array<{ id: string; title: string; detail: string; mark: string; handler: () => void; badge: string }> = [
       { id: "main", title: "主线闯关", detail: "章节旅程 · 五章二十层", mark: "主", handler: () => this.showMainlineMapOverlay(), badge: this.getMainlineProgressText() },
@@ -1992,14 +2053,14 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_SURFACE_STROKE,
         HULEBU_META_FLOW_BODY,
       );
-      this.applyMetaFlowArt(card, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+      this.applyMetaFlowArt(card, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       const badge = this.drawMetaFlowChildSurface(card, "ModeMark", -132, 0, 48, 48, layout, index % 2 === 0 ? HULEBU_META_FLOW_SOFT_GREEN : HULEBU_META_FLOW_SOFT_CORAL, HULEBU_META_FLOW_SURFACE_STROKE, 14);
       this.drawMetaFlowChildLabel(badge, "ModeMarkText", mode.mark, 0, 0, 38, 36, 16, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "ModeTitle", mode.title, 18, 20, 188, 24, 15, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "ModeDetail", mode.detail, 18, -4, 188, 18, 10, HULEBU_META_FLOW_MUTED, layout);
       this.drawMetaFlowChildLabel(card, "ModeBadge", mode.badge, 18, -26, 188, 16, 9, HULEBU_META_FLOW_ACCENT, layout);
     });
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "ModesBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "ModesBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
 
   private showMainlineMapOverlay(): void {
@@ -2019,25 +2080,27 @@ export class GameSceneController extends Component {
       { x: 282, y: 496 },
       { x: 195, y: 594 },
     ];
+    // T308: 路径段换果冻绿圆角条。
     points.slice(0, -1).forEach((point, index) => {
       const next = points[index + 1];
       const dx = next.x - point.x;
       const dy = next.y - point.y;
       const distance = Math.sqrt(dx * dx + dy * dy);
-      const path = this.drawMetaFlowSprite(overlay, `MapPath_${index}`, HULEBU_META_FLOW_UI.map.pathSegment, (point.x + next.x) / 2, (point.y + next.y) / 2, Math.max(110, distance), 34, layout);
+      const path = this.drawMetaFlowSprite(overlay, `MapPath_${index}`, HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, (point.x + next.x) / 2, (point.y + next.y) / 2, Math.max(110, distance), 30, layout);
       path.angle = -Math.atan2(dy, dx) * 180 / Math.PI;
     });
     points.forEach((point, index) => {
       const unlocked = index === 0 || this.metaProgress.bestMainlineLevel >= index;
-      const nodePath = index === 0 ? HULEBU_META_FLOW_UI.map.nodeCurrent : unlocked ? HULEBU_META_FLOW_UI.map.nodeNormal : HULEBU_META_FLOW_UI.map.nodeLocked;
-      const node = this.drawMetaFlowButton(overlay, `MapNode_${index + 1}`, nodePath, `${index + 1}`, point.x, point.y, 72, 72, unlocked ? () => this.startMainlineRun() : () => undefined, layout, false);
-      this.drawMetaFlowChildLabel(node, "NodeNumber", `${index + 1}`, 0, -2, 56, 40, 19, unlocked ? new Color(92, 58, 40, 255) : new Color(140, 129, 111, 255), layout);
+      // 当前节点果冻绿,已解锁奶油卡,未解锁灰卡。
+      const nodeArt = index === 0 ? HULEBU_SEASIDE_UI_SPRITES.buttons.primary : HULEBU_SEASIDE_UI_SPRITES.cards.cream;
+      const node = this.drawMetaFlowButton(overlay, `MapNode_${index + 1}`, nodeArt, `${index + 1}`, point.x, point.y, 64, 64, unlocked ? () => this.startMainlineRun() : () => undefined, layout, false);
+      this.drawMetaFlowChildLabel(node, "NodeNumber", `${index + 1}`, 0, -2, 52, 40, 19, unlocked ? HULEBU_META_FLOW_TITLE : HULEBU_META_FLOW_MUTED, layout);
       if (index < 3) {
-        this.drawMetaFlowChildSprite(node, "NodeStar", index < this.metaProgress.bestMainlineLevel ? HULEBU_META_FLOW_UI.map.starFilled : HULEBU_META_FLOW_UI.map.starEmpty, 0, -32, 18, 18, layout);
+        this.drawMetaFlowChildSprite(node, "NodeStar", HULEBU_SEASIDE_UI_SPRITES.icons.star, 0, -32, 18, 18, layout);
       }
     });
     this.drawMetaFlowLabel(overlay, "MapHint", "点击当前节点开始本局，通关后自动解锁下一层", 195, 688, 336, 26, 11, HULEBU_META_FLOW_BODY, layout);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MapBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MapBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
 
   private showMetaUpgradeOverlay(): void {
@@ -2048,10 +2111,10 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "MetaTitle", "局外成长", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "MetaSubtitle", `铜钱 ${this.metaCoins} · 点击升级，下一局生效`, 195, 152, 280, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "MetaCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "MetaCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "MetaCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "MetaCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawMetaUpgradeChoices(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MetaUpgrade_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MetaUpgrade_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
 
   private showCollectionOverlay(): void {
@@ -2062,10 +2125,10 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "CollectionTitle", "成就图鉴", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "CollectionSubtitle", "查看当前旅程、最近战绩和账号状态", 195, 152, 300, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "CollectionCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "CollectionCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "CollectionCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "CollectionCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawCollectionSummary(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "Collection_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "Collection_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
 
   private showAdvancedRunOverlay(): void {
@@ -2077,10 +2140,10 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "AdvancedTitle", "高阶周目", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "AdvancedSubtitle", "选择风场后进入本局流派", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "AdvancedCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "AdvancedCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawAdvancedRunChoices(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedRun_Back", "返回模式", 195, 754, 168, 46, () => this.showModeSelectionOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedRun_Back", "返回模式", 195, 754, 168, 46, () => this.showModeSelectionOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
   }
 
   private showAdvancedAbilityOverlay(): void {
@@ -2094,49 +2157,89 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "AdvancedAbilityTitle", "高阶能力", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "AdvancedAbilitySubtitle", "选择一项承压能力", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "AdvancedAbilityCurrency", 315, 62, 108, 42, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedAbilityCurrency"), HULEBU_V3_UI_SPRITES.jadeTable.currencyPlaque, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedAbilityCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
     this.drawMetaFlowLabel(overlay, "AdvancedAbilityCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawAdvancedAbilityChoices(overlay);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedAbility_Back", "返回风场", 195, 754, 168, 46, () => this.showAdvancedRunOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedAbility_Back", "返回风场", 195, 754, 168, 46, () => this.showAdvancedRunOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
   }
 
   private showRunCompleteOverlay(): void {
-    const isNewSettlement = this.runStateMachine.phase !== "settlement";
-    if (isNewSettlement) {
+    if (this.runStateMachine.phase !== "settlement") {
+      if (this.resumePendingSettlement()) {
+        return;
+      }
       if (this.runStateMachine.phase !== "encounterCleared") {
         console.warn(`[Hulebu] cannot settle run from ${this.runStateMachine.phase}`);
         return;
       }
+      const previousCoordinator = this.gameCoordinator.snapshot();
+      const previousRuntime = this.runtimeState;
       if (this.runtimeState) {
         this.detachRuntimeState();
       }
       this.requireRunTransition("settlement");
+      if (!this.commitActiveRun()) {
+        this.restoreCoordinatorState(previousCoordinator, previousRuntime);
+        this.showSettlementRetryNotice();
+        return;
+      }
+    }
+
+    const settlement = this.activeRunSnapshot;
+    if (settlement?.resumablePhase === "settlement") {
+      if (settlement.settlementMetaCoins !== undefined) {
+        try {
+          // Assign the saved target so a refresh or partial write can be retried without paying twice.
+          this.metaCoins = settlement.settlementMetaCoins;
+          this.persistMetaProfile();
+          this.persistLastSettlement();
+          this.persistMetaProgress();
+          this.persistAchievements(this.buildAchievementUnlocks());
+        } catch (error) {
+          console.warn("[Hulebu] settlement persistence failed; retaining checkpoint", error);
+          this.showSettlementRetryNotice();
+          return;
+        }
+      }
+      if (!this.clearActiveRun()) {
+        this.showSettlementRetryNotice();
+        return;
+      }
     }
 
     const overlay = this.prepareFlowOverlay();
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.gamePhase = "cleared";
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowSprite(overlay, "ResultSeal", HULEBU_META_FLOW_UI.result.victorySeal, 195, 226, 124, 124, layout);
-    this.drawMetaFlowSprite(overlay, "ResultTitle", HULEBU_META_FLOW_UI.result.victoryTitle, 195, 332, 316, 86, layout, true);
-    this.drawMetaFlowLabel(overlay, "ResultTitleText", `${this.runProfile.displayName}通关`, 195, 332, 276, 34, 21, new Color(31, 94, 66, 255), layout);
-    this.drawMetaFlowSprite(overlay, "ResultStats", HULEBU_META_FLOW_UI.result.statPlaque, 195, 430, 272, 84, layout);
+    // T316 重设计: 周目结算与单关结算同一族,加星星庆祝与入场动画。
+    const resultSeal = this.drawMetaFlowSprite(overlay, "ResultSeal", HULEBU_SEASIDE_UI_SPRITES.icons.trophy, 195, 226, 124, 124, layout);
+    this.popInNode(resultSeal, 0.1);
+    const resultStarM = this.drawMetaFlowSprite(overlay, "ResultStarM", HULEBU_SEASIDE_UI_SPRITES.icons.star, 195, 162, 40, 40, layout);
+    const resultStarL = this.drawMetaFlowSprite(overlay, "ResultStarL", HULEBU_SEASIDE_UI_SPRITES.icons.star, 137, 190, 30, 30, layout);
+    const resultStarR = this.drawMetaFlowSprite(overlay, "ResultStarR", HULEBU_SEASIDE_UI_SPRITES.icons.star, 253, 190, 30, 30, layout);
+    resultStarL.angle = -16;
+    resultStarR.angle = 16;
+    this.popInNode(resultStarM, 0.18);
+    this.popInNode(resultStarL, 0.26);
+    this.popInNode(resultStarR, 0.34);
+    const resultTitleArt = this.drawMetaFlowSprite(overlay, "ResultTitle", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 332, 316, 86, layout, true);
+    this.dropInNode(resultTitleArt, 40);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "ResultTitleText", `${this.runProfile.displayName}通关`, 195, 332, 276, 34, 21, CASUAL_INK, layout), 3);
+    this.drawMetaFlowSprite(overlay, "ResultStats", HULEBU_SEASIDE_UI_SPRITES.cards.cream, 195, 430, 272, 84, layout);
     this.drawMetaFlowLabel(overlay, "ResultCoins", `铜钱 +${HULEBU_RUN_COMPLETE_META_COIN_REWARD}    奖励 ${this.runRewards.pickedRewards.length}`, 195, 430, 236, 28, 14, new Color(91, 57, 30, 255), layout);
-    this.drawMetaFlowSprite(overlay, "ResultRibbon", HULEBU_META_FLOW_UI.result.unlockRibbon, 195, 524, 286, 54, layout, true);
-    this.drawMetaFlowLabel(overlay, "ResultRibbonText", "局外成长资源已经结算", 195, 524, 244, 24, 12, new Color(94, 59, 31, 255), layout);
-    this.drawMetaFlowButton(overlay, "ContinueButton", HULEBU_META_FLOW_UI.result.primaryButton, "回到大厅", 195, 620, 188, 54, () => this.returnToLobby(), layout, true);
-    if (!isNewSettlement) {
-      this.clearActiveRun();
-      return;
-    }
-    if (!this.commitActiveRun()) {
-      return;
-    }
-    this.awardMetaCoinsForRun();
-    this.persistLastSettlement();
-    this.persistMetaProgress();
-    this.persistAchievements(this.buildAchievementUnlocks());
-    this.clearActiveRun();
+    this.drawMetaFlowSprite(overlay, "ResultRibbon", HULEBU_SEASIDE_UI_SPRITES.misc.toast, 195, 524, 286, 54, layout, true);
+    this.drawMetaFlowLabel(overlay, "ResultRibbonText", "局外成长资源已经结算", 195, 524, 244, 24, 12, new Color(255, 243, 220, 255), layout);
+    this.drawMetaFlowButton(overlay, "ContinueButton", HULEBU_SEASIDE_UI_SPRITES.buttons.primary, "回到大厅", 195, 620, 220, 62, () => this.returnToLobby(), layout, true, CASUAL_INK, 18);
+  }
+
+  private showSettlementRetryNotice(): void {
+    this.showMetaFlowNotice({
+      title: "结算未完成",
+      body: "本地存档暂时无法更新。请保持页面打开，重试结算后再开始新旅程。",
+      confirmText: "重试结算",
+      tone: "warning",
+      onConfirm: () => this.showRunCompleteOverlay(),
+    });
   }
 
   private restartRun(): void {
@@ -2154,8 +2257,8 @@ export class GameSceneController extends Component {
     choices.forEach((rewardId, index) => {
       const rewardName = HULEBU_REWARD_LABELS[rewardId] ?? rewardId;
       const visual = REWARD_CARD_VISUALS[rewardId] ?? {
-        card: HULEBU_FORMAL_UI_SPRITES.cards.combo,
-        artwork: HULEBU_V3_UI_SPRITES.misc.rewardTag,
+        card: HULEBU_SEASIDE_UI_SPRITES.cards.reward,
+        artwork: HULEBU_SEASIDE_UI_SPRITES.icons.star,
       };
       const position = positions[index] ?? positions[positions.length - 1];
       const selected = this.selectedRewardId === rewardId;
@@ -2186,6 +2289,10 @@ export class GameSceneController extends Component {
       button.setRotationFromEuler(0, 0, position.angle);
       const cardScale = selected ? 1.08 : 0.96;
       button.setScale(new Vec3(cardScale, cardScale, 1));
+      if (selected) {
+        // 选中卡上抬,与 glow 一起表达"拿起来"的手感。
+        button.setPosition(new Vec3(button.position.x, button.position.y + scaleLayoutValue(12, layout.scale), button.position.z));
+      }
       const cardButton = button.getComponent(Button) ?? button.addComponent(Button);
       cardButton.transition = Button.Transition.NONE;
       button.off(Button.EventType.CLICK);
@@ -2194,25 +2301,25 @@ export class GameSceneController extends Component {
         button,
         "RewardArtworkBadge",
         0,
-        23,
-        50,
-        50,
+        28,
+        62,
+        62,
         layout,
-        new Color(250, 242, 211, 232),
-        new Color(184, 142, 72, 210),
-        24,
+        new Color(255, 243, 220, 255),
+        new Color(59, 42, 32, 200),
+        30,
       );
-      this.drawMetaFlowChildSprite(button, "RewardArtwork", visual.artwork, 0, 23, 34, 34, layout);
+      this.drawMetaFlowChildSprite(button, "RewardArtwork", visual.artwork, 0, 28, 50, 50, layout);
       const rewardTitle = this.drawMetaFlowChildLabel(
         button,
         "RewardName",
         rewardName,
         0,
-        -51,
-        76,
+        -40,
+        82,
         18,
-        12,
-        new Color(55, 91, 68, 255),
+        13,
+        CASUAL_INK,
         layout,
       );
       rewardTitle.isBold = true;
@@ -2221,11 +2328,11 @@ export class GameSceneController extends Component {
         "RewardDetail",
         this.getRewardDetailText(rewardId),
         0,
-        -74,
-        76,
+        -64,
+        82,
         26,
-        9,
-        new Color(91, 57, 36, 255),
+        10,
+        new Color(122, 90, 64, 255),
         layout,
       );
       rewardDetail.enableWrapText = true;
@@ -2350,7 +2457,7 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_SURFACE_STROKE,
         HULEBU_META_FLOW_BODY,
       );
-      this.applyMetaFlowArt(card, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+      this.applyMetaFlowArt(card, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       const badge = this.drawMetaFlowChildSurface(card, "ArchetypeMark", -132, 0, 46, 46, layout, index % 2 === 0 ? HULEBU_META_FLOW_SOFT_GREEN : HULEBU_META_FLOW_SOFT_CORAL, HULEBU_META_FLOW_SURFACE_STROKE, 14);
       this.drawMetaFlowChildLabel(badge, "ArchetypeMarkText", archetype.name.charAt(0), 0, 0, 36, 34, 15, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "ArchetypeTitle", archetype.name, 18, 12, 188, 22, 14, HULEBU_META_FLOW_TITLE, layout);
@@ -2361,107 +2468,59 @@ export class GameSceneController extends Component {
   private drawLobbyModeChoices(overlay: Node): void {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     const hasActiveRun = this.activeRunSnapshot !== null;
-    const primaryJourney = this.drawMetaFlowActionButton(
+    // T315: 大厅按概念稿重排——萝卜抱牌堆主视觉 + 通栏大按钮 + 三张彩色方形入口卡。
+    // 地面软影: 让吉祥物落在沙滩上而不是悬空。
+    this.drawMetaFlowSurface(overlay, "LobbyHeroShadow", 195, 484, 178, 26, layout, new Color(210, 170, 110, 150), new Color(210, 170, 110, 0), 13);
+    this.drawMetaFlowSprite(overlay, "LobbyHero", HULEBU_SEASIDE_UI_SPRITES.mascot.hero, 195, 358, 252, 252, layout);
+    // 通栏大 CTA: 香蕉黄主按钮,深可可大字。
+    const cta = this.drawMetaFlowButton(
       overlay,
-      "LobbyPrimaryJourney",
-      "",
+      "LobbyCtaButton",
+      HULEBU_SEASIDE_UI_SPRITES.buttons.primary,
+      hasActiveRun ? "继续旅程" : "开始旅程",
       195,
-      268,
-      344,
-      230,
+      584,
+      330,
+      70,
       hasActiveRun ? () => this.resumeActiveRun() : () => this.showMainlineMapOverlay(),
       layout,
-      HULEBU_META_FLOW_SURFACE_FILL,
-      HULEBU_META_FLOW_SURFACE_STROKE,
-      HULEBU_META_FLOW_BODY,
+      true,
+      new Color(59, 42, 32, 255),
     );
-    this.applyMetaFlowArt(primaryJourney, HULEBU_V3_UI_SPRITES.lobby.journeyArt, false);
-    const journeyTitleTab = this.drawMetaFlowChildSurface(
-      primaryJourney,
-      "JourneyTitleTab",
-      0,
-      106,
-      142,
-      34,
-      layout,
-      new Color(247, 241, 222, 250),
-      new Color(45, 112, 79, 255),
-      9,
-    );
-    this.drawMetaFlowChildSurface(primaryJourney, "JourneyTitleAccentLeft", -82, 106, 20, 3, layout, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_SURFACE_STROKE, 1);
-    this.drawMetaFlowChildSurface(primaryJourney, "JourneyTitleAccentRight", 82, 106, 20, 3, layout, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_SURFACE_STROKE, 1);
-    this.drawMetaFlowChildLabel(journeyTitleTab, "JourneyTitle", hasActiveRun ? "继续本轮" : "主线闯关", 0, 0, 124, 24, 16, HULEBU_META_FLOW_TITLE, layout);
-    const journeyProgressPill = this.drawMetaFlowChildSurface(
-      primaryJourney,
-      "JourneyProgressPill",
-      -98,
-      52,
-      126,
-      26,
-      layout,
-      new Color(34, 66, 50, 216),
-      new Color(240, 232, 212, 170),
-      13,
-    );
-    this.drawMetaFlowChildLabel(
-      journeyProgressPill,
-      "JourneyProgress",
-      hasActiveRun
-        ? `${this.runProfile.displayName} · 第 ${this.activeRunSnapshot?.currentDisplayLevelOrder ?? 1} 关`
-        : this.getMainlineProgressText(),
-      0,
-      0,
-      114,
-      20,
-      10,
-      new Color(245, 238, 220, 255),
-      layout,
-    );
-    const journeyCta = this.drawMetaFlowChildSurface(
-      primaryJourney,
-      "JourneyCta",
-      92,
-      -72,
-      116,
-      38,
-      layout,
-      HULEBU_META_FLOW_SOFT_CORAL,
-      HULEBU_META_FLOW_SURFACE_STROKE,
-      16,
-    );
-    this.applyMetaFlowArt(journeyCta, HULEBU_V3_UI_SPRITES.jadeTable.primaryButton, true);
-    this.drawMetaFlowChildLabel(journeyCta, "JourneyCtaText", hasActiveRun ? "继续旅程" : "开始旅程", 0, 0, 100, 28, 12, HULEBU_META_FLOW_PRIMARY_TEXT, layout);
-
-    this.drawMetaFlowLeftLabel(overlay, "LobbyEntryTitle", "更多入口", 102, 418, 120, 24, 15, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowLeftLabel(overlay, "LobbyEntrySubtitle", "玩法、记录与教学", 127, 442, 170, 18, 10, HULEBU_META_FLOW_MUTED, layout);
+    const ctaLabel = cta.getComponentInChildren(Label);
+    if (ctaLabel) {
+      ctaLabel.fontSize = scaleLayoutValue(26, layout.scale);
+      ctaLabel.lineHeight = scaleLayoutValue(32, layout.scale);
+    }
+    // 三张彩色方形入口卡: 珊瑚奖杯=挑战、湖水蓝书本=图鉴、叶绿学位帽=教学。
+    // T315: 对齐概念稿——卡片加大,白色粗字叠在卡片底部留空区(引擎渲染+深可可描边)。
     const entries = [
-      { name: "LobbyEntry_Modes", label: "挑战模式", detail: "无尽 · 每日 · 高阶", art: HULEBU_V3_UI_SPRITES.lobby.entryChallenge, y: 500, handler: () => this.showModeSelectionOverlay() },
-      { name: "LobbyEntry_Collection", label: "成就图鉴", detail: "记录旅程与收藏", art: HULEBU_V3_UI_SPRITES.lobby.entryCollection, y: 582, handler: () => this.showCollectionOverlay() },
-      { name: "LobbyEntry_Tutorial", label: "新手教学", detail: "重温五步基础", art: HULEBU_V3_UI_SPRITES.lobby.entryTutorial, y: 664, handler: () => this.startTutorialReplay() },
+      { name: "LobbyEntry_Modes", label: "挑战模式", art: HULEBU_SEASIDE_UI_SPRITES.entries.cardChallenge, x: 81, handler: () => this.showModeSelectionOverlay() },
+      { name: "LobbyEntry_Collection", label: "成就图鉴", art: HULEBU_SEASIDE_UI_SPRITES.entries.cardBook, x: 195, handler: () => this.showCollectionOverlay() },
+      { name: "LobbyEntry_Tutorial", label: "新手教学", art: HULEBU_SEASIDE_UI_SPRITES.entries.cardCap, x: 309, handler: () => this.startTutorialReplay() },
     ];
     entries.forEach((entry) => {
-      const button = this.drawMetaFlowActionButton(
+      const card = this.drawMetaFlowButton(
         overlay,
         entry.name,
+        entry.art,
         "",
-        195,
-        entry.y,
-        336,
-        72,
+        entry.x,
+        700,
+        108,
+        108,
         entry.handler,
         layout,
-        new Color(255, 250, 238, 248),
-        HULEBU_META_FLOW_SURFACE_STROKE,
-        HULEBU_META_FLOW_BODY,
+        false,
       );
-      this.applyMetaFlowArt(button, HULEBU_V3_UI_SPRITES.lobby.entryBar, false);
-      this.drawMetaFlowChildSprite(button, "EntryIcon", entry.art, -126, 0, 40, 40, layout);
-      const entryTitle = this.drawMetaFlowChildLabel(button, "EntryTitle", entry.label, -12, 12, 150, 24, 16, HULEBU_META_FLOW_TITLE, layout);
-      entryTitle.horizontalAlign = Label.HorizontalAlign.LEFT;
-      const entryDetail = this.drawMetaFlowChildLabel(button, "EntryDetail", entry.detail, -12, -12, 150, 20, 11, HULEBU_META_FLOW_BODY, layout);
-      entryDetail.horizontalAlign = Label.HorizontalAlign.LEFT;
+      const entryLabel = this.drawMetaFlowChildLabel(card, `${entry.name}Label`, entry.label, 0, -37, 100, 26, 15, new Color(255, 255, 255, 255), layout);
+      const entryOutline = entryLabel.node.getComponent(LabelOutline) ?? entryLabel.node.addComponent(LabelOutline);
+      entryOutline.color = new Color(59, 42, 32, 255);
+      entryOutline.width = 3;
     });
   }
+
+
 
   private drawAdvancedRunChoices(overlay: Node): void {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
@@ -2488,7 +2547,7 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_SURFACE_STROKE,
         HULEBU_META_FLOW_BODY,
       );
-      this.applyMetaFlowArt(card, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+      this.applyMetaFlowArt(card, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       const badge = this.drawMetaFlowChildSurface(card, "FieldMark", -132, 0, 48, 48, layout, index % 2 === 0 ? HULEBU_META_FLOW_SOFT_GREEN : HULEBU_META_FLOW_SOFT_CORAL, HULEBU_META_FLOW_SURFACE_STROKE, 14);
       this.drawMetaFlowChildLabel(badge, "FieldMarkText", field.mark, 0, 0, 38, 36, 16, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "FieldTitle", field.title, 18, 20, 188, 24, 15, HULEBU_META_FLOW_TITLE, layout);
@@ -2517,7 +2576,7 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_SURFACE_STROKE,
         HULEBU_META_FLOW_BODY,
       );
-      this.applyMetaFlowArt(card, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+      this.applyMetaFlowArt(card, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       const badge = this.drawMetaFlowChildSurface(card, "AbilityMark", -132, 0, 48, 48, layout, index % 2 === 0 ? HULEBU_META_FLOW_SOFT_GREEN : HULEBU_META_FLOW_SOFT_CORAL, HULEBU_META_FLOW_SURFACE_STROKE, 14);
       this.drawMetaFlowChildLabel(badge, "AbilityMarkText", ability.name.charAt(0), 0, 0, 38, 36, 16, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "AbilityTitle", ability.name, 18, 14, 188, 24, 15, HULEBU_META_FLOW_TITLE, layout);
@@ -2528,7 +2587,8 @@ export class GameSceneController extends Component {
   private drawMetaUpgradeChoices(overlay: Node): void {
     HULEBU_META_UPGRADE_OPTIONS.forEach((option, index) => {
       const value = this.getMetaUpgradeValue(option.axis);
-      const priceText = this.getMetaUpgradeCost(option.axis) === null ? "满级" : `${this.getMetaUpgradeCost(option.axis)}铜`;
+      const priceText = option.axis === "riverBonus" ? "固定2格"
+        : this.getMetaUpgradeCost(option.axis) === null ? "满级" : `${this.getMetaUpgradeCost(option.axis)}铜`;
       const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
       const button = this.drawMetaFlowActionButton(
         overlay,
@@ -2545,8 +2605,8 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_TITLE,
         14,
       );
-      this.applyMetaFlowArt(button, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
-      const upgradeTitle = this.drawMetaFlowChildLabel(button, "UpgradeTitle", `${option.label} Lv${value}`, -12, 10, 150, 22, 14, HULEBU_META_FLOW_TITLE, layout);
+      this.applyMetaFlowArt(button, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
+      const upgradeTitle = this.drawMetaFlowChildLabel(button, "UpgradeTitle", option.axis === "riverBonus" ? "牌河容量" : `${option.label} Lv${value}`, -12, 10, 150, 22, 14, HULEBU_META_FLOW_TITLE, layout);
       upgradeTitle.horizontalAlign = Label.HorizontalAlign.LEFT;
       const upgradeDetail = this.drawMetaFlowChildLabel(button, "UpgradeDetail", this.getMetaUpgradeDetailText(option.axis, priceText), -12, -14, 150, 18, 10, HULEBU_META_FLOW_MUTED, layout);
       upgradeDetail.horizontalAlign = Label.HorizontalAlign.LEFT;
@@ -2626,7 +2686,7 @@ export class GameSceneController extends Component {
     ];
     cards.forEach((card) => {
       const surface = this.drawMetaFlowSurface(overlay, card.name, 195, card.y, 340, card.height, layout);
-      this.applyMetaFlowArt(surface, HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+      this.applyMetaFlowArt(surface, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       this.drawMetaFlowChildLabel(surface, "CardTitle", card.title, -56, card.titleY ?? 14, 182, 22, 13, HULEBU_META_FLOW_TITLE, layout);
       const detail = this.drawMetaFlowChildLabel(surface, "CardDetail", card.detail, 18, card.detailY ?? -14, 204, card.detailHeight ?? Math.max(20, card.height - 32), card.detailFontSize ?? 9, HULEBU_META_FLOW_MUTED, layout);
       detail.horizontalAlign = Label.HorizontalAlign.LEFT;
@@ -2634,6 +2694,9 @@ export class GameSceneController extends Component {
   }
 
   private upgradeMetaAxis(axis: HulebuMetaUpgradeAxis): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     const option = HULEBU_META_UPGRADE_OPTIONS.find((upgradeOption) => upgradeOption.axis === axis);
     const step = option?.step ?? 1;
     const cost = this.getMetaUpgradeCost(axis);
@@ -2653,6 +2716,9 @@ export class GameSceneController extends Component {
   }
 
   private getMetaUpgradeCost(axis: HulebuMetaUpgradeAxis): number | null {
+    if (axis === "riverBonus") {
+      return null;
+    }
     const value = this.getMetaUpgradeValue(axis);
     const option = HULEBU_META_UPGRADE_OPTIONS.find((upgradeOption) => upgradeOption.axis === axis);
     const step = option?.step ?? 1;
@@ -2664,21 +2730,26 @@ export class GameSceneController extends Component {
     return HULEBU_META_UPGRADE_COSTS[axis][level] ?? null;
   }
 
-  private awardMetaCoinsForRun(): void {
-    this.metaCoins += HULEBU_RUN_COMPLETE_META_COIN_REWARD;
-    this.persistMetaProfile();
-  }
-
   private startRunWithProfile(profile: HulebuRunProfile): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.tutorialReplayMode = false;
     this.detachRuntimeState();
     this.runStateMachine = new RunStateMachine("bossIntro");
     this.gameCoordinator = new GameCoordinator(this.runStateMachine);
-    this.pendingRunProfile = profile;
+    this.pendingRunProfile = { ...profile, layoutSeed: profile.layoutSeed ?? (profile.mode === "daily"
+      ? Array.from(profile.dailySeed ?? "").reduce((hash, ch) => (Math.imul(hash, 31) + ch.charCodeAt(0)) >>> 0, 0)
+      : Math.floor(Math.random() * 0x100000000)) };
     this.selectedAdvancedAbility = null;
     if (profile.mode === "advanced" && getHulebuAdvancedAbilityChoices(profile).length > 0) {
       this.gamePhase = "advancedAbility";
       this.showAdvancedAbilityOverlay();
+      return;
+    }
+
+    if (profile.mode === "mainline" && this.metaProgress.bestMainlineLevel === 0) {
+      this.completeRunArchetypeSelection("peng");
       return;
     }
 
@@ -2699,6 +2770,9 @@ export class GameSceneController extends Component {
   }
 
   private startTutorialReplay(): void {
+    if (this.resumePendingSettlement()) {
+      return;
+    }
     this.tutorialReplayMode = true;
     this.detachRuntimeState();
     this.runStateMachine = new RunStateMachine("bossIntro");
@@ -2747,9 +2821,31 @@ export class GameSceneController extends Component {
     this.pendingRewardLevelIndex = null;
     this.pendingEventLevelIndex = null;
     this.levelEventModifiers = createHulebuLevelModifierState();
+    const discardChoosing = this.runStateMachine.phase === "playing.discardChoosing";
+    const checkFullSlot = this.runStateMachine.phase === "playing.idle" || discardChoosing;
+    const rescued = checkFullSlot && runtimeState.resolveFullSlot();
+    const deadlocked = checkFullSlot && runtimeState.isDeadlocked();
+    if (discardChoosing && (rescued || deadlocked)) {
+      this.requireRunTransition("playing.idle");
+    }
+    if (rescued) {
+      const usage = runtimeState.exportSnapshot().rescueUsage;
+      this.runRewards.rescueUsage = {
+        shieldsUsed: usage?.shieldsUsed ?? 0,
+        firstProtectUsed: usage?.firstProtectUsed ?? false,
+      };
+    }
     this.ensureVisualShell(layout, runtimeState.getLevelOrder());
     this.applySceneModel(runtimeState.toSceneModel(layout));
+    if (deadlocked) {
+      this.requireRunTransition("failed");
+      this.showFailureOverlay();
+      return;
+    }
     this.restorePendingComboChoiceOverlay(snapshot.coordinatorSnapshot.context.pendingCombo);
+    if (rescued) {
+      this.persistActiveRun();
+    }
   }
 
   private resumeClearedPhase(snapshot: HulebuActiveRunSnapshot): void {
@@ -2803,6 +2899,14 @@ export class GameSceneController extends Component {
     this.showRunArchetypeOverlay();
   }
 
+  private resumePendingSettlement(): boolean {
+    if (this.activeRunSnapshot?.resumablePhase !== "settlement") {
+      return false;
+    }
+    this.resumeActiveRun();
+    return true;
+  }
+
   private resumeSettlementPhase(snapshot: HulebuActiveRunSnapshot): void {
     this.currentDisplayLevelOrder = snapshot.currentDisplayLevelOrder;
     this.pendingRunProfile = null;
@@ -2816,6 +2920,9 @@ export class GameSceneController extends Component {
   }
 
   private commitActiveRun(): boolean {
+    if (this.activeRunSnapshot?.resumablePhase === "settlement") {
+      return false;
+    }
     if (this.tutorialReplayMode) {
       return true;
     }
@@ -2845,6 +2952,9 @@ export class GameSceneController extends Component {
       runRewards: cloneRunRewardState(this.runRewards),
       metaUpgrades: cloneMetaUpgradeState(this.metaUpgrades),
       metaCoins: this.metaCoins,
+      ...(coordinatorSnapshot.phase === "settlement"
+        ? { settlementMetaCoins: this.metaCoins + HULEBU_RUN_COMPLETE_META_COIN_REWARD }
+        : {}),
       runArchetypeId: this.runArchetype.archetypeId,
       selectedAdvancedAbilityId: this.selectedAdvancedAbility?.id ?? null,
       eventSeenLevelOrders: Array.from(this.eventSeenLevelOrders),
@@ -2889,22 +2999,24 @@ export class GameSceneController extends Component {
     return "playing";
   }
 
-  private clearActiveRun(): void {
+  private clearActiveRun(): boolean {
     if (this.activeRunStorageBlocked) {
       console.warn("[Hulebu] active run storage is blocked; refusing to clear unreadable primary bytes");
-      return;
+      return false;
     }
     const clearResult = this.activeRunSaveService.clear();
     if (clearResult.status !== "cleared") {
       console.warn("[Hulebu] active run clear failed", clearResult.error);
-      return;
+      return false;
     }
     this.activeRunSnapshot = null;
     this.queueAccountProgressPush();
+    return true;
   }
 
   private persistLastSettlement(): void {
     const snapshot: HulebuSettlementSnapshot = {
+      checkpointUpdatedAt: this.activeRunSnapshot?.updatedAt,
       runProfile: { ...this.runProfile },
       reachedLevelOrder: this.currentDisplayLevelOrder,
       metaCoinsEarned: HULEBU_RUN_COMPLETE_META_COIN_REWARD,
@@ -2995,6 +3107,7 @@ export class GameSceneController extends Component {
       }
 
       return {
+        checkpointUpdatedAt: typeof parsed.checkpointUpdatedAt === "string" ? parsed.checkpointUpdatedAt : undefined,
         runProfile: parsed.runProfile,
         reachedLevelOrder: parsed.reachedLevelOrder,
         metaCoinsEarned: parsed.metaCoinsEarned,
@@ -3273,6 +3386,9 @@ export class GameSceneController extends Component {
   }
 
   private syncAccountProgressOnLobbyEntry(): void {
+    if (this.activeRunSnapshot?.resumablePhase === "settlement") {
+      return;
+    }
     if (!this.canUseAccountProgressSync()) {
       this.accountSyncState = "local";
       this.accountSyncMessage = "账号：当前使用本地档案";
@@ -3456,6 +3572,14 @@ export class GameSceneController extends Component {
   }
 
   private applyMergedAccountProgress(progress: HulebuAccountProgressRecord): void {
+    if (this.activeRunSnapshot?.resumablePhase === "settlement") {
+      return;
+    }
+    const mergedActiveRun = this.decodeAccountActiveRunSnapshot(progress.activeRun);
+    if (mergedActiveRun?.resumablePhase === "settlement"
+      && Date.parse(mergedActiveRun.updatedAt) <= Date.parse(this.lastSettlementSnapshot?.checkpointUpdatedAt ?? "")) {
+      return;
+    }
     this.suppressAccountSyncPush = true;
     try {
       this.metaCoins = progress.bankedCoins;
@@ -3479,7 +3603,6 @@ export class GameSceneController extends Component {
         ),
       };
       this.achievements = { ...progress.achievements };
-      const mergedActiveRun = this.decodeAccountActiveRunSnapshot(progress.activeRun);
       if (mergedActiveRun) {
         const snapshot = mergedActiveRun;
         const saveResult = this.activeRunSaveService.save(snapshot);
@@ -3735,34 +3858,15 @@ export class GameSceneController extends Component {
   }
 
   private resolveMetaFlowBackgroundSprite(): string {
-    if (this.gamePhase === "title" || this.gamePhase === "lobby") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.titleLobby;
-    }
-    if (this.gamePhase === "map") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.map;
-    }
-    if (this.gamePhase === "cleared" || this.gamePhase === "failed") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.result;
-    }
+    // T313: 薄荷海风。登录观赏位用 bg-login(吉祥物+牌堆),其余局外页共用 bg-lobby 留白木栈道。
+    // T316: 结算/失败页不再用旧 V3 樱花结果背景,统一 bg-lobby。
     if (this.gamePhase === "playing") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.gameplay;
+      return HULEBU_SEASIDE_UI_SPRITES.backgrounds.board;
     }
-    if (this.gamePhase === "collection") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.collection;
+    if (this.gamePhase === "title") {
+      return HULEBU_SEASIDE_UI_SPRITES.backgrounds.login;
     }
-    if (this.gamePhase === "meta") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.growth;
-    }
-    if (this.gamePhase === "event") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.event;
-    }
-    if (this.gamePhase === "reward") {
-      return HULEBU_V3_UI_SPRITES.backgrounds.reward;
-    }
-    // Modes, advanced, advancedAbility and archetype menus share the plain
-    // jade-table backdrop; the loading artwork bakes a progress bar into the
-    // bottom of the frame and must not leak into interactive pages.
-    return HULEBU_V3_UI_SPRITES.backgrounds.modes;
+    return HULEBU_SEASIDE_UI_SPRITES.backgrounds.lobby;
   }
 
   private resolveMetaFlowBackdropColor(): Color {
@@ -3786,7 +3890,32 @@ export class GameSceneController extends Component {
     if (this.gamePhase === "cleared" || this.gamePhase === "failed") {
       return new Color(35, 28, 36, 150);
     }
-    return new Color(24, 87, 65, 255);
+    return new Color(242, 216, 164, 255);
+  }
+
+  // T316: 浮在海景上的深色文字加奶油描边,保证任何背景亮度下可读。
+  private applyCreamOutline(label: Label, width = 2): void {
+    const outline = label.node.getComponent(LabelOutline) ?? label.node.addComponent(LabelOutline);
+    outline.color = new Color(255, 243, 220, 255);
+    outline.width = width;
+  }
+
+  // T316: 结算件入场动画——奖杯/星星 pop、横幅落下。动画是仪式感,不是装饰。
+  private popInNode(node: Node, delay = 0): void {
+    node.setScale(new Vec3(0, 0, 1));
+    tween(node)
+      .delay(delay)
+      .to(0.32, { scale: new Vec3(1, 1, 1) }, { easing: "backOut" })
+      .start();
+  }
+
+  private dropInNode(node: Node, offset: number, delay = 0): void {
+    const target = node.position.clone();
+    node.setPosition(new Vec3(target.x, target.y + scaleLayoutValue(offset, this.latestLayout?.scale ?? 1), target.z));
+    tween(node)
+      .delay(delay)
+      .to(0.3, { position: target }, { easing: "backOut" })
+      .start();
   }
 
   private drawMetaFlowSprite(
@@ -3851,40 +3980,6 @@ export class GameSceneController extends Component {
     return node;
   }
 
-  private drawMetaFlowTile(
-    root: Node,
-    name: string,
-    tileKey: string,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    angle: number,
-    layout: RuntimeLayout,
-  ): Node {
-    const node = this.ensureChild(root, name);
-    node.layer = root.layer;
-    node.setPosition(new Vec3(
-      centerLayoutX(scaleLayoutValue(x, layout.scale), layout),
-      centerLayoutY(layout.height - scaleLayoutValue(y, layout.scale), layout),
-      2,
-    ));
-    node.angle = angle;
-    const uiTransform = node.getComponent(UITransform) ?? node.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(width, layout.scale), scaleLayoutValue(height, layout.scale));
-    const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    sprite.spriteFrame = null;
-    node.active = false;
-    this.tileSpriteCatalog.loadTileSpriteFrame(tileKey, (spriteFrame) => {
-      if (!spriteFrame || !safeApplySpriteFrame(node, sprite, spriteFrame)) {
-        return;
-      }
-      node.active = true;
-    });
-    return node;
-  }
-
   private drawMetaFlowButton(
     root: Node,
     name: string,
@@ -3898,6 +3993,7 @@ export class GameSceneController extends Component {
     layout: RuntimeLayout,
     sliced = false,
     textColor = new Color(255, 242, 204, 255),
+    fontSize = 16,
   ): Node {
     const node = this.drawMetaFlowSprite(root, name, spritePath, x, y, width, height, layout, sliced);
     const button = node.getComponent(Button) ?? node.addComponent(Button);
@@ -3911,7 +4007,7 @@ export class GameSceneController extends Component {
       halfHeight: scaleLayoutValue(height / 2, layout.scale),
       handler,
     });
-    this.drawMetaFlowChildLabel(node, "Label", text, 0, 5, width - 24, Math.max(26, height - 18), 16, textColor, layout);
+    this.drawMetaFlowChildLabel(node, "Label", text, 0, 5, width - 24, Math.max(26, height - 18), fontSize, textColor, layout);
     return node;
   }
 
@@ -4013,8 +4109,8 @@ export class GameSceneController extends Component {
 
   private metaActionArtFor(fillColor: Color): string {
     return fillColor.equals(HULEBU_META_FLOW_PRIMARY)
-      ? HULEBU_V3_UI_SPRITES.jadeTable.primaryButton
-      : HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton;
+      ? HULEBU_SEASIDE_UI_SPRITES.buttons.primary
+      : HULEBU_SEASIDE_UI_SPRITES.buttons.secondary;
   }
 
   private drawMetaFlowChildSurface(
@@ -4063,6 +4159,7 @@ export class GameSceneController extends Component {
     button.transition = Button.Transition.NONE;
     node.off(Button.EventType.CLICK);
     node.on(Button.EventType.CLICK, handler, this);
+    this.applyButtonPop(node);
     this.metaFlowHitAreas.push({
       centerX: scaleLayoutValue(x, layout.scale),
       centerY: scaleLayoutValue(y, layout.scale),
@@ -4079,7 +4176,7 @@ export class GameSceneController extends Component {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.drawMetaFlowBackdrop(overlay, layout, true);
     this.drawMetaFlowSurface(overlay, "MetaNoticePanel", 195, 360, 332, 256, layout);
-    this.applyMetaFlowArt(this.ensureChild(overlay, "MetaNoticePanel"), HULEBU_V3_UI_SPRITES.jadeTable.cardPanel, true);
+    this.applyMetaFlowArt(this.ensureChild(overlay, "MetaNoticePanel"), HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
     this.drawMetaFlowLabel(overlay, "MetaNoticeTitle", notice.title, 195, 300, 250, 30, 18, HULEBU_META_FLOW_TITLE, layout);
     this.drawMetaFlowLabel(overlay, "MetaNoticeBody", notice.body, 195, 350, 260, 74, 12, HULEBU_META_FLOW_BODY, layout);
     const confirm = this.drawMetaFlowActionButton(
@@ -4100,7 +4197,7 @@ export class GameSceneController extends Component {
       notice.tone === "warning" ? HULEBU_META_FLOW_ACCENT : HULEBU_META_FLOW_PRIMARY_TEXT,
       14,
     );
-    this.applyMetaFlowArt(confirm, notice.tone === "warning" ? HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton : HULEBU_V3_UI_SPRITES.jadeTable.primaryButton, true);
+    this.applyMetaFlowArt(confirm, notice.tone === "warning" ? HULEBU_SEASIDE_UI_SPRITES.buttons.secondary : HULEBU_SEASIDE_UI_SPRITES.buttons.primary, true);
     if (notice.cancelText) {
       const cancel = this.drawMetaFlowActionButton(
         overlay,
@@ -4120,8 +4217,25 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_BODY,
         13,
       );
-      this.applyMetaFlowArt(cancel, HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton, true);
+      this.applyMetaFlowArt(cancel, HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
     }
+  }
+
+  // Q弹按钮反馈: 按下压扁放大, 松开 BACK 缓动回弹(game-feel pop)。作用于节点本体, 文字/art 子节点一起缩放。
+  private applyButtonPop(node: Node): void {
+    node.off(Node.EventType.TOUCH_START);
+    node.off(Node.EventType.TOUCH_END);
+    node.off(Node.EventType.TOUCH_CANCEL);
+    node.on(Node.EventType.TOUCH_START, () => {
+      tween(node).stop();
+      tween(node).to(0.08, { scale: new Vec3(1.12, 0.9, 1) }, { easing: "quadOut" }).start();
+    }, this);
+    const release = () => {
+      tween(node).stop();
+      tween(node).to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: "backOut" }).start();
+    };
+    node.on(Node.EventType.TOUCH_END, release, this);
+    node.on(Node.EventType.TOUCH_CANCEL, release, this);
   }
 
   private drawMetaFlowChildLabel(
@@ -4225,7 +4339,7 @@ export class GameSceneController extends Component {
     camera.near = 1;
     camera.far = CAMERA_Z * 2;
     camera.clearFlags = Camera.ClearFlag.SOLID_COLOR;
-    camera.clearColor = new Color(7, 18, 16, 255);
+    camera.clearColor = new Color(220, 240, 246, 255);
     camera.visibility = Layers.BitMask.ALL;
     return camera;
   }
@@ -4246,18 +4360,17 @@ export class GameSceneController extends Component {
     shellRoot.layer = this.node.layer;
     shellRoot.setSiblingIndex(0);
 
-    const tableRect = this.resolveTableRect(layout);
-
     this.drawGreenTableFelt(shellRoot, layout);
-    this.drawTopPlaques(shellRoot, layout, levelOrder, tableRect);
+    this.drawTopPlaques(shellRoot, layout, levelOrder);
     const toolRoot = this.ensureToolOverlayRoot();
     this.drawCounterEntry(toolRoot, layout);
-    this.drawRightToolButtons(toolRoot, layout, tableRect);
+    this.drawBottomToolButtons(toolRoot, layout);
     this.drawExitButton(toolRoot, layout);
   }
 
   private setGameplayPresentationVisible(visible: boolean): void {
     if (!visible) {
+      this.counterExpanded = false;
       this.stopComboFeedback();
       this.audioService?.cancelEffects();
     }
@@ -4315,10 +4428,10 @@ export class GameSceneController extends Component {
     this.drawTopPlaque(
       root,
       "CounterPlaque",
-      scaleLayoutValue(82, layout.scale),
-      zones.topPlaqueY - scaleLayoutValue(58, layout.scale),
-      162,
-      52,
+      layout.width / 2 - scaleLayoutValue(138, layout.scale),
+      zones.toolY,
+      84,
+      44,
       "",
       layout,
     );
@@ -4335,52 +4448,34 @@ export class GameSceneController extends Component {
   }
 
   private drawGreenTableFelt(root: Node, layout: RuntimeLayout): void {
-    const felt = this.drawRoundedPanel(
-      root,
-      "GreenTableFelt",
-      layout.width / 2,
-      layout.height / 2,
-      layout.width,
-      layout.height,
-      0,
-      TABLE_FELT_FILL,
-      TABLE_FELT_FILL,
-      0,
-      layout,
-    );
-
-    const rim = this.drawRoundedPanel(
-      root,
-      "TableRim",
-      layout.width / 2,
-      scaleLayoutValue(layout.cssHeight * 0.49, layout.scale),
-      scaleLayoutValue(Math.min(360, layout.cssWidth - 18), layout.scale),
-      scaleLayoutValue(layout.cssHeight * 0.76, layout.scale),
-      scaleLayoutValue(34, layout.scale),
-      new Color(45, 107, 83, 255),
-      TABLE_RIM_FILL,
-      scaleLayoutValue(8, layout.scale),
-      layout,
-    );
-
-    const lowerShade = this.drawRoundedPanel(
-      root,
-      "TableLowerShade",
-      layout.width / 2,
-      scaleLayoutValue(170, layout.scale),
-      layout.width,
-      scaleLayoutValue(260, layout.scale),
-      0,
-      TABLE_FELT_SHADOW,
-      TABLE_FELT_SHADOW,
-      0,
-      layout,
-    );
-
-    this.applySceneBackgroundSprite(root, layout, [felt, rim, lowerShade]);
+    const zones = resolveHulebuPortraitZones(layout);
+    // T314: 牌桌底换成薄荷海风 bg-board 贴图(俯视绿松石台面+木边框),
+    // sand 色 BoardPaper 只负责宽屏 letterbox 区域, GreenTableFelt 承载全屏贴图。
+    const paper = new Color(242, 216, 164, 255);
+    this.drawRoundedPanel(root, "BoardPaper", layout.width / 2, layout.height / 2,
+      layout.backdropWidth, layout.backdropHeight, 0, paper, paper, 0, layout);
+    const felt = this.ensureChild(root, "GreenTableFelt");
+    felt.layer = root.layer;
+    felt.setPosition(new Vec3(centerLayoutX(layout.width / 2, layout), centerLayoutY(layout.height / 2, layout), 0));
+    const feltTransform = felt.getComponent(UITransform) ?? felt.addComponent(UITransform);
+    // 宽屏用 contain: 保持 9:16 构图居中,两侧交给 sand 色 BoardPaper 填。
+    const fitScale = Math.min(layout.backdropWidth / layout.width, layout.backdropHeight / layout.height);
+    feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
+    const feltSprite = felt.getComponent(Sprite) ?? felt.addComponent(Sprite);
+    feltSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    feltSprite.type = Sprite.Type.SIMPLE;
+    feltSprite.spriteFrame = null;
+    resources.load(HULEBU_SEASIDE_UI_SPRITES.backgrounds.board, SpriteFrame, (error, spriteFrame) => {
+      if (error || !spriteFrame || !safeApplySpriteFrame(felt, feltSprite, spriteFrame)) {
+        return;
+      }
+      feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
+    });
+    this.drawRoundedPanel(root, "BoardZones", layout.width / 2, zones.riverY,
+      layout.width, scaleLayoutValue(54, layout.scale), 0, CASUAL_PANEL, CASUAL_OUTLINE, 0, layout);
   }
 
-  private drawTopPlaques(root: Node, layout: RuntimeLayout, levelOrder: number, tableRect: { centerX: number; centerY: number; width: number; height: number }): void {
+  private drawTopPlaques(root: Node, layout: RuntimeLayout, levelOrder: number): void {
     const zones = resolveHulebuPortraitZones(layout);
     const y = zones.topPlaqueY;
     this.drawTopPlaque(
@@ -4415,13 +4510,33 @@ export class GameSceneController extends Component {
     }
 
     this.updateScorePlaque(shellRoot, stripHudPrefix(hud.scoreText, "分"));
-    this.updateProgressPlaque(shellRoot, hud.bossText ? hud.bossText : hud.boardRemainingText);
+    this.updateProgressPlaque(shellRoot, hud.bossProgress ? "目标 " + hud.bossProgress.count : hud.boardRemainingText);
+    this.drawBossObjectives(shellRoot, hud.bossProgress);
     const toolRoot = this.ensureToolOverlayRoot();
     this.drawCounterEntry(toolRoot, this.latestLayout ?? resolveHulebuRuntimeLayout());
     this.updateCounterPlaque(toolRoot);
     this.drawTileCounterOverlay(toolRoot, hud);
     this.updateShellToolBadges(toolRoot, hud.toolText);
     this.drawTutorialGuide(toolRoot, this.latestSceneModel);
+  }
+
+  private drawBossObjectives(root: Node, progress: HulebuHudModel["bossProgress"]): void {
+    if (!progress || this.counterExpanded) {
+      const previous = root.getChildByName("BossObjectives");
+      if (previous) previous.active = false;
+      return;
+    }
+    const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
+    const s = (v: number) => scaleLayoutValue(v, layout.scale);
+    const width = Math.min(layout.width - s(24), s(324));
+    const panel = this.drawRoundedPanel(root, "BossObjectives", layout.width / 2,
+      resolveHulebuPortraitZones(layout).topPlaqueY - s(65), width, s(54), s(8),
+      CASUAL_PANEL, CASUAL_OUTLINE, s(1), layout);
+    panel.active = true;
+    const label = this.writeShellLabel(panel, "Goals", progress.lines.join("\n"), s(16), CASUAL_INK);
+    label.overflow = Label.Overflow.SHRINK;
+    label.enableWrapText = false;
+    label.node.getComponent(UITransform)?.setContentSize(width - s(16), s(48));
   }
 
   private drawTutorialGuide(root: Node, sceneModel: HulebuCocosSceneModel | null): void {
@@ -4444,9 +4559,9 @@ export class GameSceneController extends Component {
       scaleLayoutValue(160, layout.scale),
       scaleLayoutValue(58, layout.scale),
       scaleLayoutValue(10, layout.scale),
-      new Color(6, 66, 51, 244),
-      new Color(231, 187, 91, 255),
-      scaleLayoutValue(3, layout.scale),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
+      scaleLayoutValue(1, layout.scale),
       layout,
     );
     panel.active = true;
@@ -4457,7 +4572,7 @@ export class GameSceneController extends Component {
       "TutorialTitle",
       copy.title,
       scaleLayoutValue(10, layout.scale),
-      new Color(250, 222, 154, 255),
+      CASUAL_INK,
       scaleLayoutValue(15, layout.scale),
     );
     title.node.getComponent(UITransform)?.setContentSize(
@@ -4469,7 +4584,7 @@ export class GameSceneController extends Component {
       "TutorialBody",
       copy.body,
       scaleLayoutValue(9, layout.scale),
-      new Color(255, 248, 226, 255),
+      CASUAL_INK,
       -scaleLayoutValue(12, layout.scale),
     );
     body.overflow = Label.Overflow.SHRINK;
@@ -4531,7 +4646,7 @@ export class GameSceneController extends Component {
           : availableCombos.has("peng")
             ? "已经可以碰，但先别点；再找第 4 张相同牌完成“杠”。"
             : occupiedSlots >= 4
-              ? "槽位快满时，点右侧“河牌”，再点槽内牌移入牌河。"
+              ? "槽位快满时，点底部“弃牌”，再点槽内牌移入牌河。"
               : `继续收集四张相同牌，当前槽位 ${occupiedSlots}/4 张。`,
       };
     }
@@ -4539,7 +4654,7 @@ export class GameSceneController extends Component {
       return {
         title,
         body: availableCombos.size > 1
-          ? "多个动作已点亮，先选动作；同类多组会在按钮上方出现。"
+          ? "多个动作已点亮，先选动作；同类多组会在桌面中央出现。"
           : "观察槽位和发光动作，吃、碰同时可用时选择更合适的一组。",
       };
     }
@@ -4559,6 +4674,11 @@ export class GameSceneController extends Component {
   }
 
   private toggleTileCounterOverlay(): void {
+    if (this.gamePhase !== "playing" || !this.runtimeState
+      || this.runStateMachine.phase === "playing.comboChoosing"
+      || this.runStateMachine.phase === "playing.discardChoosing") {
+      return;
+    }
     const now = Date.now();
     if (now - this.lastCounterToggleAt < 100) {
       return;
@@ -4582,10 +4702,10 @@ export class GameSceneController extends Component {
 
   private handleCounterInputEnd(pointer: { x: number; y: number }): void {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
-    const centerX = scaleLayoutValue(82, layout.scale);
-    const centerY = resolveHulebuPortraitZones(layout).topPlaqueY - scaleLayoutValue(58, layout.scale);
-    if (Math.abs(pointer.x - centerX) > scaleLayoutValue(81, layout.scale)
-      || Math.abs(pointer.y - centerY) > scaleLayoutValue(26, layout.scale)) {
+    const centerX = layout.width / 2 - scaleLayoutValue(138, layout.scale);
+    const centerY = resolveHulebuPortraitZones(layout).toolY;
+    if (Math.abs(pointer.x - centerX) > scaleLayoutValue(42, layout.scale)
+      || Math.abs(pointer.y - centerY) > scaleLayoutValue(22, layout.scale)) {
       return;
     }
     this.toggleTileCounterOverlay();
@@ -4602,8 +4722,8 @@ export class GameSceneController extends Component {
       scaleLayoutValue(342, layout.scale),
       scaleLayoutValue(238, layout.scale),
       scaleLayoutValue(16, layout.scale),
-      new Color(7, 64, 50, 248),
-      PLAQUE_STROKE,
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
       scaleLayoutValue(3, layout.scale),
       layout,
     );
@@ -4614,20 +4734,12 @@ export class GameSceneController extends Component {
     panel.off(Node.EventType.TOUCH_END);
     panel.off(Button.EventType.CLICK);
     panel.on(Node.EventType.TOUCH_END, this.toggleTileCounterOverlay, this);
-    this.applyOverlayPanelSprite(
-      panel,
-      layout,
-      342,
-      238,
-      HULEBU_V3_UI_SPRITES.hud.counterPanel,
-    );
-
     this.writeShellLabel(
       panel,
       "Title",
-      "记牌器",
-      scaleLayoutValue(14, layout.scale),
-      new Color(94, 59, 31, 255),
+      `记牌器 · 余 ${hud.tileCounter.total} 张 · 收起`,
+      scaleLayoutValue(15, layout.scale),
+      CASUAL_INK,
       scaleLayoutValue(98, layout.scale),
     );
 
@@ -4638,7 +4750,7 @@ export class GameSceneController extends Component {
         `SuitLabel_${suit.suit}`,
         suit.label,
         scaleLayoutValue(12, layout.scale),
-        new Color(250, 226, 171, 255),
+        CASUAL_INK,
       );
       label.node.setPosition(new Vec3(-scaleLayoutValue(162, layout.scale), rowY, 1));
       const labelTransform = label.node.getComponent(UITransform) ?? label.node.addComponent(UITransform);
@@ -4651,13 +4763,9 @@ export class GameSceneController extends Component {
   }
 
   private resolveTileCounterOverlayPosition(layout: RuntimeLayout): { x: number; y: number } {
-    const zones = resolveHulebuPortraitZones(layout);
-    const panelHalfWidth = scaleLayoutValue(171, layout.scale);
-    const panelHalfHeight = scaleLayoutValue(119, layout.scale);
-    const counterCenterY = zones.topPlaqueY - scaleLayoutValue(58, layout.scale);
     return {
-      x: panelHalfWidth + scaleLayoutValue(4, layout.scale),
-      y: counterCenterY - scaleLayoutValue(34, layout.scale) - panelHalfHeight,
+      x: layout.width / 2,
+      y: layout.height * 0.56,
     };
   }
 
@@ -4704,7 +4812,7 @@ export class GameSceneController extends Component {
       "Count",
       String(tile.count),
       scaleLayoutValue(10, layout.scale),
-      tile.count > 0 ? new Color(94, 59, 31, 255) : new Color(166, 158, 139, 255),
+      tile.count > 0 ? CASUAL_INK : new Color(104, 123, 131, 255),
       -scaleLayoutValue(14, layout.scale),
     );
     const countTransform = countLabel.node.getComponent(UITransform) ?? countLabel.node.addComponent(UITransform);
@@ -4795,12 +4903,11 @@ export class GameSceneController extends Component {
       scaleLayoutValue(width, layout.scale),
       scaleLayoutValue(height, layout.scale),
       scaleLayoutValue(12, layout.scale),
-      PLAQUE_FILL,
-      PLAQUE_STROKE,
-      scaleLayoutValue(3, layout.scale),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
+      scaleLayoutValue(1, layout.scale),
       layout,
     );
-    this.applyTopPlaqueSprite(node, name);
     if (name === "LevelPlaque") {
       this.drawLevelPlaqueValue(node, text, layout);
     } else if (name === "ScorePlaque") {
@@ -4810,7 +4917,7 @@ export class GameSceneController extends Component {
     } else if (name === "CounterPlaque") {
       this.drawCounterPlaqueValue(node, layout);
     } else {
-      this.writeShellLabel(node, "Label", text, scaleLayoutValue(15, layout.scale), PLAQUE_TEXT);
+      this.writeShellLabel(node, "Label", text, scaleLayoutValue(15, layout.scale), CASUAL_INK);
     }
   }
 
@@ -4823,12 +4930,12 @@ export class GameSceneController extends Component {
       scaleLayoutValue(82, layout.scale),
       scaleLayoutValue(38, layout.scale),
       scaleLayoutValue(12, layout.scale),
-      new Color(6, 63, 48, 255),
-      new Color(6, 63, 48, 255),
+      PLAQUE_LEVEL_FILL,
+      PLAQUE_LEVEL_FILL,
       0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), new Color(250, 226, 171, 255));
+    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), CASUAL_INK);
   }
 
   private drawScorePlaqueValue(plaque: Node, value: string, layout: RuntimeLayout): void {
@@ -4842,18 +4949,18 @@ export class GameSceneController extends Component {
       scaleLayoutValue(70, layout.scale),
       scaleLayoutValue(38, layout.scale),
       scaleLayoutValue(9, layout.scale),
-      new Color(241, 224, 188, 255),
-      new Color(241, 224, 188, 255),
+      PLAQUE_SCORE_FILL,
+      PLAQUE_SCORE_FILL,
       0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Title", "分数", scaleLayoutValue(10, layout.scale), PLAQUE_TEXT, scaleLayoutValue(10, layout.scale));
+    this.writeShellLabel(face, "Title", "分数", scaleLayoutValue(10, layout.scale), PLAQUE_LIGHT_TEXT, scaleLayoutValue(10, layout.scale));
     this.writeShellLabel(
       face,
       "DynamicScoreValue",
       value,
       scaleLayoutValue(17, layout.scale),
-      new Color(18, 86, 65, 255),
+      PLAQUE_LIGHT_TEXT,
       -scaleLayoutValue(9, layout.scale),
     ).node.setSiblingIndex(face.children.length - 1);
   }
@@ -4867,12 +4974,12 @@ export class GameSceneController extends Component {
       scaleLayoutValue(92, layout.scale),
       scaleLayoutValue(36, layout.scale),
       scaleLayoutValue(9, layout.scale),
-      new Color(8, 68, 52, 255),
-      new Color(202, 156, 73, 255),
-      scaleLayoutValue(1, layout.scale),
+      PLAQUE_REMAIN_FILL,
+      PLAQUE_REMAIN_FILL,
+      0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), new Color(250, 226, 171, 255));
+    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), PLAQUE_LIGHT_TEXT);
   }
 
   private drawCounterPlaqueValue(plaque: Node, layout: RuntimeLayout): void {
@@ -4881,11 +4988,11 @@ export class GameSceneController extends Component {
       "DynamicCounterMask",
       0,
       0,
-      scaleLayoutValue(144, layout.scale),
+      scaleLayoutValue(84, layout.scale),
       scaleLayoutValue(38, layout.scale),
       scaleLayoutValue(8, layout.scale),
-      new Color(8, 68, 52, 255),
-      new Color(202, 156, 73, 255),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
       scaleLayoutValue(1, layout.scale),
     );
     mask.setSiblingIndex(plaque.children.length - 1);
@@ -4894,27 +5001,26 @@ export class GameSceneController extends Component {
       "Value",
       "记牌器",
       scaleLayoutValue(17, layout.scale),
-      new Color(250, 226, 171, 255),
+      CASUAL_INK,
     ).node.setSiblingIndex(mask.children.length - 1);
   }
 
-  private drawRightToolButtons(root: Node, layout: RuntimeLayout, tableRect: { centerX: number; centerY: number; width: number; height: number }): void {
-    const x = tableRect.centerX + tableRect.width / 2 - scaleLayoutValue(30, layout.scale);
-    const toolSpacing = scaleLayoutValue(68, layout.scale);
+  private drawBottomToolButtons(root: Node, layout: RuntimeLayout): void {
+    const y = resolveHulebuPortraitZones(layout).toolY;
     const tools = [
-      { name: "ToolButton_Wash", label: "洗牌", count: "3", offset: 1, handler: () => this.useShuffleTool() },
-      { name: "ToolButton_Undo", label: "撤回", count: "3", offset: 0, handler: () => this.useUndoTool() },
-      { name: "ToolButton_Hint", label: "弃牌", count: "3", offset: -1, handler: () => this.startDiscardSelection() },
+      { name: "ToolButton_Wash", label: "洗牌", offset: -46, handler: () => this.useShuffleTool() },
+      { name: "ToolButton_Undo", label: "撤回", offset: 46, handler: () => this.useUndoTool() },
+      { name: "ToolButton_Hint", label: "弃牌", offset: 138, handler: () => this.startDiscardSelection() },
     ];
 
     tools.forEach((tool) => {
       this.drawToolButton(
         root,
         tool.name,
-        x,
-        tableRect.centerY + tool.offset * toolSpacing,
+        layout.width / 2 + scaleLayoutValue(tool.offset, layout.scale),
+        y,
         tool.label,
-        tool.count,
+        "0",
         tool.handler,
         layout,
       );
@@ -4930,15 +5036,15 @@ export class GameSceneController extends Component {
       scaleLayoutValue(32, layout.scale),
       scaleLayoutValue(32, layout.scale),
       scaleLayoutValue(16, layout.scale),
-      new Color(8, 68, 52, 245),
-      new Color(202, 156, 73, 255),
-      scaleLayoutValue(2, layout.scale),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
+      scaleLayoutValue(1, layout.scale),
       layout,
     );
     node.getComponent(Button) ?? node.addComponent(Button);
     node.off(Node.EventType.TOUCH_END);
     node.on(Node.EventType.TOUCH_END, this.returnToLobby, this);
-    this.writeShellLabel(node, "Label", "×", scaleLayoutValue(22, layout.scale), new Color(250, 226, 171, 255));
+    this.writeShellLabel(node, "Label", "×", scaleLayoutValue(22, layout.scale), CASUAL_INK);
     node.setSiblingIndex(root.children.length - 1);
   }
 
@@ -4957,12 +5063,12 @@ export class GameSceneController extends Component {
       name,
       x,
       y,
-      scaleLayoutValue(46, layout.scale),
-      scaleLayoutValue(56, layout.scale),
-      scaleLayoutValue(16, layout.scale),
-      TOOL_FILL,
-      PLAQUE_STROKE,
-      scaleLayoutValue(3, layout.scale),
+      scaleLayoutValue(84, layout.scale),
+      scaleLayoutValue(44, layout.scale),
+      scaleLayoutValue(8, layout.scale),
+      CASUAL_PANEL,
+      CASUAL_OUTLINE,
+      scaleLayoutValue(1, layout.scale),
       layout,
     );
     node.setSiblingIndex(root.children.length - 1);
@@ -4973,13 +5079,10 @@ export class GameSceneController extends Component {
       node.on(Node.EventType.TOUCH_END, handler, this);
       node.on(Button.EventType.CLICK, handler, this);
     }
-    const labelNode = this.writeShellLabel(node, "Label", label, scaleLayoutValue(12, layout.scale), new Color(255, 246, 216, 255), -8).node;
-    if (name === "ToolButton_Hint") {
-      this.writeShellLabel(node, "HelperLabel", "救场", scaleLayoutValue(8, layout.scale), new Color(250, 219, 156, 255), 10);
-    }
-    this.applyToolButtonSprite(node, name, layout, labelNode);
+    this.writeShellLabel(node, "Label", label, scaleLayoutValue(15, layout.scale), CASUAL_INK)
+      .node.setPosition(new Vec3(-scaleLayoutValue(10, layout.scale), 0, 1));
     const badge = this.ensureChild(node, "Badge");
-    badge.setPosition(new Vec3(scaleLayoutValue(20, layout.scale), -scaleLayoutValue(21, layout.scale), 0));
+    badge.setPosition(new Vec3(scaleLayoutValue(25, layout.scale), 0, 0));
     this.drawRoundedPanel(
       node,
       "BadgeBack",
@@ -4995,70 +5098,6 @@ export class GameSceneController extends Component {
     this.writeShellLabel(node.getChildByName("BadgeBack")!, "Label", count, scaleLayoutValue(11, layout.scale), new Color(255, 248, 225, 255));
   }
 
-  private applyToolButtonSprite(node: Node, name: string, layout: RuntimeLayout, labelNode: Node): void {
-    const spritePath = TOOL_BUTTON_SPRITES[name];
-    if (!spritePath) {
-      return;
-    }
-
-    const artNode = this.ensureChild(node, "ToolArt");
-    artNode.layer = node.layer;
-    artNode.setPosition(new Vec3(0, scaleLayoutValue(2, layout.scale), 1));
-    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(54, layout.scale), scaleLayoutValue(54, layout.scale));
-    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    artNode.active = false;
-    labelNode.active = true;
-
-    resources.load(spritePath, SpriteFrame, (error, spriteFrame) => {
-      if (error || !spriteFrame) {
-        artNode.active = false;
-        labelNode.active = true;
-        return;
-      }
-
-      if (!safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
-        return;
-      }
-      artNode.active = true;
-      labelNode.active = false;
-    });
-  }
-
-  private applySceneBackgroundSprite(root: Node, layout: RuntimeLayout, fallbackNodes: Node[]): void {
-    const artNode = this.ensureChild(root, "SceneBackgroundArt");
-    artNode.layer = root.layer;
-    artNode.setPosition(new Vec3(0, 0, 0));
-    artNode.setSiblingIndex(0);
-    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    uiTransform.setContentSize(layout.width, layout.height);
-    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    artNode.active = false;
-    fallbackNodes.forEach((node) => {
-      node.active = true;
-    });
-
-    resources.load(HULEBU_SCENE_BACKGROUND_SPRITE, SpriteFrame, (error, spriteFrame) => {
-      if (error || !spriteFrame) {
-        artNode.active = false;
-        fallbackNodes.forEach((node) => {
-          node.active = true;
-        });
-        return;
-      }
-
-      if (!safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
-        return;
-      }
-      artNode.active = true;
-      artNode.setSiblingIndex(0);
-      fallbackNodes.forEach((node) => {
-        node.active = false;
-      });
-    });
-  }
 
   private applyOverlayPanelSprite(
     node: Node,
@@ -5087,37 +5126,6 @@ export class GameSceneController extends Component {
       }
       node.getComponent(Graphics)?.clear();
       artNode.active = true;
-    });
-  }
-
-  private applyTopPlaqueSprite(node: Node, name: string): void {
-    const spritePath = TOP_PLAQUE_SPRITES[name];
-    if (!spritePath) {
-      return;
-    }
-
-    const artNode = this.ensureChild(node, "PlaqueArt");
-    artNode.layer = node.layer;
-    artNode.setPosition(new Vec3(0, 0, 1));
-    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    const nodeTransform = node.getComponent(UITransform);
-    uiTransform.setContentSize(nodeTransform?.width ?? 0, nodeTransform?.height ?? 0);
-    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    artNode.active = false;
-
-    resources.load(spritePath, SpriteFrame, (error, spriteFrame) => {
-      if (error || !spriteFrame) {
-        artNode.active = false;
-        return;
-      }
-
-      if (!safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
-        return;
-      }
-      node.getComponent(Graphics)?.clear();
-      artNode.active = true;
-      artNode.setSiblingIndex(0);
     });
   }
 
@@ -5261,6 +5269,10 @@ function cloneRunRewardState(state: Partial<HulebuRunRewardState> | undefined): 
       bugang: state?.scoreBonus?.bugang ?? 0,
     },
     pickedRewards: [...(state?.pickedRewards ?? [])],
+    rescueUsage: {
+      shieldsUsed: state?.rescueUsage?.shieldsUsed ?? 0,
+      firstProtectUsed: state?.rescueUsage?.firstProtectUsed ?? false,
+    },
   };
 }
 
@@ -5425,6 +5437,7 @@ function isHulebuRunProfile(value: unknown): value is HulebuRunProfile {
     return false;
   }
   const profile = value as Partial<HulebuRunProfile>;
+  if (profile.layoutSeed !== undefined && (!Number.isInteger(profile.layoutSeed) || profile.layoutSeed < 0 || profile.layoutSeed > 0xffffffff)) return false;
   if ((profile.mode !== "mainline" && profile.mode !== "endless" && profile.mode !== "daily" && profile.mode !== "advanced")
     || typeof profile.displayName !== "string"
     || profile.displayName.length === 0
@@ -5490,6 +5503,15 @@ function validateRunRewardState(
   }
   if (typeof state.firstProtect !== "boolean") {
     throw new Error("runRewards.firstProtect must be a boolean.");
+  }
+  if (state.rescueUsage !== undefined) {
+    if (!state.rescueUsage || typeof state.rescueUsage !== "object") {
+      throw new Error("runRewards.rescueUsage must be an object.");
+    }
+    requireSnapshotCount(state.rescueUsage.shieldsUsed, "runRewards.rescueUsage.shieldsUsed");
+    if (typeof state.rescueUsage.firstProtectUsed !== "boolean") {
+      throw new Error("runRewards.rescueUsage.firstProtectUsed must be a boolean.");
+    }
   }
   validateSnapshotCountRecord(state.toolBonus, ["shuffle", "undo", "discard", "vision"], "runRewards.toolBonus");
   validateSnapshotCountRecord(state.scoreBonus, ["hu", "gang", "peng", "chi", "bugang"], "runRewards.scoreBonus");

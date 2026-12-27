@@ -1443,7 +1443,7 @@ function clampTemplateParameters(
   };
 }
 
-function createSeededRandom(seed: string): () => number {
+export function createSeededRandom(seed: string): () => number {
   let state = 2166136261;
 
   for (let index = 0; index < seed.length; index += 1) {

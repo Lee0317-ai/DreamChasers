@@ -7,6 +7,7 @@ export interface HulebuPortraitLayoutInput {
 
 export interface HulebuPortraitZones {
   topPlaqueY: number;
+  toolY: number;
   slotY: number;
   reserveY: number;
   comboY: number;
@@ -23,15 +24,17 @@ function scaled(value: number, scale: number): number {
 /** Fixed portrait bands, measured from the bottom of the Cocos UI canvas. */
 export function resolveHulebuPortraitZones(layout: HulebuPortraitLayoutInput): HulebuPortraitZones {
   const scale = layout.scale;
-  const slotY = scaled(Math.max(64, layout.cssHeight * 0.07), scale);
+  const toolY = scaled(25, scale);
+  const slotY = scaled(80, scale);
   const reserveY = slotY + scaled(62, scale);
   const comboY = slotY + scaled(130, scale);
-  const riverY = comboY + scaled(52, scale);
-  const meldY = riverY + scaled(76, scale);
+  const riverY = comboY + scaled(59, scale);
+  const meldY = riverY + scaled(60, scale);
   const topPlaqueY = layout.height - scaled(58, scale);
 
   return {
     topPlaqueY,
+    toolY,
     slotY,
     reserveY,
     comboY,

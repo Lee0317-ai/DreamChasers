@@ -1,0 +1,26 @@
+# T314：胡了卜局内牌局海风化
+
+- 任务编号：T314
+- 负责人：Lee
+- 日期：2026-12-16
+- 优先级：P1
+- 状态：已完成
+- 依赖：T312（组件包与 Seaside Catalog）、T313（局外换皮）
+- 目标：补齐局内海风组件（牌桌台面、木托盘手牌槽、记牌器面板、关卡牌匾、动作钮、工具钮、余牌徽章等约 10-15 张），在局内皮肤层接入 Seaside Catalog，使整套游戏 UI 成体系。保留牌面 tiles-v3、T303 十款错位牌山、T305 布局骨架、规则、存档、音频。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（补图原图）
+  - apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（组件清单扩充）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/seaside-20261216/（生成产物）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuSeasideUiCatalog.ts（局内键扩充）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/（BoardLayerBinder/SlotLayerBinder/ComboBarBinder/HudBinder/MeldRiverLayerBinder 及 runtime 布局的皮肤层引用）
+  - packages/shared/src/hulebu-seaside-ui.test.ts（接线断言补充）
+  - 任务与模块文档
+- 禁止修改文件：牌面 tiles-v3 资源、规则与玩法逻辑、关卡与模式配置、存档、音频、局外页面、发布包；不提交、不推送。
+- 验收标准：320×568、390×844、桌面三视口截图无黑边无溢出，文字全部 Label 渲染且可读，按钮全部可点；风格与 T312 令牌一致（粗深可可描边 #3B2A20、高饱和、软阴影、矢量插画风）。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run hulebu-seaside-ui
+  - npm exec -w packages/shared vitest -- run
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check
+  - 三视口 Creator 预览截图验收

@@ -1,5 +1,11 @@
 # 任务池
 
+- T305 休闲风牌局界面接入：Lee 已完成本地验收，未发布。
+
+- T304 教学档退出与 Boss 目标：已完成，见任务分片。
+
+- T303 胡了卜正式错位牌山：已完成，见任务分片。
+
 **最后更新**：2026-05-25
 **用途**：统一记录所有待做、进行中、待验收、已完成的任务。  
 **维护规则**：双方都可以新增和修改任务，但必须保留任务编号，不要删除历史任务。
@@ -407,4 +413,22 @@
 | T298 | P1 | 胡了卜 Lovart UI 整体迁移 | Lee | 待验收 | T271、T273、T274、T275、T277；资源接入需避开 T297 当前锁定范围 | - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/lovart-20260911/** | - npm exec -w packages/shared vitest -- run hulebu-lovart-ui |
 | T299 | 未填写 | 胡了卜音效落地与组合动画修复 | Lee | 待验收（2026-09-15 新版预览和手机视口交互已验证，实体设备及正式包待验收） | 未填写 | Cocos assets/scripts/audio/**、assets/resources/audio/**、GameSceneController.ts、runtime/HulebuComboFeedback.ts；游戏 scripts/generate-hulebu-m2-audio.cjs；packages/shared/src/hulebu-cocos-*audio*.test.ts、hulebu-cocos-combo-feedback.test.ts、hulebu-cocos-feedback-integration.test.ts；本任务及 T296/T297 关联记录、模块文档和自动摘要。 | 音频与反馈 Vitest、mahjong-cocos-project、Cocos tsc、生成器双次 hash、Creator 预览（可用时）、npm run docs:sync、git diff --check。 |
 | T300 | P1 | 胡了卜正式级音频合成替换 | Lee | 进行中 | 未填写 | - apps/game/mahjong-roguelike/scripts/generate-hulebu-m2-audio.cjs | - node apps/game/mahjong-roguelike/scripts/generate-hulebu-m2-audio.cjs（×2 + hash 对比） |
+| T301 | P0 | 胡了卜成品核验与核心规则回归修复 | Lee | 进行中 | 沿用 T243 正式构建门禁与 T244 存档契约；T299 已释放 Controller。账号、每日/高阶终点、无尽收益公式及微信交付边界待确认。 | Cocos runtime、领域会话/契约、Controller 规则/存档/结算/升级接线、BoardLayerBinder 输入坐标换算、两份旧 Web HTML 的终章牌组未定义调用、对应 shared 回归测试、T301 分片、模块进展/交接、个人进展和核验 HTML；不涉及 UI、音频与其他 Web 生产逻辑。 | `npm run test -w packages/shared`；`npx tsc -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json --noEmit`；`env -u ELECTRON_RUN_AS_NODE npm run game:hulebu:build -- --output-root <核验目录>`；对应 `game:hulebu:verify-build`；`npm run docs:sync`；`git diff --check`。 |
+| T302 | 未填写 | 胡了卜四款错位牌山预览 | Lee | 待验收 | 未填写 | 独立预览 `prototypes/layout-pool/`、任务分片和模块进展。 | 未填写 |
+| T303 | 未填写 | 十款错位牌山接入正式对局 | Lee | 已完成 | 未填写 | 未填写 | 未填写 |
+| T304 | 未填写 | 教学档退出与 Boss 目标 | Lee | 已完成 | 未填写 | 未填写 | 未填写 |
+| T305 | 未填写 | 休闲风牌局界面接入 | Lee | 已完成（本地预览，未发布） | 未填写 | 正式 Cocos 的 GameSceneController、PortraitLayout、ComboBarBinder、SlotLayerBinder、MeldRiverLayerBinder，及相关 shared 测试、任务和模块记录。 | `npm test -w @dreamchasers/shared`、`node_modules/.bin/tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json`、Cocos 本地预览、`npm run docs:sync`、`git diff --check`。 |
+| T306 | P1 | 新手开局与教学提示收口 | Lee | 已完成 | 沿用 T305 休闲牌局与 T301 进行中的规则回归；来源为 2026-11-20 上线差距审查 P1 项。 | 未填写 | shared 测试、Cocos tsc、本地预览实点、docs:sync、git diff --check。 |
+| T307 | P1 | 胡了卜 C 版贴纸风设计令牌与组件包 | Lee | 进行中 | 方向已选定 C 潮流贴纸（见 docs/modules/mahjong-roguelike/ui-refresh-20261125/directions.html） | - apps/game/mahjong-roguelike/source-assets/sticker-20261125/**（AI 原始图归档） | - node apps/game/mahjong-roguelike/scripts/generate-hulebu-sticker-ui-assets.cjs（×2 + hash 对比） |
+| T308 | P1 | 胡了卜 C 版登录与大厅换皮 | Lee | 待领取 | T307（组件包与 Sticker Catalog）；T301 释放 GameSceneController.ts | 登录/大厅背景与组件资源（sticker-20261125 下新增 backgrounds/）、HulebuStickerUiCatalog.ts、GameSceneController.ts 中局外背景与大厅页面接线、对应契约与场景测试、任务与模块文档。 | 同 T307 的测试/tsc/docs:sync/git diff 口径，外加 390×844 与桌面截图验收。 |
+| T309 | P1 | 胡了卜 C 版局内牌局换皮 | Lee | 待领取 | T307；T301 释放 GameSceneController.ts；沿用 T305/T306 布局骨架 | 局内相关 Binder/布局文件的皮肤接线、sticker-20261125 局内资源、对应测试、任务与模块文档。 | 同 T307 口径，外加三视口截图验收与旧档恢复回归。 |
+| T310 | P2 | 胡了卜 C 版弹窗与提示体系换皮 | Lee | 待领取 | T307 | 各弹层皮肤接线与 sticker 资源、教学/提示文案、对应测试、任务与模块文档。 | 同 T307 口径，外加正式包或驱动脚本逐弹层截图验收。 |
+| T311 | P2 | 胡了卜 C 版特效调性收尾 | Lee | 待领取 | T307、T309 | 反馈表现相关 runtime 的视觉参数与 sticker 特效资源、对应测试、任务与模块文档。 | 同 T307 口径，外加反馈触发截图验收。 |
+| T312 | P1 | 胡了卜薄荷海风设计令牌与组件包 | Lee | 已完成 | 方向已选定「薄荷海风」（见 docs/modules/mahjong-roguelike/ui-refresh-20261216/directions.html，Lee 于 2026-12-16 拍板方向 2） | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/**（AI 原始图归档） | - node apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（×2 + hash 对比） |
+| T313 | P1 | 胡了卜薄荷海风登录与大厅换皮 | Lee | 已完成 | T312（组件包与 Seaside Catalog） | - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts（局外 Catalog 引用与背景解析器） | - npm exec -w packages/shared vitest -- run hulebu-seaside-ui hulebu-lovart-ui hulebu-sticker-ui mahjong-cocos-project |
+| T314 | P1 | 胡了卜局内牌局海风化 | Lee | 已完成 | T312（组件包与 Seaside Catalog）、T313（局外换皮） | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（补图原图） | - npm exec -w packages/shared vitest -- run hulebu-seaside-ui |
+| T315 | P1 | 大厅按薄荷海风概念稿重排 | Lee | 已完成 | T312（组件包）、T313（局外换皮） | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（新组件原图） | - npm exec -w packages/shared vitest -- run |
+| T316 | P1 | 局内弹层与教学反馈海风化 | Lee | 已完成 | T312（组件包）、T314（局内牌局海风化） | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（新组件原图） | - npm exec -w packages/shared vitest -- run |
+| T317 | P1 | 真实对局端到端验收 | Lee | 已完成 | T314（局内海风）、T315（大厅）、T316（弹层） | - tmp/ 下验收驱动脚本 | - node tmp/seaside-gen-20261216/board/verify-e2e.cjs |
+| T318 | P1 | 奖励页海风卡片重设计 | Lee | 已完成 | T314、T317 | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/ | - npm exec -w packages/shared vitest -- run |
 <!-- DOCS_SYNC_TASKS_END -->

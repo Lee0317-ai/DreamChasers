@@ -137,6 +137,10 @@ export class GameSession {
 
     this.revision += 1;
     const events: DomainEvent[] = [event];
+    const rescue = this.runtime.resolveFullSlot();
+    if (rescue) {
+      events.push({ type: "slot.rescued", ...rescue });
+    }
     if (!wasCleared && this.runtime.isLevelCleared()) {
       events.push({ type: "level.cleared" });
     } else if (this.runtime.isDeadlocked()) {

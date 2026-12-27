@@ -1,6 +1,7 @@
 import type {
   HulebuRuntimeComboCandidateOption,
   HulebuRuntimeSnapshot,
+  HulebuSlotRescue,
 } from "../runtime/HulebuRuntimeState";
 
 export type GameCombo = "chi" | "peng" | "gang" | "bugang" | "hu";
@@ -31,6 +32,7 @@ export type DomainEvent =
   | { type: "tool.used"; tool: "shuffle" | "undo" }
   | { type: "discard.choice.required" }
   | { type: "slot.discarded"; slotIndex: number }
+  | ({ type: "slot.rescued" } & HulebuSlotRescue)
   | { type: "reward.chosen"; rewardId: string }
   | { type: "event.chosen"; optionId: string }
   | { type: "flow.paused" }

@@ -1,0 +1,25 @@
+# T316：局内弹层与教学反馈海风化
+
+- 任务编号：T316
+- 负责人：Lee
+- 日期：2026-12-22
+- 优先级：P1
+- 状态：已完成
+- 依赖：T312（组件包）、T314（局内牌局海风化）
+- 目标：局内所有弹层与反馈件统一为薄荷海风风格——奖励三选一（renderRewardOverlay）、通关/失败结算（showClearOverlay/showFailureOverlay）、组合选择（showComboChoiceOverlay）、事件与本局完成（showEventOverlay/showRunCompleteOverlay）、吉祥物提示 toast（showMascotHint 接 misc.toast）、标题牌匾（hud.titlePlaque 接线）；需要补图时生成新组件。功能行为、文案、点击逻辑全部不变。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（新组件原图）
+  - apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（如需）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/seaside-20261216/（生成产物）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuSeasideUiCatalog.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts（弹层绘制）
+  - packages/shared/src/ 相关契约测试
+  - 任务与模块文档
+- 禁止修改文件：规则、存档、音频、牌面 tiles-v3、局内牌桌布局（T314 已定）、局外大厅（T315 已定）、发布包；不提交、不推送。
+- 验收标准：390×844 截图逐弹层验收，贴图无黑底无溢出、文字全部可读、按钮可点；契约测试与完整 shared 全绿；tsc 通过。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check
+  - 390×844 截图验收（奖励/结算/组合选择/提示 toast）

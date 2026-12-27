@@ -1,0 +1,14 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": false,
+  "uuid": "b6b749f2-4b79-9c7a-acea-eaffac4fe40d",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": false,
+    "redirect": "b6b749f2-4b79-9c7a-acea-eaffac4fe40d@6c48a"
+  }
+}

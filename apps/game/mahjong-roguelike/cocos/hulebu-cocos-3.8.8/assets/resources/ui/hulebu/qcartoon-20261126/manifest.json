@@ -1,0 +1,175 @@
+{
+  "version": "qcartoon-20261126",
+  "task": "T308-qcartoon",
+  "assetCount": 24,
+  "assets": {
+    "badge": {
+      "output": "badge.png",
+      "width": 414,
+      "height": 126,
+      "colorType": 6,
+      "sourceSha256": "71b0a9eee1d82e9e87182d196a969f9441ae37dbb40351afe8e362143069d906"
+    },
+    "bg-lobby": {
+      "output": "bg-lobby.png",
+      "width": 1024,
+      "height": 1536,
+      "colorType": 2,
+      "sourceSha256": "fc64b410001549d4a936d63b95e32eb544a426ed2b7f54d133dceb5e339253c4"
+    },
+    "bottom-nav": {
+      "output": "bottom-nav.png",
+      "width": 984,
+      "height": 152,
+      "colorType": 6,
+      "sourceSha256": "ef11357b15f7aa2447d7a7da24a23ef1b09fbf99ddf9cdf6662b7bb89c0d0578"
+    },
+    "btn-blue": {
+      "output": "btn-blue.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "e7446a6e582d4feccc0fa963348c0b79ff193df90d4c6bc6f12b9cc4d1ea6169"
+    },
+    "btn-green": {
+      "output": "btn-green.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "1c23add981417bb80894ad26dd53d0ccf8b2ab2f86c5919817fc44f224e435b6"
+    },
+    "btn-pink": {
+      "output": "btn-pink.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "03fe1a606806de3e06da7e768992277b2e57c7b4126de4e2949a57501c056fad"
+    },
+    "btn-primary": {
+      "output": "btn-primary.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "63878e92d02c59811053d9d99a981ec6c0987d8ec3aa7e49a8dec2cf38acd6ef"
+    },
+    "btn-purple": {
+      "output": "btn-purple.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "ec46fca988327b6ed1e751e4eb96eb3af939b6bbc8feac82725a1258dc332ab9"
+    },
+    "btn-secondary": {
+      "output": "btn-secondary.png",
+      "width": 482,
+      "height": 191,
+      "colorType": 6,
+      "sourceSha256": "f8df1e9874302402e771f71c19e00569c95ea0a20fc83303560d2c0b389797fe"
+    },
+    "card": {
+      "output": "card.png",
+      "width": 568,
+      "height": 758,
+      "colorType": 6,
+      "sourceSha256": "d6b7b7efd6ab968aa9d065c3c3506e27f661f359251fa94a6051c8d921667bb7"
+    },
+    "entry-bar": {
+      "output": "entry-bar.png",
+      "width": 904,
+      "height": 174,
+      "colorType": 6,
+      "sourceSha256": "5fd789a363ba116b4db4990e590957a76784fe30d8fe85369b6fbac0948467ec"
+    },
+    "entry-challenge": {
+      "output": "entry-challenge.png",
+      "width": 1024,
+      "height": 1024,
+      "colorType": 6,
+      "sourceSha256": "a5016feb0029c2158ba82df27dce9d4ed7ed8b57772a5822959178907729e2e6"
+    },
+    "entry-trophy": {
+      "output": "entry-trophy.png",
+      "width": 683,
+      "height": 836,
+      "colorType": 6,
+      "sourceSha256": "907c77c1f5a0732e7e3184084015e3e6e560aba623e2b0f4236980624be5f964"
+    },
+    "entry-tutorial": {
+      "output": "entry-tutorial.png",
+      "width": 759,
+      "height": 830,
+      "colorType": 6,
+      "sourceSha256": "c1d8a4bd11b772391f9968185e742caaa903ad59f09faa91e03468b8fe71a4e4"
+    },
+    "icon-book": {
+      "output": "icon-book.png",
+      "width": 146,
+      "height": 105,
+      "colorType": 6,
+      "sourceSha256": "4679395ce6c87413056e185ace02afda679d151fc16e744fde1a33395b7f0f62"
+    },
+    "icon-coin": {
+      "output": "icon-coin.png",
+      "width": 160,
+      "height": 166,
+      "colorType": 6,
+      "sourceSha256": "b5e3a4a3817f9e0d0603dc55728d32950b3efb2c3d9afc7e82b53026cd91540c"
+    },
+    "icon-hint": {
+      "output": "icon-hint.png",
+      "width": 1024,
+      "height": 1024,
+      "colorType": 6,
+      "sourceSha256": "a2b019a9af37850ff2738dc5e362166a3ce72203b8666a3c60c1771a393baf64"
+    },
+    "icon-home": {
+      "output": "icon-home.png",
+      "width": 146,
+      "height": 144,
+      "colorType": 6,
+      "sourceSha256": "134aab02a1316eaa6db6de5960434fa8dcde1eb950448c65e5ea9ab3f5fd86f3"
+    },
+    "icon-mahjong": {
+      "output": "icon-mahjong.png",
+      "width": 103,
+      "height": 139,
+      "colorType": 6,
+      "sourceSha256": "320b127e1a914e274f730b66dd6e3a3a6d8d368da0869c8b5af43f945f9be8f5"
+    },
+    "icon-shuffle": {
+      "output": "icon-shuffle.png",
+      "width": 1099,
+      "height": 1066,
+      "colorType": 6,
+      "sourceSha256": "93ae006c3f20045cca52b37a5e96bfb87ae052eace90049542581aa92b9db1b0"
+    },
+    "icon-sprout": {
+      "output": "icon-sprout.png",
+      "width": 112,
+      "height": 141,
+      "colorType": 6,
+      "sourceSha256": "04fcec6a39c7525fc8d959338d7a85c03922479353d9cb72ebbd990f7ea1a3dc"
+    },
+    "icon-star": {
+      "output": "icon-star.png",
+      "width": 184,
+      "height": 172,
+      "colorType": 6,
+      "sourceSha256": "210690c5d0b9050d9b2a55b4f159d181442f66848339798281bf80c126305ded"
+    },
+    "icon-trophy": {
+      "output": "icon-trophy.png",
+      "width": 146,
+      "height": 121,
+      "colorType": 6,
+      "sourceSha256": "3a3c09aa14878845286b9db7449d9ee2ec6ef730798ac7a0007ea003060f2d53"
+    },
+    "icon-undo": {
+      "output": "icon-undo.png",
+      "width": 965,
+      "height": 903,
+      "colorType": 6,
+      "sourceSha256": "57b6cf0569f910d054649e95b64d45f3b4af01cab3094037c2b839243a35411b"
+    }
+  }
+}

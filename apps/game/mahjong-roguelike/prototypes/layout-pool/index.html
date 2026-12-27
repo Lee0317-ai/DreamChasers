@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胡了卜 · 四景牌谱</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fbf0d5;background:#153f36;font-family:system-ui,sans-serif}main{height:100svh;min-height:340px;display:grid;grid-template-rows:auto 1fr auto;padding:12px max(12px,3%);background:radial-gradient(ellipse at 50% 45%,#27674f,#143f36 75%,#112f2a)}
+header,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #9d986368}footer{border:0;border-top:1px solid #9d986368}.brand,h1{font:600 24px/1.2 'Songti SC',serif;margin:0}.brand small,small{font:12px system-ui;color:#d2d1b8}.brand small{margin-left:8px}h1{font-size:26px}header>div{flex:1}header>div:last-child{text-align:right}b{font-variant-numeric:tabular-nums}
+.stage{min-height:0;container-type:size;display:grid;place-items:center}#board{position:relative;width:min(94cqw,151cqh);aspect-ratio:12/7.8}.tile{position:absolute;width:8.208333%;height:16.41667%;left:var(--x);top:var(--y);border:0;padding:0;border-radius:9%;background-color:transparent;box-shadow:1px 3px 4px #06291da8;cursor:pointer}.face{background-image:url(tiles.webp);background-size:900% 400%;background-repeat:no-repeat}.tile:disabled{filter:brightness(.72) saturate(.85);opacity:1;cursor:default}.tile:enabled:hover,.tile:focus-visible{outline:2px solid #f5ca69;outline-offset:-2px}.tile:active:enabled{filter:brightness(1.14)}
+.actions{display:flex;gap:8px}.actions button{border:1px solid #979c7a;border-radius:6px;padding:9px 13px;background:#18473c;color:#fbf0d5;font:inherit;cursor:pointer}.actions #next{background:#efcf8a;color:#322b1b}.actions button:disabled{opacity:.45;cursor:default}#recent{display:flex;gap:2px;height:40px;align-items:center;min-width:0}.mini{display:block;width:28px;height:37px}.history{display:flex;align-items:center;gap:9px}button{touch-action:manipulation}.empty{position:absolute;inset:40% 0 auto;text-align:center;color:#e5d8ac}
+@media(orientation:portrait){#board{width:min(96cqw,38cqh);aspect-ratio:6/15.6}.tile{width:16.41667%;height:8.208333%;left:var(--py);top:var(--px)}main{padding:8px 12px}.brand small{display:block;margin:2px 0 0}.history{flex-direction:column;align-items:flex-start;gap:2px}.actions button{padding:9px;font-size:14px}.mini{width:21px;height:28px}#recent{height:30px}footer{flex-wrap:wrap}.brand,h1{font-size:21px}}
+</style>
+<main><header><div class="brand">胡了卜<small>四景牌谱</small></div><h1 id="name"></h1><div><small>余牌</small> <b id="left"></b></div></header>
+<section class="stage" aria-label="牌山"><div id="board"></div></section>
+<footer><div class="history"><small>最近取牌</small><div id="recent"></div></div><div class="actions"><button id="undo" title="撤回上一张牌">↶ 撤回</button><button id="next" title="随机抽取下一款牌山">换一局 ↗</button></div></footer></main>
+<script src="layouts.js"></script><script>
+const $=id=>document.getElementById(id), draw=layoutPool.drawLayouts();
+const faceName=f=>f>=27?['东风','南风','西风','北风','红中','发财','白板'][f-27]:'一二三四五六七八九'[f%9]+['万','条','筒'][Math.floor(f/9)];
+function paint(el,f){el.classList.add('face');el.style.backgroundPosition=(f%9*12.5)+'% '+(Math.floor(f/9)*100/3)+'%';}
+let covers, buttons, faces, picks;
+function update(){
+  const taken=new Set(picks);
+  buttons.forEach((el,i)=>{el.hidden=taken.has(i);el.disabled=covers[i].some(j=>!taken.has(j));});
+  $('left').textContent=buttons.length-picks.length;$('undo').disabled=!picks.length;
+  $('recent').replaceChildren(...picks.slice(-8).map(i=>{const el=document.createElement('span');el.className='mini';el.title=faceName(faces[i]);paint(el,faces[i]);return el;}));
+  $('clear').hidden=taken.size!==buttons.length;
+}
+function deal(){
+  const shape=draw(),points=layoutPool.positions(shape);covers=layoutPool.blockers(points);picks=[];
+  const pool=layoutPool.shuffle(Array.from({length:34},(_,i)=>i)).slice(0,21);
+  faces=layoutPool.shuffle(pool.flatMap(f=>[f,f,f,f]));
+  buttons=points.map(({x,y,z},i)=>{const el=document.createElement('button');el.className='tile';el.setAttribute('aria-label',faceName(faces[i])+'，第'+(z+1)+'层');paint(el,faces[i]);
+    for(const [k,v] of Object.entries({x:x/12,y:y/6,py:y/6,px:x/12})) el.style.setProperty('--'+k,v*100+'%');
+    el.style.zIndex=z+1;el.onclick=()=>{if(!el.disabled&&!el.hidden){picks.push(i);update();}};return el;});
+  const clear=document.createElement('div');clear.id='clear';clear.className='empty';clear.textContent='牌山已拆尽';
+  $('board').replaceChildren(...buttons,clear);$('name').textContent=shape.name;update();
+}
+$('undo').onclick=()=>{picks.pop();update();};$('next').onclick=deal;deal();
+</script></html>

@@ -1,0 +1,25 @@
+# T315：大厅按薄荷海风概念稿重排
+
+- 任务编号：T315
+- 负责人：Lee
+- 日期：2026-12-17
+- 优先级：P1
+- 状态：已完成
+- 依赖：T312（组件包）、T313（局外换皮）
+- 目标：大厅布局对齐 Lee 拍板的方向 2 概念稿：大 Logo（引擎 Label 珊瑚红 + 白描边，不用 AI 文字防乱码）、mascot-hero 主视觉（泳圈萝卜抱牌堆）、通栏大主按钮、三张彩色方形入口卡。保留功能：退出、铜钱、主线进度、继续本轮、四个导航项与全部点击行为。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（新组件原图）
+  - apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（如需）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/seaside-20261216/（生成产物）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuSeasideUiCatalog.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts（大厅布局）
+  - packages/shared/src/ 相关契约测试
+  - 任务与模块文档
+- 禁止修改文件：规则、存档、音频、局内牌局代码与布局、牌面 tiles-v3、发布包；不提交、不推送。
+- 验收标准：390×844、320×568、1280×720 截图构图贴近概念稿，无黑边无溢出，文字全部可读，原入口全部可点；契约测试与完整 shared 全绿。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check
+  - 三视口截图验收

@@ -350,7 +350,7 @@ describe("胡了卜配置加载验证", () => {
     expect(summary.phase).toBe("failed");
     expect(summary.statusText).toBe("");
     expect(summary.overlayShown).toBe(true);
-    expect(summary.rewardTitleText).toBe("失败");
+    expect(summary.failureTitleText).toBe("失败");
     expect(summary.failureSummaryText).toBe("重开");
     expect(summary.actionTexts).toEqual(["重开"]);
   });
@@ -427,6 +427,11 @@ describe("胡了卜配置加载验证", () => {
     expect(summary.exhaustedHint.highlightedDots).toEqual([]);
   });
 
+  it("发布 Demo 与原型 HTML 保持字节一致", () => {
+    const publishedHtmlPath = path.join(repoRoot, "apps/web/public/games/hulebu-demo/index.html");
+    expect(readFileSync(publishedHtmlPath).equals(readFileSync(prototypeHtmlPath))).toBe(true);
+  });
+
   it("朋友试玩 Demo 编排为前 4 关教学和 20 关完整主线", { timeout: 60_000 }, () => {
     const summary = readPrototypeFriendDemoSummary();
 
@@ -442,18 +447,53 @@ describe("胡了卜配置加载验证", () => {
     expect(summary.finalBoss.levelOrder).toBe(20);
     expect(summary.finalBoss.levelNameText).toContain("胡了卜王");
     expect(summary.finalBoss.levelMetaText).toContain("20 关");
-    expect(summary.finalBoss.hudGoalText).toBe("Boss 0/6");
-    expect(summary.finalBoss.goalTitleText).toBe("胡了卜王");
+    expect(summary.finalBoss.hudGoalText).toBe("终局 0/6");
+    expect(summary.finalBoss.goalTitleText).toBe("胡了卜王 · 吃流");
     expect(summary.finalBoss.goalTexts.join(" ")).toContain("胡 0/1");
-    expect(summary.finalBoss.goalTexts.join(" ")).toContain("积分 0/180");
+    expect(summary.finalBoss.goalTexts.join(" ")).toContain("积分 0/166");
     expect(summary.finalBoss.bossGoals).toEqual([
       { type: "combo_count", combo: "chi", target: 1 },
-      { type: "combo_count", combo: "peng", target: 2 },
+      { type: "combo_count", combo: "peng", target: 1 },
       { type: "combo_count", combo: "gang", target: 1 },
       { type: "combo_count", combo: "hu", target: 1 },
       { type: "suit_set", suits: ["wan", "tong", "tiao", "honor"], eachTarget: 1 },
-      { type: "score_target", target: 180 },
+      { type: "score_target", target: 166 },
     ]);
+    for (const [call, combo] of [["explicitFinal", "胡"], ["defaultEarly", "碰"]] as const) {
+      expect(summary.finalBossCalls[call].focusLine).toContain(`这局 吃流 和 ${combo} 一起压进终局`);
+      expect(summary.finalBossCalls[call].openingTarget).toContain(`阶段目标：先把 ${combo} 和终章保底资源一起立住。`);
+      expect(summary.finalBossCalls[call].finishTarget).toContain(`阶段目标：用 ${combo} 或高分目标完成终章最后一刀。`);
+    }
+    expect(summary.finalBossCalls.defaultFinal).toEqual(summary.finalBossCalls.explicitFinal);
+    expect(summary.bossModeEntries.map((entry) => entry.mode)).toEqual(["mainline", "ascension", "daily", "endless"]);
+    for (const entry of summary.bossModeEntries) {
+      expect(entry.isBoss, entry.mode).toBe(true);
+      expect(entry.openingTarget, entry.mode).not.toContain("关键组合");
+      expect(entry.finishTarget, entry.mode).not.toContain("关键组合");
+    }
+    const [mainline, ascension, daily, endless] = summary.bossModeEntries;
+    for (const entry of [mainline, ascension, endless]) {
+      expect(entry.deckPhaseLabels, entry.mode).toEqual(entry.phaseLabels);
+    }
+    expect(mainline.title).toBe("胡了卜王 · 吃流");
+    expect(mainline.focus).toContain("这局 吃流 和 胡 一起压进终局");
+    expect(mainline.phaseLabels).toEqual(["1. 起势", "2. 立轴", "3. 压王", "4. 斩尾"]);
+    expect(ascension.title).toBe("高阶场 Boss 变体");
+    expect(ascension.focus).toContain("收官流 · 收官流要");
+    expect(ascension.openingTarget).toContain("先围绕 收官流 的 胡/碰 开线。");
+    expect(ascension.finishTarget).toContain("用 胡/碰 或得分目标完成最后收束。");
+    expect(ascension.phaseLabels).toEqual(["1. 起势", "2. 接线", "3. 压桌", "4. 收官"]);
+    expect(daily.title).toMatch(/ Boss 变体$/);
+    expect(daily.focus).not.toContain("胡了卜王");
+    expect(daily.openingTarget).toMatch(/^阶段目标：围绕 .+ 先把 .+ 开线。/);
+    expect(daily.finishTarget).toMatch(/^阶段目标：用 .+ 或得分目标完成当天收束。/);
+    expect(daily.phaseLabels).toEqual(["1. 起势", "2. 接线", "3. 压桌", "4. 收官"]);
+    expect(daily.deckPhaseLabels).toEqual([]);
+    expect(endless.title).toMatch(/ · .+守层$/);
+    expect(endless.focus).toContain("和章节奖励一起压成真正的过层结果");
+    expect(endless.openingTarget).toMatch(/^阶段目标：先照着 .+ 把 .+ 起出来。/);
+    expect(endless.finishTarget).toMatch(/^阶段目标：用 .+ 或章节得分目标打穿这一层。/);
+    expect(endless.phaseLabels).toEqual(["1. 起章", "2. 接章", "3. 守层", "4. 过章"]);
     expect(summary.tutorialRequiredCombos).toEqual(["peng", "chi", "gang", "hu"]);
     expect(summary.tutorialCandidateTypes).toEqual([["peng"], ["chi"], ["gang"], ["hu"]]);
     for (const result of summary.tutorialClearResults) {
@@ -469,7 +509,7 @@ describe("胡了卜配置加载验证", () => {
     expect(summary.tileCounts[2]).toBeLessThanOrEqual(12);
     expect(summary.tileCounts[3]).toBe(8);
     expect(summary.tileCounts.slice(4, 10)).toEqual([72, 96, 132, 168, 210, 240]);
-    expect(summary.tileCounts.slice(10, 20)).toEqual([252, 258, 276, 288, 300, 312, 324, 336, 348, 360]);
+    expect(summary.tileCounts.slice(10, 20)).toEqual([252, 258, 276, 288, 300, 312, 324, 328, 334, 340]);
     expect(summary.mountainLevels).toHaveLength(16);
     expect(summary.mountainLevels.map((level) => level.label).slice(0, 6)).toEqual([
       "正式入门",
@@ -496,7 +536,7 @@ describe("胡了卜配置加载验证", () => {
     expect(summary.mountainLevels.map((level) => level.huPacks).slice(0, 6)).toEqual([0, 0, 1, 1, 1, 0]);
     expect(summary.mountainLevels.map((level) => level.huPacks).slice(6)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 2, 3]);
     expect(summary.mountainLevels.map((level) => level.honorWeight).slice(0, 6)).toEqual([0, 0, 0, 12, 24, 40]);
-    expect(summary.mountainLevels.map((level) => level.honorWeight).slice(6)).toEqual([42, 44, 46, 50, 54, 58, 62, 68, 74, 82]);
+    expect(summary.mountainLevels.map((level) => level.honorWeight).slice(6)).toEqual([42, 44, 46, 50, 54, 58, 62, 62, 66, 70]);
     expect(summary.mountainLevels.map((level) => level.naturalGangGroups).slice(0, 6)).toEqual([2, 2, 2, 2, 2, 3]);
     expect(summary.mountainLevels.map((level) => level.orphanBudget).slice(0, 6)).toEqual([1, 2, 3, 3, 4, 4]);
     for (const level of summary.mountainLevels) {
@@ -628,23 +668,23 @@ describe("胡了卜配置加载验证", () => {
   it("朋友试玩 Demo 在关键关前触发特殊事件选择并应用效果", () => {
     const summary = readPrototypeSpecialEventsSummary();
 
-    expect(summary.triggers.level6.titleText).toBe("路遇老雀");
+    expect(summary.triggers.level6.titleText).toBe("顺路追胡");
     expect(summary.triggers.level6.phase).toBe("event");
     expect(summary.triggers.level6.actionTexts).toEqual([
-      "收下 80 铜钱",
-      "补 1 次丢弃",
-      "下一关高压，通关 +120 铜钱",
+      "补 1 次撤回",
+      "下一关胡流 +10 分",
+      "下一关高压，通关 +160 铜钱",
     ]);
-    expect(summary.triggers.level8.titleText).toBe("旧牌匣");
-    expect(summary.triggers.level10.titleText).toBe("加注一局");
+    expect(summary.triggers.level8.titleText).toBe("顺路追胡");
+    expect(summary.triggers.level10.titleText).toBe("东风护路·回口");
 
     expect(summary.coins.before).toBe(0);
     expect(summary.coins.after).toBe(80);
     expect(summary.coins.phaseAfterChoice).toBe("playing");
     expect(summary.coins.statusText).toContain("路遇老雀");
 
-    expect(summary.tool.beforeDiscard).toBe(1);
-    expect(summary.tool.afterDiscard).toBe(2);
+    expect(summary.tool.beforeDiscard).toBe(2);
+    expect(summary.tool.afterDiscard).toBe(3);
     expect(summary.tool.statusText).toContain("丢弃");
 
     expect(summary.disableShuffle.pendingModifier).toEqual({
@@ -687,15 +727,14 @@ describe("胡了卜配置加载验证", () => {
 
     expect(summary.failedClear.phase).toBe("failed");
     expect(summary.failedClear.overlayShown).toBe(true);
-    expect(summary.failedClear.statusText).toContain("目标未完成");
-    expect(summary.failedClear.summaryText).toContain("杠 0/1");
-    expect(summary.failedClear.summaryText).toContain("胡 0/1");
-    expect(summary.failedClear.summaryText).toContain("积分 0/180");
+    expect(summary.failedClear.statusText).toBe("");
+    expect(summary.failedClear.titleText).toBe("失败");
+    expect(summary.failedClear.actionTexts).toEqual(["重开"]);
 
     expect(summary.rewardClear.phase).toBe("won");
     expect(summary.rewardClear.coinDelta).toBe(180);
     expect(summary.rewardClear.overlayShown).toBe(true);
-    expect(summary.rewardClear.statusText).toContain("试炼奖励 +180 铜钱");
+    expect(summary.rewardClear.statusText).toContain("Boss 奖励品质：精良 · +180 铜钱");
     expect(summary.rewardClear.summaryText).toContain("终局试炼");
 
     expect(summary.duplicateReward.coinDelta).toBe(0);
@@ -717,7 +756,7 @@ describe("胡了卜配置加载验证", () => {
   it("密集牌山调参参数能从 URL 进入生成器", () => {
     const summary = readPrototypeMountainSummary(
       20,
-      "?level=20&mode=mountain&seed=calibrate&tiles=360&stack=6&hu=2&honor=90&template=canyon",
+      "?view=tuner&level=20&mode=mountain&seed=calibrate&tiles=360&stack=6&hu=2&honor=90&template=canyon",
     );
 
     expect(summary.tuning).toEqual({
@@ -917,7 +956,7 @@ interface PrototypeFailureSummary {
   phase: string;
   statusText: string;
   overlayShown: boolean;
-  rewardTitleText: string;
+  failureTitleText: string;
   failureSummaryText: string;
   actionTexts: string[];
 }
@@ -1079,7 +1118,8 @@ interface PrototypeBossTrialSummary {
     phase: string;
     statusText: string;
     overlayShown: boolean;
-    summaryText: string;
+    titleText: string;
+    actionTexts: string[];
   };
   rewardClear: {
     phase: string;
@@ -1136,6 +1176,21 @@ interface PrototypeFriendDemoSummary {
       eachTarget?: number;
     }>;
   };
+  finalBossCalls: Record<"explicitFinal" | "defaultEarly" | "defaultFinal", {
+    focusLine: string;
+    openingTarget: string;
+    finishTarget: string;
+  }>;
+  bossModeEntries: Array<{
+    mode: string;
+    isBoss: boolean;
+    title: string;
+    focus: string;
+    deckPhaseLabels: string[];
+    phaseLabels: string[];
+    openingTarget: string;
+    finishTarget: string;
+  }>;
   tutorialRequiredCombos: string[];
   tutorialCandidateTypes: string[][];
   tutorialClearResults: Array<{
@@ -1751,9 +1806,9 @@ function readPrototypeFailureSummary(): PrototypeFailureSummary {
       phase: model.state.phase,
       statusText: view.status.textContent,
       overlayShown: view.rewardOverlay.classList.contains("show"),
-      rewardTitleText: view.rewardTitle.textContent,
-      failureSummaryText: view.runComplete.children.map((child) => child.textContent).join(" "),
-      actionTexts: view.runComplete.children.map((child) => child.textContent),
+      failureTitleText: view.failureTitle.textContent,
+      failureSummaryText: view.failureActions.children.map((child) => child.textContent).join(" "),
+      actionTexts: view.failureActions.children.map((child) => child.textContent),
     });
   `, context) as PrototypeFailureSummary;
 }
@@ -2104,6 +2159,7 @@ function readPrototypeSpecialEventsSummary(): PrototypeSpecialEventsSummary {
     applyInitialRouteState();
     model.mode = "mountain";
     model.prototypeView = "play";
+    model.runArchetype = "chi";
 
     function snapshotTrigger(levelIndex) {
       restartRun();
@@ -2121,8 +2177,15 @@ function readPrototypeSpecialEventsSummary(): PrototypeSpecialEventsSummary {
     const level8 = snapshotTrigger(7);
     const level10 = snapshotTrigger(9);
 
-    restartRun();
-    loadLevel(5);
+    function prepareEffectEvent(eventId) {
+      restartRun();
+      loadLevel(5);
+      const event = SPECIAL_EVENT_POOL.find((item) => item.id === eventId);
+      model.run.pendingSpecialEvent = event;
+      showSpecialEventOverlay(event);
+    }
+
+    prepareEffectEvent("old-sparrow");
     const coinBefore = model.run.coins;
     chooseSpecialEventOption("old-sparrow", "coins");
     const coins = {
@@ -2132,9 +2195,8 @@ function readPrototypeSpecialEventsSummary(): PrototypeSpecialEventsSummary {
       statusText: view.status.textContent,
     };
 
-    restartRun();
-    loadLevel(5);
-    const beforeDiscard = model.run.tools.discard + FRIEND_DEMO_DEFAULT_TOOLS.discard;
+    prepareEffectEvent("old-sparrow");
+    const beforeDiscard = model.state.tools.discard;
     chooseSpecialEventOption("old-sparrow", "discard");
     const tool = {
       beforeDiscard,
@@ -2142,8 +2204,7 @@ function readPrototypeSpecialEventsSummary(): PrototypeSpecialEventsSummary {
       statusText: view.status.textContent,
     };
 
-    restartRun();
-    loadLevel(5);
+    prepareEffectEvent("dark-table");
     const expectedDisable = SPECIAL_EVENT_POOL
       .find((event) => event.id === "dark-table")
       .options.find((option) => option.id === "disable-shuffle")
@@ -2157,8 +2218,7 @@ function readPrototypeSpecialEventsSummary(): PrototypeSpecialEventsSummary {
       statusText: view.status.textContent,
     };
 
-    restartRun();
-    loadLevel(5);
+    prepareEffectEvent("raise-stakes");
     const expectedHighPressure = SPECIAL_EVENT_POOL
       .find((event) => event.id === "raise-stakes")
       .options.find((option) => option.id === "high-pressure")
@@ -2242,7 +2302,7 @@ function readPrototypeBossTrialSummary(): PrototypeBossTrialSummary {
 
     function enterTrialLevel() {
       restartRun();
-      model.run.specialEventsSeen.push(9);
+      model.run.specialEventsSeen.push(getSpecialEventTriggerKey(9));
       loadLevel(9, { resetFixedMountainTemplate: true });
     }
 
@@ -2264,7 +2324,7 @@ function readPrototypeBossTrialSummary(): PrototypeBossTrialSummary {
       bossGoals: model.state.bossGoals.map((goal) => ({ ...goal })),
       hudGoalText: view.hudGoal.textContent,
       goalTitleText: view.bossGoal.children[0]?.textContent ?? "",
-      goalTexts: (view.bossGoal.children[1]?.children ?? []).map((child) => child.textContent),
+      goalTexts: (view.bossGoal.children.find((child) => child.className === "boss-goal-list")?.children ?? []).map((child) => child.textContent),
     };
 
     clearBoardForResolution();
@@ -2273,7 +2333,8 @@ function readPrototypeBossTrialSummary(): PrototypeBossTrialSummary {
       phase: model.state.phase,
       statusText: view.status.textContent,
       overlayShown: view.rewardOverlay.classList.contains("show"),
-      summaryText: getRunCompleteSummaryText(),
+      titleText: view.failureTitle.textContent,
+      actionTexts: view.failureActions.children.map((child) => child.textContent),
     };
 
     enterTrialLevel();
@@ -2445,7 +2506,10 @@ function readPrototypeHuHintSummary(): PrototypeHuHintSummary {
     }
 
     function getCounterDotText(dot) {
-      const face = dot.children?.find((child) => child.className === "rank-face")?.textContent ?? dot.textContent;
+      const faceElement = dot.children?.find((child) => child.className === "rank-face");
+      const image = faceElement?.children.find((child) => child.className === "tile-face-image");
+      const imageRank = image?.src?.match(/_([0-9]{2})[.]png$/)?.[1];
+      const face = imageRank ? String(Number(imageRank)) : faceElement?.textContent ?? dot.textContent;
       const count = dot.children?.find((child) => child.className === "rank-count")?.textContent ?? "";
       return count ? face + ":" + count : face;
     }
@@ -2723,7 +2787,7 @@ function readPrototypeFriendDemoSummary(): PrototypeFriendDemoSummary {
       discardCount: model.state.tools.discard,
       statusText: view.status.textContent,
     };
-    model.run.specialEventsSeen.push(19);
+    model.run.specialEventsSeen.push(getSpecialEventTriggerKey(19));
     loadLevel(19, { resetFixedMountainTemplate: true });
     const finalBoss = {
       levelOrder: model.levelIndex + 1,
@@ -2731,9 +2795,41 @@ function readPrototypeFriendDemoSummary(): PrototypeFriendDemoSummary {
       levelMetaText: view.levelMeta.textContent,
       hudGoalText: view.hudGoal.textContent,
       goalTitleText: view.bossGoal.children[0]?.textContent ?? "",
-      goalTexts: (view.bossGoal.children[1]?.children ?? []).map((child) => child.textContent),
+      goalTexts: (view.bossGoal.children.find((child) => child.className === "boss-goal-list")?.children ?? []).map((child) => child.textContent),
       bossGoals: model.state.bossGoals.map((goal) => ({ ...goal })),
     };
+    model.levelIndex = 0;
+    const finalBossCalls = {
+      explicitFinal: readFinalBossCall(19),
+      defaultEarly: readFinalBossCall(),
+    };
+    model.levelIndex = 19;
+    finalBossCalls.defaultFinal = readFinalBossCall();
+    const bossModeState = { ...model };
+    const bossModeRunState = { ...model.run };
+    const bossModeEntries = ["mainline", "ascension", "daily", "endless"].map((mode) => {
+      model.runMode = mode === "ascension" ? "mainline" : mode;
+      model.ascensionLevel = mode === "ascension" ? 3 : 0;
+      model.ascensionName = "";
+      model.equippedAscensionPerks = mode === "ascension" ? ["deadwall-cache", "trial-sight"] : [];
+      model.run.dailySeed = "2026-11-11";
+      model.run.endlessLayer = 25;
+      model.levelIndex = mode === "endless" ? getEndlessLevelIndex() : 19;
+      const deck = getBossTrialDeck();
+      const phases = getBossTrialPhases();
+      return {
+        mode,
+        isBoss: isBossLevel(),
+        title: deck.title,
+        focus: deck.focus,
+        deckPhaseLabels: deck.phases.map((phase) => phase.label),
+        phaseLabels: phases.map((phase) => phase.label),
+        openingTarget: phases[0]?.target,
+        finishTarget: phases[3]?.target,
+      };
+    });
+    Object.assign(model, bossModeState);
+    Object.assign(model.run, bossModeRunState);
     ({
       demoLevels: FRIEND_DEMO_LEVEL_COUNT,
       slotLimits,
@@ -2743,6 +2839,8 @@ function readPrototypeFriendDemoSummary(): PrototypeFriendDemoSummary {
       rewardCheckpointOrders,
       bossLevelOrders,
       finalBoss,
+      finalBossCalls,
+      bossModeEntries,
       tutorialRequiredCombos,
       tutorialCandidateTypes,
       tutorialClearResults,
@@ -2763,6 +2861,12 @@ function readPrototypeFriendDemoSummary(): PrototypeFriendDemoSummary {
         afterWanDots: afterCounter.wanDots,
       },
     });
+
+    function readFinalBossCall(levelIndex) {
+      const pack = levelIndex === undefined ? getFinalBossPack() : getFinalBossPack(levelIndex);
+      const phases = levelIndex === undefined ? getFinalBossTrialPhases() : getFinalBossTrialPhases(levelIndex);
+      return { focusLine: pack.focusLine, openingTarget: phases[0].target, finishTarget: phases[3].target };
+    }
 
     function createPrototypeState(tiles, slot = [], options = {}) {
       return {
@@ -2799,7 +2903,10 @@ function readPrototypeFriendDemoSummary(): PrototypeFriendDemoSummary {
     }
 
     function getCounterDotText(dot) {
-      const face = dot.children?.find((child) => child.className === "rank-face")?.textContent ?? dot.textContent;
+      const faceElement = dot.children?.find((child) => child.className === "rank-face");
+      const image = faceElement?.children.find((child) => child.className === "tile-face-image");
+      const imageRank = image?.src?.match(/_([0-9]{2})[.]png$/)?.[1];
+      const face = imageRank ? String(Number(imageRank)) : faceElement?.textContent ?? dot.textContent;
       const count = dot.children?.find((child) => child.className === "rank-count")?.textContent ?? "";
       return count ? face + ":" + count : face;
     }
@@ -3005,7 +3112,16 @@ function createPrototypeDummyElement(): PrototypeDummyElement {
   element.value = "";
   element.href = "";
   element.hidden = false;
-  element.innerHTML = "";
+  let innerHTML = "";
+  Object.defineProperty(element, "innerHTML", {
+    get(): string {
+      return innerHTML;
+    },
+    set(value: string) {
+      innerHTML = value;
+      element.children = [];
+    },
+  });
   element.textContent = "";
   element.disabled = false;
   element.append = (...nodes: unknown[]): void => {

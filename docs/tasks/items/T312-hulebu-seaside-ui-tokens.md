@@ -1,0 +1,29 @@
+# T312：胡了卜薄荷海风设计令牌与组件包
+
+- 任务编号：T312
+- 负责人：Lee
+- 日期：2026-12-16
+- 优先级：P1
+- 状态：已完成
+- 依赖：方向已选定「薄荷海风」（见 docs/modules/mahjong-roguelike/ui-refresh-20261216/directions.html，Lee 于 2026-12-16 拍板方向 2）
+- 目标：产出海风版统一设计令牌与组件包（两张场景背景、8 款按钮、卡片、大面板、底部导航、入口条、徽章、10 枚图标、3 张入口卡、吉祥物、toast），组件全部无字透明底，场景背景不透明；接入独立 Seaside Catalog 并配契约测试。不做任何运行时接线。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/seaside-20261216/**（AI 原始图归档）
+  - apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（新增）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/seaside-20261216/**（新增）
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuSeasideUiCatalog.ts（新增）
+  - packages/shared/src/hulebu-seaside-ui.test.ts（新增）
+  - docs/modules/mahjong-roguelike/ui-refresh-20261216/tokens.md（新增）
+  - T312/T313 任务与领取分片、NEXT_ID、CHANGE_INTAKE、模块 PROGRESS、当天进展
+- 禁止修改文件：GameSceneController.ts 及一切运行时接线（属 T313）、规则/存档/音频、其他 UI 资源目录、发布包；不提交、不推送。
+- 验收标准：
+  - 组件包覆盖清单完整，全部无字底图（图标符号允许），中文一律引擎 Label 渲染。
+  - Seaside Catalog 每个键解析到真实 PNG，契约测试通过；生成器双次运行产物一致。
+  - 视觉锚定方向 2 概念图：绿松石海、珊瑚红、香蕉黄、奶油木栈道；粗深可可描边、软阴影、矢量插画风。
+- 验证命令：
+  - node apps/game/mahjong-roguelike/scripts/generate-hulebu-seaside-ui-assets.cjs（×2 + hash 对比）
+  - npm exec -w packages/shared vitest -- run hulebu-seaside-ui
+  - npm exec -w packages/shared vitest -- run mahjong-cocos-project
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json
+  - npm run docs:sync
+  - git diff --check

@@ -1,0 +1,21 @@
+# T318：奖励页海风卡片重设计
+
+- 任务编号：T318
+- 负责人：Lee
+- 日期：2026-12-22
+- 优先级：P1
+- 状态：已完成
+- 依赖：T314、T317
+- 目标：Lee 反馈「本局奖励」页太丑，重新设计奖励三选一卡片：竖版海风卡底图、统一海风 Q 版图标、奶油徽章、选中上抬与 glow、文字不裁切。
+- 允许修改文件：
+  - apps/game/mahjong-roguelike/source-assets/seaside-20261216/
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/seaside-20261216/
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/assets/HulebuSeasideUiCatalog.ts
+  - apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/GameSceneController.ts
+  - packages/shared/src/hulebu-seaside-ui.test.ts、mahjong-cocos-project.test.ts
+  - 任务与完成记录文档
+- 禁止修改文件：规则数值、牌面 tiles-v3、存档结构、音频。
+- 验收标准：tsc 通过、shared 测试全绿、预览截图卡片不变形且文字不裁切；登录链路在手机与桌面视口真实点击可进入大厅。
+- 验证命令：
+  - npm exec -w packages/shared vitest -- run
+  - npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json

@@ -39,7 +39,14 @@ export class BoardLayerBinder extends Component {
   private readonly tileSpriteCatalog = new HulebuTileSpriteCatalog();
   private readonly pendingSpriteKeys = new WeakMap<Node, string>();
   private readonly currentTiles: Array<{ node: Node; model: HulebuBoardNodeModel }> = [];
+  private readonly canvasPointerBoardRevisions = new WeakMap<Event, number>();
+  private canvasPointerBoardRevision: number | null = null;
+  private readonly canvasPointerCaptureHandler = (event: Event): void => {
+    this.canvasPointerBoardRevision = this.boardRevision;
+    this.canvasPointerBoardRevisions.set(event, this.boardRevision);
+  };
   private readonly canvasPointerEndHandler = (event: Event): void => this.handleCanvasPointerEnd(event as CanvasPointerEvent);
+  private boardRevision = 0;
   private lastAcceptedPointerAt = 0;
 
   onLoad(): void {
@@ -60,6 +67,7 @@ export class BoardLayerBinder extends Component {
   }
 
   applyBoardNodes(nodes: HulebuBoardNodeModel[]): void {
+    this.boardRevision += 1;
     const layout = resolveHulebuRuntimeLayout();
     const root = this.ensureTilePool();
     const looseRoot = this.ensureLooseTilePool();
@@ -165,7 +173,8 @@ export class BoardLayerBinder extends Component {
     transform.setContentSize(width, height);
     const graphics = panel.getComponent(Graphics) ?? panel.addComponent(Graphics);
     graphics.clear();
-    graphics.fillColor = new Color(7, 64, 50, 205);
+    // T314: 震落牌区衬底改用海风 sea-deep。
+    graphics.fillColor = new Color(20, 80, 96, 205);
     graphics.strokeColor = TILE_STROKE_COLOR;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
     graphics.roundRect(-width / 2, -height / 2, width, height, scaleLayoutValue(8, layout.scale));
@@ -215,7 +224,7 @@ export class BoardLayerBinder extends Component {
   private applyTileVisual(node: Node, model: HulebuBoardNodeModel, scale: number, selectable: boolean): void {
     const isTopLayer = selectable && model.zIndex >= TILE_TOP_LAYER_THRESHOLD;
     const isLowLayer = model.zIndex === 0 && model.stackDepth && model.stackDepth > 1;
-    const layerScale = isTopLayer ? scale * TILE_TOP_SCALE_BOOST : scale;
+    const layerScale = isTopLayer && !model.fittedStack ? scale * TILE_TOP_SCALE_BOOST : scale;
     const width = scaleLayoutValue(TILE_WIDTH, layerScale);
     const height = scaleLayoutValue(TILE_HEIGHT, layerScale);
     let uiTransform = node.getComponent(UITransform);
@@ -255,7 +264,7 @@ export class BoardLayerBinder extends Component {
     artNode.active = false;
     label.node.active = true;
 
-    const tileKey = selectable ? model.prefabKey : "tile.back";
+    const tileKey = model.fittedStack || selectable ? model.prefabKey : "tile.back";
     const spriteRequestKey = `${model.prefabKey}:${selectable ? "face" : "back"}`;
     this.pendingSpriteKeys.set(node, spriteRequestKey);
     this.tileSpriteCatalog.loadTileSpriteFrame(tileKey, (spriteFrame: SpriteFrame | null) => {
@@ -267,7 +276,7 @@ export class BoardLayerBinder extends Component {
         return;
       }
       this.clearProgrammaticTileFace(node);
-      sprite.color = TILE_ACTIVE_SPRITE_COLOR;
+      sprite.color = model.fittedStack && !selectable ? TILE_LOCKED_FACE_COLOR : TILE_ACTIVE_SPRITE_COLOR;
       artNode.active = true;
       label.node.active = false;
     });
@@ -388,6 +397,8 @@ export class BoardLayerBinder extends Component {
   }
 
   private isTileCoveredByHigherTile(node: Node, model: HulebuBoardNodeModel): boolean {
+    // 新牌山使用领域层同一份遮挡表；像素取整不应额外锁住边缘牌。
+    if (model.fittedStack) return model.dimmed;
     const tileRect = this.getTileEventRect(model);
     return this.currentTiles.some(({ node: candidateNode, model: candidateModel }) => {
       if (candidateNode === node || !candidateNode.activeInHierarchy || candidateModel.zIndex <= model.zIndex) {
@@ -399,6 +410,9 @@ export class BoardLayerBinder extends Component {
   }
 
   private handleBoardPointerEnd(event: BoardPointerEvent): void {
+    if (this.canvasPointerBoardRevision !== null && this.canvasPointerBoardRevision !== this.boardRevision) {
+      return;
+    }
     const uiPoint = this.getBoardPointerUiLocation(event);
     if (!this.selectTileAtUiPoint(uiPoint)) {
       return;
@@ -408,6 +422,11 @@ export class BoardLayerBinder extends Component {
   }
 
   private handleCanvasPointerEnd(event: CanvasPointerEvent): void {
+    // Cocos may replace the board before this event reaches the DOM fallback.
+    const capturedRevision = this.canvasPointerBoardRevisions.get(event);
+    if (capturedRevision !== undefined && capturedRevision !== this.boardRevision) {
+      return;
+    }
     const uiPoint = this.getCanvasPointerLayoutLocation(event);
     if (!uiPoint || !this.selectTileAtUiPoint(uiPoint)) {
       return;
@@ -450,12 +469,18 @@ export class BoardLayerBinder extends Component {
   }
 
   private bindCanvasPointerEvents(): void {
+    game.canvas?.addEventListener("pointerup", this.canvasPointerCaptureHandler, true);
+    game.canvas?.addEventListener("mouseup", this.canvasPointerCaptureHandler, true);
+    game.canvas?.addEventListener("touchend", this.canvasPointerCaptureHandler, true);
     game.canvas?.addEventListener("pointerup", this.canvasPointerEndHandler);
     game.canvas?.addEventListener("mouseup", this.canvasPointerEndHandler);
     game.canvas?.addEventListener("touchend", this.canvasPointerEndHandler);
   }
 
   private unbindCanvasPointerEvents(): void {
+    game.canvas?.removeEventListener("pointerup", this.canvasPointerCaptureHandler, true);
+    game.canvas?.removeEventListener("mouseup", this.canvasPointerCaptureHandler, true);
+    game.canvas?.removeEventListener("touchend", this.canvasPointerCaptureHandler, true);
     game.canvas?.removeEventListener("pointerup", this.canvasPointerEndHandler);
     game.canvas?.removeEventListener("mouseup", this.canvasPointerEndHandler);
     game.canvas?.removeEventListener("touchend", this.canvasPointerEndHandler);
@@ -474,7 +499,7 @@ export class BoardLayerBinder extends Component {
 
     const rect = canvas.getBoundingClientRect();
     const layout = resolveHulebuRuntimeLayout();
-    const scale = rect.width / layout.width;
+    const scale = Math.min(rect.width / layout.width, rect.height / layout.height);
     if (!Number.isFinite(scale) || scale <= 0) {
       return null;
     }
@@ -518,7 +543,7 @@ export class BoardLayerBinder extends Component {
     const layout = resolveHulebuRuntimeLayout();
     const isTopLayer = model.interactable && model.zIndex >= TILE_TOP_LAYER_THRESHOLD;
     const baseScale = layout.scale * (model.visualScale ?? 1);
-    const layerScale = isTopLayer ? baseScale * TILE_TOP_SCALE_BOOST : baseScale;
+    const layerScale = isTopLayer && !model.fittedStack ? baseScale * TILE_TOP_SCALE_BOOST : baseScale;
     const width = scaleLayoutValue(TILE_WIDTH, layerScale);
     const height = scaleLayoutValue(TILE_HEIGHT, layerScale);
     const centerX = model.position.x;

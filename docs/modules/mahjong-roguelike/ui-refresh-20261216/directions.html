@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>胡了卜整套 UI 风格方向 · 第二轮（2026-12-16）</title>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f4ef;color:#2b2b2b;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:19px;margin:36px 0 12px;border-left:5px solid #e8722a;padding-left:10px}
+.meta{color:#777;font-size:13px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.card img{width:100%;display:block}
+.card .body{padding:14px 16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.tag{display:inline-block;background:#fff3e6;color:#c25a12;border-radius:6px;font-size:12px;padding:1px 8px;margin:0 6px 6px 0}
+.card p{margin:6px 0;font-size:14px;color:#444}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{border:1px solid #e5e0d6;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#faf7f0}
+.hard{background:#eefaf0;border:1px solid #bfe6c8;border-radius:10px;padding:12px 16px;font-size:14px}
+ul{margin:8px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>胡了卜整套 UI 风格方向 · 第二轮</h1>
+<div class="meta">2026-12-16 · 只出方向稿，不改游戏代码 · 确认方向后再建任务拆分实施</div>
+
+<h2>零、这轮为什么重来</h2>
+<p>11-25 轮定了方向 C（潮流贴纸），但落地成 qcartoon 时漂移成软 pastel 田园：描边没了、高饱和撞色没了，和你给的 brief（粗描边、高饱和、软阴影、矢量插画、牌侧 3D 堆叠）对不上。A 糖果乐园、B 玩具积木上轮出过，不再重复。本轮三个方向全部强制执行下面的硬约束，只在色温和构图逻辑上拉开差距。</p>
+<div class="hard">四项硬约束（每个方向都必须满足）：① 所有元素粗深色描边；② 高饱和配色 + 软阴影；③ 矢量插画风（非水彩、非厚涂、非 3D 渲染）；④ 麻将牌为 Q 版立体厚牌，侧边绿色牌侧清晰、错位堆叠能看到 3D 厚度。牌面 tiles-v3 保留不动，吉祥物沿用粉色萝卜。</div>
+
+<h2>一、三个方向</h2>
+<div class="grid">
+<div class="card"><img src="dir-1-fruitpop-lobby.png" alt="方向1 鲜果泡泡"><div class="body">
+<h3>方向 1 · 鲜果泡泡</h3>
+<span class="tag">暖色</span><span class="tag">主流休闲</span><span class="tag">信息层级最清晰</span>
+<p>奶油底 + 放射光，橙/绿/湖蓝高饱和撞色。布局是最经典的「logo → 吉祥物 → 大 CTA → 三入口 → 底部 tab」，一眼就知道点哪，最接近市面头部消除手游（Royal Match 一类）的完成度。</p>
+<p>适合：想要最稳妥、最像「成品手游」的感觉。</p>
+</div></div>
+<div class="card"><img src="dir-2-seaside-lobby.png" alt="方向2 薄荷海风"><div class="body">
+<h3>方向 2 · 薄荷海风</h3>
+<span class="tag">冷色</span><span class="tag">清爽度假</span><span class="tag">场景感中等</span>
+<p>绿松石海 + 珊瑚红 + 香蕉黄，沙滩木栈道、遮阳伞、灯塔。冷色系在消除类里少见，辨识度高；吉祥物带泳圈，牌堆像海边小屋。整体比方向 1 更「凉快」，适合夏天感、轻松度假调性。</p>
+<p>适合：想和常见暖色消除游戏拉开差异。</p>
+</div></div>
+<div class="card"><img src="dir-3-radishtown-lobby.png" alt="方向3 萝卜小镇"><div class="body">
+<h3>方向 3 · 萝卜小镇</h3>
+<span class="tag">暖绿</span><span class="tag">绘本叙事</span><span class="tag">场景即 UI</span>
+<p>围绕萝卜吉祥物的农场小镇：木牌做 logo 和按钮、胡萝卜做 CTA、小路引向远方。场景叙事感最强，「胡了卜」的名字和世界观最贴。注意它被打败过一次的是 pastel 版，这一版靠粗描边和木牌 UI 系统把完成度拉回来。</p>
+<p>适合：想要最有自家 IP 味道、大厅像一个小世界。</p>
+</div></div>
+</div>
+
+<h2>二、三方向对比</h2>
+<table>
+<tr><th></th><th>方向 1 鲜果泡泡</th><th>方向 2 薄荷海风</th><th>方向 3 萝卜小镇</th></tr>
+<tr><td>色温</td><td>暖（奶油+橙）</td><td>冷（绿松石+珊瑚）</td><td>暖绿（田园+木色）</td></tr>
+<tr><td>构图</td><td>纯 UI 堆叠，层级最直给</td><td>半场景，上半留海景</td><td>全场景，UI 做成木牌融进去</td></tr>
+<tr><td>气质</td><td>主流、精神、像大厂消除</td><td>清爽、度假、差异化</td><td>亲切、叙事、IP 感最强</td></tr>
+<tr><td>风险</td><td>容易撞脸市面消除游戏</td><td>冷色做按钮高亮要克制</td><td>场景元素多，落地要防乱</td></tr>
+<tr><td>局内延展</td><td>奶油桌面+橙绿高亮最好做</td><td>浅木纹桌面+湖蓝高亮</td><td>草地/木桌桌面+原木托盘</td></tr>
+</table>
+
+<h2>三、设计前校验（按 AGENTS.md）</h2>
+<ul>
+<li>顶尖专家会多做、但你没要求的：出完整设计令牌（色板/描边宽度/圆角/阴影参数）而不只是效果图；做一套可复用组件（按钮九宫格、面板、tab、徽章）而不是逐页单图；用真实机型截图做 A/B 盲测，而不是凭单张概念图拍板。</li>
+<li>他们会用的原始素材：市面上头部消除/麻将手游的逐帧录屏和 UI 拆解（Royal Match、Vita Mahjong、羊了个羊），而不是二手风格描述；以及本项目真实页面信息架构（现有大厅/局内/弹层清单）。</li>
+<li>具体方法工具：情绪板 + 竞品 UI 拆解表；矢量重绘关键组件验证描边宽度在小屏可读；真机截图叠加对比；九宫格拉伸测试。</li>
+<li>你我之外的验证：5–10 个目标用户盲测三选一 + 「哪个更像会付费的成品手游」投票；方向确认后先落地登录+大厅一页，真机跑通再批量。</li>
+</ul>
+<p>本轮先按你的要求出三款概念图收敛大方向；确认后我会把上面这些补进实施任务（令牌、组件、逐页验收），不会只靠概念图定稿。</p>
+
+<h2>四、需要你拍板的</h2>
+<ul>
+<li>方向三选一（或「1 的布局 + 3 的木牌」这类组合）。</li>
+<li>牌侧颜色：沿用现在的薄荷绿/翡翠绿（三个方向都按这个画的），还是换奶白。</li>
+<li>吉祥物造型：三个方向都用了现有粉色萝卜，确认是否延续。</li>
+<li>确认后首批范围建议：登录 + 大厅 + 底部导航一页跑通，再逐页换皮（模式/地图/成长/图鉴/局内/弹层/特效）。</li>
+</ul>
+</div>
+</body>
+</html>
+

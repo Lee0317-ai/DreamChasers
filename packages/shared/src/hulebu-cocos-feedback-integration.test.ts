@@ -4,6 +4,9 @@ import vm from "node:vm";
 import ts from "typescript";
 import { expect, test } from "vitest";
 import { getHulebuComboFeedbackProfile } from "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuComboFeedback";
+import { HULEBU_LEVEL_ONE_CONFIG } from "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/config/HulebuLevelConfig";
+import { GameSession } from "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/domain/GameSession";
+import { createHulebuRunRewardState, HulebuRuntimeState } from "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/runtime/HulebuRuntimeState";
 
 // Execute the real Controller methods without booting a GPU/Cocos scene.
 const source = ts.createSourceFile("Controller.ts", fs.readFileSync(path.resolve(__dirname,
@@ -20,8 +23,9 @@ function methods(names: string[], globals: object = {}) {
 test("组合反馈在刷新和结算层级调整之后播放，成功事件只路由一次", () => {
   const order: string[] = [];
   const h = methods(["applyCoordinatorResult"]);
+  const runtime = new HulebuRuntimeState(HULEBU_LEVEL_ONE_CONFIG);
   Object.assign(h, {
-    node: { children: [1, 2] }, runtimeState: {},
+    node: { children: [1, 2] }, runtimeState: runtime, runRewards: createHulebuRunRewardState(),
     audioService: { route: () => order.push("audio") },
     showClearOverlay: () => order.push("clear"),
     rewardOverlay: { active: true, setSiblingIndex: () => order.push("overlay") },
@@ -29,7 +33,7 @@ test("组合反馈在刷新和结算层级调整之后播放，成功事件只�
     playComboFeedback: () => order.push("feedback"),
     persistActiveRun: () => {},
   });
-  h.applyCoordinatorResult({ accepted: true, changed: true, snapshot: {}, phase: "encounterCleared", events: [
+  h.applyCoordinatorResult({ accepted: true, changed: true, snapshot: new GameSession(runtime).snapshot(), phase: "encounterCleared", events: [
     { type: "combo.executed", combo: "hu", candidateId: "hu-a" }, { type: "level.cleared" },
   ] });
   expect(order.filter((step) => step === "audio")).toHaveLength(1);

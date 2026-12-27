@@ -27,6 +27,14 @@ const HUD_BADGE_SPRITES = [
   HULEBU_FORMAL_UI_SPRITES.hud.scoreBadge,
   HULEBU_FORMAL_UI_SPRITES.hud.tileCounter,
 ] as const;
+// T314: 徽章底色对应文字色——湖水蓝/香蕉黄用深可可,珊瑚红反白。
+const HUD_LABEL_COLORS = [
+  new Color(59, 42, 32, 255),
+  new Color(59, 42, 32, 255),
+  new Color(255, 255, 255, 255),
+  new Color(255, 255, 255, 255),
+  new Color(59, 42, 32, 255),
+] as const;
 
 @ccclass("HudBinder")
 export class HudBinder extends Component {
@@ -73,7 +81,7 @@ export class HudBinder extends Component {
 
   private positionLabel(label: Label | null, index: number): void {
     if (label) {
-      this.configureLabel(label);
+      this.configureLabel(label, index);
       this.positionLabelNode(label.node, index);
       this.applyBadgeSprite(label.node, index);
     }
@@ -91,17 +99,17 @@ export class HudBinder extends Component {
     const node = this.node.getChildByName(nodeName) ?? this.createLabelNode(nodeName, index);
     this.positionLabelNode(node, index);
     const label = node.getComponent(Label) ?? node.addComponent(Label);
-    this.configureLabel(label);
+    this.configureLabel(label, index);
     return label;
   }
 
-  private configureLabel(label: Label): void {
+  private configureLabel(label: Label, index: number = 0): void {
     const layout = this.getVisibleLayout();
     label.fontSize = scaleLayoutValue(12, layout.scale);
     label.lineHeight = scaleLayoutValue(16, layout.scale);
     label.horizontalAlign = Label.HorizontalAlign.LEFT;
     label.verticalAlign = Label.VerticalAlign.CENTER;
-    label.color = new Color(255, 249, 236, 255);
+    label.color = HUD_LABEL_COLORS[index] ?? HUD_LABEL_COLORS[0];
   }
 
   private applyBadgeSprite(labelNode: Node, index: number): void {

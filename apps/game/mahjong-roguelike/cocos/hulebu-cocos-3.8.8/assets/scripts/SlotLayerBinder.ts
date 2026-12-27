@@ -5,7 +5,7 @@ import {
   resolveHulebuRuntimeLayout,
   scaleLayoutValue,
 } from "./bootstrap/HulebuSampleSceneModel";
-import type { HulebuCellNodeModel, HulebuRiverNodeModel } from "./contracts/HulebuSceneModel";
+import type { HulebuCellNodeModel } from "./contracts/HulebuSceneModel";
 import { HulebuTileSpriteCatalog } from "./assets/HulebuTileSpriteCatalog";
 import { safeApplySpriteFrame } from "./utils/HulebuSpriteSafety";
 import { HULEBU_FORMAL_UI_SPRITES } from "./assets/HulebuFormalUiCatalog";
@@ -15,9 +15,10 @@ const { ccclass, property } = _decorator;
 const CELL_WIDTH = 40;
 const CELL_HEIGHT = 54;
 const CELL_GAP = 5;
-const WOOD_SLOT_FILL = new Color(67, 42, 29, 255);
-const WOOD_SLOT_STROKE = new Color(154, 97, 57, 255);
-const OCCUPIED_SLOT_FILL = new Color(255, 249, 236, 255);
+// T314 薄荷海风令牌: 空槽沙滩色凹陷感、占用槽奶油、弃牌槽香蕉黄。
+const EMPTY_SLOT_FILL = new Color(242, 216, 164, 255);
+const EMPTY_SLOT_STROKE = new Color(59, 42, 32, 255);
+const OCCUPIED_SLOT_FILL = new Color(255, 243, 220, 255);
 const DISCARD_SLOT_FILL = new Color(255, 237, 174, 255);
 const DISCARD_SLOT_STROKE = new Color(241, 181, 55, 255);
 const HAND_SLOTS_SPRITE_PATH = HULEBU_FORMAL_UI_SPRITES.board.handSlots;
@@ -55,7 +56,7 @@ export class SlotLayerBinder extends Component {
 
   applySlotNodes(slotModels: HulebuCellNodeModel[], reserveModels: HulebuCellNodeModel[]): void {
     const layout = this.getVisibleLayout();
-    this.hideSlotTrayArt();
+    this.applySlotTrayArt(layout, slotModels.length);
     this.applyCells("Slot", this.node, this.slotNodes, slotModels, layout.slotY, layout);
     this.applyCells(
       "Reserve",
@@ -67,29 +68,8 @@ export class SlotLayerBinder extends Component {
     );
   }
 
-  /** 河牌复用底部原备用槽位置；河牌不再在牌桌上方重复绘制。 */
-  applyRiverNodes(riverModels: HulebuRiverNodeModel[]): void {
-    const layout = this.getVisibleLayout();
-    const cells: HulebuCellNodeModel[] = riverModels.map((river) => ({
-      name: river.name,
-      index: river.index,
-      tileId: river.tileId,
-      label: river.label,
-      occupied: river.occupied,
-      prefabKey: river.prefabKey,
-    }));
-    this.applyCells(
-      "River",
-      this.node.getChildByName("ReserveRoot") ?? this.node,
-      this.reserveNodes,
-      cells,
-      layout.reserveY,
-      layout,
-    );
-  }
-
-  private applySlotTrayArt(layout: SlotLayout): void {
-    const trayNode = this.ensureSlotTrayArtNode(layout);
+  private applySlotTrayArt(layout: SlotLayout, slotCount: number): void {
+    const trayNode = this.ensureSlotTrayArtNode(layout, slotCount);
     const sprite = trayNode.getComponent(Sprite) ?? trayNode.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
     resources.load(HAND_SLOTS_SPRITE_PATH, SpriteFrame, (error, spriteFrame) => {
@@ -105,14 +85,8 @@ export class SlotLayerBinder extends Component {
     });
   }
 
-  private hideSlotTrayArt(): void {
-    const trayNode = this.node.getChildByName("SlotTrayArt");
-    if (trayNode) {
-      trayNode.active = false;
-    }
-  }
-
-  private ensureSlotTrayArtNode(layout: SlotLayout): Node {
+  // T314: 海风木托盘按手牌槽数量自适应宽度,垫在槽位后面。
+  private ensureSlotTrayArtNode(layout: SlotLayout, slotCount: number): Node {
     let trayNode = this.node.getChildByName("SlotTrayArt");
     if (!trayNode) {
       trayNode = new Node("SlotTrayArt");
@@ -121,14 +95,15 @@ export class SlotLayerBinder extends Component {
     }
 
     const uiTransform = trayNode.getComponent(UITransform) ?? trayNode.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(574, layout.scale), scaleLayoutValue(138, layout.scale));
+    const rowWidth = Math.max(1, slotCount) * (CELL_WIDTH + CELL_GAP) - CELL_GAP + 30;
+    uiTransform.setContentSize(scaleLayoutValue(rowWidth, layout.scale), scaleLayoutValue(CELL_HEIGHT + 22, layout.scale));
     trayNode.setPosition(new Vec3(centerLayoutX(layout.centerX, layout), centerLayoutY(layout.slotY, layout), -2));
     trayNode.setSiblingIndex(0);
     return trayNode;
   }
 
   private applyCells(
-    prefix: "Slot" | "Reserve" | "River",
+    prefix: "Slot" | "Reserve",
     root: Node,
     nodes: Node[],
     models: HulebuCellNodeModel[],
@@ -164,7 +139,7 @@ export class SlotLayerBinder extends Component {
     });
   }
 
-  private ensureCellNode(root: Node, prefix: "Slot" | "Reserve" | "River", index: number, scale: number): Node {
+  private ensureCellNode(root: Node, prefix: "Slot" | "Reserve", index: number, scale: number): Node {
     const existing = root.getChildByName(`${prefix}_${index}`);
     if (existing) {
       return existing;
@@ -187,7 +162,7 @@ export class SlotLayerBinder extends Component {
     return node;
   }
 
-  private bindCellClick(node: Node, model: HulebuCellNodeModel, prefix: "Slot" | "Reserve" | "River"): void {
+  private bindCellClick(node: Node, model: HulebuCellNodeModel, prefix: "Slot" | "Reserve"): void {
     const existing = this.slotTouchHandlers.get(node);
     if (existing) {
       node.off(Node.EventType.TOUCH_END, existing, this);
@@ -213,7 +188,7 @@ export class SlotLayerBinder extends Component {
     node: Node,
     model: HulebuCellNodeModel,
     scale: number,
-    prefix: "Slot" | "Reserve" | "River",
+    prefix: "Slot" | "Reserve",
   ): void {
     const cellWidth = scaleLayoutValue(CELL_WIDTH, scale);
     const cellHeight = scaleLayoutValue(CELL_HEIGHT, scale);
@@ -223,42 +198,16 @@ export class SlotLayerBinder extends Component {
     const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
     graphics.clear();
     const isDiscardTarget = prefix === "Slot" && model.occupied && this.discardSelectionActive;
-    graphics.fillColor = isDiscardTarget ? DISCARD_SLOT_FILL : model.occupied ? OCCUPIED_SLOT_FILL : WOOD_SLOT_FILL;
+    graphics.fillColor = isDiscardTarget ? DISCARD_SLOT_FILL : model.occupied ? OCCUPIED_SLOT_FILL : EMPTY_SLOT_FILL;
     graphics.strokeColor = isDiscardTarget
       ? DISCARD_SLOT_STROKE
-      : model.occupied ? new Color(191, 133, 67, 255) : WOOD_SLOT_STROKE;
+      : EMPTY_SLOT_STROKE;
     graphics.lineWidth = scaleLayoutValue(isDiscardTarget ? 5 : 3, scale);
     graphics.roundRect(-cellWidth / 2, -cellHeight / 2, cellWidth, cellHeight, scaleLayoutValue(6, scale));
     graphics.fill();
     graphics.stroke();
-    this.applyHandSlotSprite(node, scale, isDiscardTarget);
   }
 
-  private applyHandSlotSprite(node: Node, scale: number, highlighted: boolean): void {
-    let artNode = node.getChildByName("HandSlotArt");
-    if (!artNode) {
-      artNode = new Node("HandSlotArt");
-      artNode.layer = node.layer;
-      node.addChild(artNode);
-    }
-
-    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(CELL_WIDTH, scale), scaleLayoutValue(CELL_HEIGHT, scale));
-    artNode.setPosition(new Vec3(0, 0, 0));
-    artNode.setSiblingIndex(0);
-    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    sprite.color = highlighted ? new Color(255, 231, 160, 255) : Color.WHITE;
-    artNode.active = false;
-
-    resources.load(HAND_SLOTS_SPRITE_PATH, SpriteFrame, (error, spriteFrame) => {
-      if (error || !spriteFrame || !safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
-        return;
-      }
-      node.getComponent(Graphics)?.clear();
-      artNode.active = true;
-    });
-  }
 
   private applyCellSprite(node: Node, model: HulebuCellNodeModel, scale: number, label: Label): void {
     const artNode = this.ensureCellArtNode(node, scale);

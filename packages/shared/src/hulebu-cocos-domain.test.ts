@@ -8,6 +8,7 @@ import type {
   HulebuTileSuit,
 } from "../../../apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/scripts/config/HulebuLevelConfig";
 import type {
+  HulebuRunRewardState,
   HulebuRuntimeComboCandidateOption,
   HulebuRuntimeState as HulebuRuntimeStateClass,
   HulebuRuntimeLegacySnapshot,
@@ -46,6 +47,8 @@ let ContentRepository: typeof ContentRepositoryClass;
 let SaveService: typeof SaveServiceClass;
 let HULEBU_LEGACY_CONTENT_SOURCE: ContentSource;
 let HulebuRuntimeExports: {
+  createHulebuRunRewardState: () => HulebuRunRewardState;
+  applyHulebuRewardToRunState: (state: HulebuRunRewardState, rewardId: string) => HulebuRunRewardState;
   assertValidHulebuRuntimeSnapshot?: (
     level: HulebuRuntimeLevelConfig,
     snapshot: unknown,
@@ -132,6 +135,9 @@ function createLevel(options: {
   initialReserveOrder?: string[];
   rewardPool?: string[];
   slotLimit?: number;
+  reserveLimit?: number;
+  shields?: number;
+  firstProtect?: boolean;
   shuffle?: number;
   undo?: number;
   discard?: number;
@@ -146,9 +152,9 @@ function createLevel(options: {
     bossGoals: [],
     defaults: {
       slotLimit: options.slotLimit ?? 8,
-      reserveLimit: 0,
-      shields: 0,
-      firstProtect: false,
+      reserveLimit: options.reserveLimit ?? 0,
+      shields: options.shields ?? 0,
+      firstProtect: options.firstProtect ?? false,
       tools: {
         shuffle: options.shuffle ?? 1,
         undo: options.undo ?? 1,
@@ -199,6 +205,30 @@ function createPengLevel(): HulebuRuntimeLevelConfig {
       createTile("tile-b", "wan", 1),
       createTile("tile-c", "wan", 1),
       createTile("tile-d", "tong", 9),
+    ],
+  });
+}
+
+function createRescueLevel(options: {
+  reserveLimit?: number;
+  shields?: number;
+  firstProtect?: boolean;
+  undo?: number;
+  discard?: number;
+} = {}): HulebuRuntimeLevelConfig {
+  return createLevel({
+    ...options,
+    slotLimit: 3,
+    undo: options.undo ?? 0,
+    discard: options.discard ?? 0,
+    initialSlotOrder: ["near-a", "near-b"],
+    tiles: [
+      createTile("near-a", "wan", 1, "slot"),
+      createTile("near-b", "wan", 2, "slot"),
+      createTile("incoming", "honor", 1),
+      createTile("next", "tiao", 7),
+      createTile("future", "wan", 3),
+      createTile("anchor", "tong", 9),
     ],
   });
 }
@@ -605,7 +635,213 @@ describe("Hulebu Cocos content repository", () => {
   });
 });
 
+describe("Hulebu Cocos full-slot rescue", () => {
+  test("reserves a dead orphan before spending shields or first protection", () => {
+    const runtime = new HulebuRuntimeState(createRescueLevel({ reserveLimit: 1, shields: 1, firstProtect: true }));
+    const result = new GameSession(runtime).dispatch({ type: "tile.select", tileId: "incoming" });
+
+    expect(result.snapshot.runtime.slot).toEqual(["near-a", "near-b"]);
+    expect(result.snapshot.runtime.reserve).toEqual(["incoming"]);
+    expect(result.snapshot.runtime.rescueUsage).toEqual({ shieldsUsed: 0, firstProtectUsed: false });
+    expect(result.events).toContainEqual({ type: "slot.rescued", source: "reserve", tileId: "incoming" });
+    expect(result.events.some((event) => event.type === "level.failed")).toBe(false);
+  });
+
+  test("waits for a playable combo and never returns reserve tiles automatically", () => {
+    const runtime = new HulebuRuntimeState(createRescueLevel({ reserveLimit: 1, shields: 1 }));
+    const session = new GameSession(runtime);
+    session.dispatch({ type: "tile.select", tileId: "incoming" });
+    const full = session.dispatch({ type: "tile.select", tileId: "future" });
+
+    expect(full.snapshot.runtime.slot).toEqual(["near-a", "near-b", "future"]);
+    expect(full.events.some((event) => event.type === "slot.rescued" || event.type === "level.failed")).toBe(false);
+    expect(session.dispatch({ type: "tile.select", tileId: "next" }).accepted).toBe(false);
+    expect(session.dispatch({ type: "combo.execute", combo: "chi" }).accepted).toBe(true);
+    expect(session.snapshot().runtime.slot).toEqual([]);
+    expect(session.snapshot().runtime.reserve).toEqual(["incoming"]);
+    expect(session.snapshot().runtime.rescueUsage?.shieldsUsed).toBe(0);
+  });
+
+  test("spends one shield after reserve capacity is exhausted", () => {
+    const runtime = new HulebuRuntimeState(createRescueLevel({ reserveLimit: 1, shields: 1, firstProtect: true }));
+    const session = new GameSession(runtime);
+    session.dispatch({ type: "tile.select", tileId: "incoming" });
+    const result = session.dispatch({ type: "tile.select", tileId: "next" });
+
+    expect(result.snapshot.runtime.slot).toEqual(["near-a", "near-b"]);
+    expect(result.snapshot.runtime.reserve).toEqual(["incoming"]);
+    expect(result.snapshot.runtime.tiles.find((tile) => tile.id === "next")?.location).toBe("removed");
+    expect(result.snapshot.runtime.rescueUsage).toEqual({ shieldsUsed: 1, firstProtectUsed: false });
+    expect(result.events).toContainEqual({ type: "slot.rescued", source: "shield", tileId: "next" });
+    expect(runtime.toSceneModel({ width: 390, height: 844 }).hud.coinsText).toContain("护 0");
+  });
+
+  test("allows an effective undo before first protection or failure", () => {
+    const session = new GameSession(new HulebuRuntimeState(createRescueLevel({ undo: 1, firstProtect: true })));
+    const full = session.dispatch({ type: "tile.select", tileId: "incoming" });
+
+    expect(full.snapshot.runtime.slot).toHaveLength(3);
+    expect(full.snapshot.runtime.rescueUsage?.firstProtectUsed).toBe(false);
+    expect(full.events.some((event) => event.type === "level.failed")).toBe(false);
+    const undone = session.dispatch({ type: "tool.use", tool: "undo" });
+    expect(undone.accepted).toBe(true);
+    expect(undone.snapshot.runtime.slot).toEqual(["near-a", "near-b"]);
+    expect(undone.snapshot.runtime.tools.undo).toBe(0);
+  });
+
+  test("allows river discard before consuming first protection", () => {
+    const session = new GameSession(new HulebuRuntimeState(createRescueLevel({ discard: 1, firstProtect: true })));
+    const full = session.dispatch({ type: "tile.select", tileId: "incoming" });
+    expect(full.snapshot.runtime.slot).toHaveLength(3);
+    expect(full.snapshot.runtime.rescueUsage?.firstProtectUsed).toBe(false);
+    const result = session.dispatch({ type: "slot.discard", slotIndex: 2 });
+    expect(result.accepted).toBe(true);
+    expect(result.snapshot.runtime.river).toEqual(["incoming"]);
+    expect(result.snapshot.runtime.slot).toEqual(["near-a", "near-b"]);
+  });
+
+  test("uses first protection only once per run", () => {
+    const session = new GameSession(new HulebuRuntimeState(createRescueLevel({ firstProtect: true })));
+    const protectedResult = session.dispatch({ type: "tile.select", tileId: "incoming" });
+
+    expect(protectedResult.snapshot.runtime.slot).toHaveLength(2);
+    expect(protectedResult.snapshot.runtime.tiles.filter((tile) => tile.location === "removed")).toHaveLength(1);
+    expect(protectedResult.snapshot.runtime.rescueUsage?.firstProtectUsed).toBe(true);
+    expect(protectedResult.events.some((event) => event.type === "level.failed")).toBe(false);
+    const failed = session.dispatch({ type: "tile.select", tileId: "next" });
+    expect(failed.events).toContainEqual({ type: "level.failed", reason: "deadlock" });
+    expect(failed.snapshot.runtime.slot).toHaveLength(3);
+  });
+
+  test("ordinary shuffle and vision cannot prevent full-slot failure", () => {
+    const level = createRescueLevel();
+    level.defaults.tools.vision = 3;
+    const session = new GameSession(new HulebuRuntimeState(level));
+    const result = session.dispatch({ type: "tile.select", tileId: "incoming" });
+    expect(result.snapshot.runtime.tools.shuffle).toBe(1);
+    expect(result.snapshot.runtime.tools.vision).toBe(3);
+    expect(result.events).toContainEqual({ type: "level.failed", reason: "deadlock" });
+  });
+
+  test("an undo count with no space-releasing history cannot postpone failure", () => {
+    const level = createRescueLevel({ undo: 2 });
+    level.initialSlotOrder.push("incoming");
+    level.tiles.find((tile) => tile.id === "incoming")!.location = "slot";
+    const session = new GameSession(new HulebuRuntimeState(level));
+    const result = session.dispatch({ type: "tool.use", tool: "shuffle" });
+    expect(result.events).toContainEqual({ type: "level.failed", reason: "deadlock" });
+  });
+
+  test("keeps a multi-undo escape open when recent history only contains a full-slot shuffle", () => {
+    const runtime = new HulebuRuntimeState(createRescueLevel({ undo: 2, firstProtect: true }));
+    runtime.moveTileToSlot("incoming");
+    const session = new GameSession(runtime);
+    const shuffled = session.dispatch({ type: "tool.use", tool: "shuffle" });
+    expect(shuffled.snapshot.runtime.slot).toHaveLength(3);
+    expect(shuffled.snapshot.runtime.rescueUsage?.firstProtectUsed).toBe(false);
+    const firstUndo = session.dispatch({ type: "tool.use", tool: "undo" });
+    expect(firstUndo.snapshot.runtime.slot).toHaveLength(3);
+    expect(firstUndo.events.some((event) => event.type === "level.failed")).toBe(false);
+    expect(session.dispatch({ type: "tool.use", tool: "undo" }).snapshot.runtime.slot).toHaveLength(2);
+  });
+
+  test("restores spent shields on refresh and reverses rescue together with the picked tile on undo", () => {
+    const level = createRescueLevel({ shields: 1, undo: 1 });
+    const session = new GameSession(new HulebuRuntimeState(level));
+    const rescued = session.dispatch({ type: "tile.select", tileId: "incoming" }).snapshot.runtime;
+    const restored = new GameSession(HulebuRuntimeState.fromSnapshot(level, rescued));
+
+    expect(restored.snapshot().runtime.rescueUsage?.shieldsUsed).toBe(1);
+    expect(restored.snapshot().runtime.slot).toEqual(["near-a", "near-b"]);
+    const undone = restored.dispatch({ type: "tool.use", tool: "undo" }).snapshot.runtime;
+    expect(undone.rescueUsage?.shieldsUsed).toBe(0);
+    expect(undone.tiles.find((tile) => tile.id === "incoming")?.location).toBe("board");
+    expect(undone.tools.undo).toBe(0);
+  });
+
+  test.each(["shield", "firstProtect"] as const)("does not replenish spent %s protection at the next level", (source) => {
+    const runRewards = HulebuRuntimeExports.createHulebuRunRewardState();
+    runRewards.shieldBonus = source === "shield" ? 1 : 0;
+    runRewards.firstProtect = source === "firstProtect";
+    const firstLevel = new GameSession(new HulebuRuntimeState(createRescueLevel(), runRewards));
+    const rescued = firstLevel.dispatch({ type: "tile.select", tileId: "incoming" }).snapshot.runtime;
+    expect(rescued.slot).toHaveLength(2);
+    expect(rescued.rescueUsage).toEqual({ shieldsUsed: source === "shield" ? 1 : 0, firstProtectUsed: source === "firstProtect" });
+    runRewards.rescueUsage = rescued.rescueUsage;
+    const nextLevel = new GameSession(new HulebuRuntimeState(createRescueLevel(), runRewards));
+    const result = nextLevel.dispatch({ type: "tile.select", tileId: "incoming" });
+
+    expect(result.snapshot.runtime.slot).toHaveLength(3);
+    expect(result.events).toContainEqual({ type: "level.failed", reason: "deadlock" });
+  });
+
+  test("reward selection preserves independent per-run rescue consumption", () => {
+    const state = HulebuRuntimeExports.createHulebuRunRewardState();
+    state.rescueUsage = { shieldsUsed: 1, firstProtectUsed: true };
+    const rewarded = HulebuRuntimeExports.applyHulebuRewardToRunState(state, "shield_plus_1");
+    expect(rewarded.rescueUsage).toEqual({ shieldsUsed: 1, firstProtectUsed: true });
+    expect(rewarded.shieldBonus).toBe(1);
+    state.rescueUsage.shieldsUsed = 2;
+    expect(rewarded.rescueUsage?.shieldsUsed).toBe(1);
+  });
+
+  test("normalizes older saves without rescue fields and keeps undo history usable", () => {
+    const level = createRescueLevel({ undo: 1 });
+    const runtime = new HulebuRuntimeState(level);
+    runtime.moveTileToSlot("incoming");
+    const legacy = runtime.exportSnapshot();
+    delete legacy.rescueUsage;
+    legacy.history.forEach((entry) => { delete entry.rescueUsage; });
+    const normalized = HulebuRuntimeExports.normalizeHulebuRuntimeSnapshot!(level, legacy);
+    expect(normalized.rescueUsage).toEqual({ shieldsUsed: 0, firstProtectUsed: false });
+    expect(normalized.history[0].rescueUsage).toEqual({ shieldsUsed: 0, firstProtectUsed: false });
+    const restored = HulebuRuntimeState.fromSnapshot(level, normalized);
+    expect(restored.useUndoTool()).toBe(true);
+    expect(restored.exportSnapshot().slot).toEqual(["near-a", "near-b"]);
+  });
+
+  test.each([
+    { shieldsUsed: -1, firstProtectUsed: false },
+    { shieldsUsed: 0.5, firstProtectUsed: false },
+    { shieldsUsed: 0, firstProtectUsed: "false" },
+    null,
+  ])("rejects invalid rescue usage in active and undo snapshots: %j", (usage) => {
+    const level = createRescueLevel();
+    const runtime = new HulebuRuntimeState(level);
+    runtime.moveTileToSlot("incoming");
+    const invalid = runtime.exportSnapshot();
+    Object.assign(invalid, { rescueUsage: usage });
+    expect(() => HulebuRuntimeExports.assertValidHulebuRuntimeSnapshot!(level, invalid)).toThrow(/rescueUsage/i);
+    const invalidHistory = runtime.exportSnapshot();
+    Object.assign(invalidHistory.history[0], { rescueUsage: usage });
+    expect(() => HulebuRuntimeExports.assertValidHulebuRuntimeSnapshot!(level, invalidHistory)).toThrow(/history.*rescueUsage/i);
+  });
+});
+
 describe("Hulebu Cocos domain session", () => {
+  test.each([
+    [0, 1, 2, 3, 4, 5, 6, 7],
+    [0, 1, 4, 2, 3, 7, 5, 6],
+    [7, 6, 5, 4, 3, 2, 1, 0],
+    [3, 6, 1, 7, 4, 0, 5, 2],
+  ])("recognizes an eight-tile hu regardless of pick order %j", (...order) => {
+    const faces = [
+      createTile("pair-a", "wan", 7, "slot"),
+      createTile("pair-b", "wan", 7, "slot"),
+      ...[1, 2, 3].map((rank) => createTile(`tong-${rank}`, "tong", rank, "slot")),
+      ...[1, 2, 3].map((rank) => createTile(`tiao-${rank}`, "tiao", rank, "slot")),
+    ];
+    const runtime = new HulebuRuntimeState(createLevel({
+      initialSlotOrder: order.map((index) => faces[index].id),
+      tiles: [...faces, createTile("anchor", "honor", 1)],
+    }));
+
+    expect(runtime.getComboCandidateOptions("hu")).toHaveLength(1);
+    expect(new GameSession(runtime).dispatch({ type: "combo.execute", combo: "hu" }))
+      .toMatchObject({ accepted: true, changed: true });
+    expect(runtime.exportSnapshot().slot).toEqual([]);
+  });
+
   test("produces identical results for the same level and command sequence", () => {
     const level = createPengLevel();
     const first = new GameSession(new HulebuRuntimeState(level));
@@ -1087,6 +1323,7 @@ describe("Hulebu Cocos domain session", () => {
     const level = createLevel({
       slotLimit: 3,
       discard: 0,
+      undo: 0,
       initialSlotOrder: ["slot-a", "slot-b"],
       tiles: [
         createTile("slot-a", "wan", 1, "slot"),
@@ -1443,6 +1680,68 @@ describe("Hulebu Cocos run coordinator", () => {
       expect.objectContaining({ type: "command.rejected", commandType: "combo.choose" }),
     ]);
     expect(dispatchCount()).toBe(1);
+  });
+
+  test.each([
+    { name: "one matching face", distinctFace: false, keys: ["bugang:tong-extra"] },
+    {
+      name: "two distinct faces",
+      distinctFace: true,
+      keys: ["bugang:tong-extra", "bugang:wan-extra"],
+    },
+  ])("keeps supplemental kong choices unique with repeated peng melds: $name", ({ distinctFace, keys }) => {
+    const pengIds = ["tong-a", "tong-b", "tong-c", "tong-d", "tong-e", "tong-f"];
+    const level = createLevel({
+      initialSlotOrder: pengIds,
+      tiles: [
+        ...pengIds.map((id) => createTile(id, "tong", 3, "slot")),
+        createTile("tong-extra", "tong", 3),
+        createTile("wan-a", "wan", 2),
+        createTile("wan-b", "wan", 2),
+        createTile("wan-c", "wan", 2),
+        createTile("wan-extra", "wan", 2),
+        createTile("board-anchor", "honor", 1),
+      ],
+    });
+    const runtime = new HulebuRuntimeState(level);
+    const coordinator = new GameCoordinator(new RunStateMachine("playing.idle"), new GameSession(runtime));
+    for (let count = 0; count < 2; count += 1) {
+      expect(coordinator.dispatch({ type: "combo.execute", combo: "peng" }))
+        .toMatchObject({ accepted: true, phase: "playing.idle" });
+    }
+    if (distinctFace) {
+      for (const tileId of ["wan-a", "wan-b", "wan-c"]) {
+        expect(coordinator.dispatch({ type: "tile.select", tileId }).accepted).toBe(true);
+      }
+      expect(coordinator.dispatch({ type: "combo.execute", combo: "peng" }).accepted).toBe(true);
+    }
+    expect(coordinator.dispatch({ type: "tile.select", tileId: "tong-extra" }).accepted).toBe(true);
+    if (distinctFace) {
+      expect(coordinator.dispatch({ type: "tile.select", tileId: "wan-extra" }).accepted).toBe(true);
+    }
+
+    const result = coordinator.dispatch({ type: "combo.execute", combo: "bugang" });
+    if (distinctFace) {
+      expect(result).toMatchObject({ accepted: true, phase: "playing.comboChoosing" });
+      expect(result.runSnapshot.context.pendingCombo?.candidates.map((candidate) => candidate.key)).toEqual(keys);
+      const snapshot = JSON.parse(JSON.stringify(coordinator.snapshot())) as RunSnapshot;
+      const restoredRuntime = HulebuRuntimeState.fromSnapshot(level, snapshot.sessionSnapshot!.runtime);
+      const restored = GameCoordinator.restore(snapshot, new GameSession(restoredRuntime, snapshot.sessionSnapshot!.revision));
+      expect(restored.dispatch({ type: "combo.choose", candidateId: "bugang:wan-extra" }))
+        .toMatchObject({ accepted: true, phase: "playing.idle" });
+      expect(restoredRuntime.exportSnapshot().openMelds.map((meld) => meld.type))
+        .toEqual(["peng", "peng", "bugang"]);
+      expect(restoredRuntime.getComboCandidateOptions("bugang").map((candidate) => candidate.key))
+        .toEqual(["bugang:tong-extra"]);
+    } else {
+      expect(result).toMatchObject({ accepted: true, phase: "playing.idle" });
+      expect(result.events).toEqual([
+        { type: "combo.executed", combo: "bugang", candidateId: keys[0] },
+      ]);
+      expect(runtime.exportSnapshot().openMelds.map((meld) => meld.type)).toEqual(["bugang", "peng"]);
+      expect(runtime.exportSnapshot().slot).toEqual([]);
+      expect(runtime.exportSnapshot().comboCounts).toMatchObject({ peng: 2, bugang: 1 });
+    }
   });
 
   test("round-trips and isolates the exact pending combo candidates", () => {

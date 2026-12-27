@@ -80,7 +80,7 @@ export const TRANSITIONS: Readonly<Record<RunPhase, readonly RunPhase[]>> = {
   "playing.discardChoosing": ["playing.resolving", "playing.idle", "paused"],
   "playing.dangerCheck": ["playing.idle", "encounterCleared", "failed"],
   encounterCleared: ["rewardChoice", "eventChoice", "bossIntro", "settlement"],
-  rewardChoice: ["encounterIntro", "settlement"],
+  rewardChoice: ["encounterIntro", "eventChoice", "settlement"],
   eventChoice: ["encounterIntro", "settlement"],
   bossIntro: ["encounterIntro"],
   settlement: ["encounterIntro"],

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>胡了卜 · 上线前缺口与验收</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6f6; color: #1b272a; font: 16px/1.65 system-ui, sans-serif; }
+    main { max-width: 1050px; margin: auto; padding: 24px 18px 56px; }
+    h1, h2, h3, p { margin: 0 0 12px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 21px; }
+    h3 { font-size: 17px; }
+    section { border-top: 1px solid #bacacc; margin-top: 24px; padding-top: 18px; }
+    .status { color: #9a3526; font-weight: 700; }
+    .muted { color: #45585c; }
+    a { color: #055962; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 16px; }
+    figure { margin: 0; }
+    img { display: block; width: 100%; max-width: 270px; height: auto; border-radius: 6px; }
+    figcaption { font-size: 14px; padding-top: 8px; }
+    ol { padding-left: 24px; }
+    li { padding-left: 4px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="muted">2026-11-20 · T301 阶段审查 · Lee</p>
+  <h1>《胡了卜》上线前还差什么</h1>
+  <p class="status">结论：暂不上线。有可用的核心玩法，尚无当前版本可交付的完整流程和发布包验收证据。</p>
+  <p>建议先把现有主线做成一款首尾完整的休闲游戏。保留十款错位牌山、胡杠反馈、牌河与局内道具；先不扩模式、不再次整套换皮。</p>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">本轮看到了什么</h2>
+    <div class="shots">
+      <figure><img src="../../tmp/hulebu-release-audit-20261109/nov20-fresh-lobby.png" alt="粉色花园大厅，主线卡片和三个功能入口"><figcaption>1. 游客可进大厅。390×844 新档里，底板和图标正常；另一次桌面预览大厅文字浮在背景上，根因未确认。</figcaption></figure>
+      <figure><img src="../../tmp/hulebu-release-audit-20261109/nov20-fresh-style.png" alt="开局前要求在六种流派加成中做选择"><figcaption>2. 开始旅程先到地图，再选六种流派之一。新玩家还没学会吃碰杠胡，就要比较这几种加成。</figcaption></figure>
+      <figure><img src="../../tmp/hulebu-release-audit-20261109/nov20-fresh-first-peng.png" alt="蓝绿牌桌上两处教学提示同时说明如何碰牌"><figcaption>3. 局内切成蓝绿简洁风，顶部描金外框、吉祥物气泡仍是旧风格；同一句教学左右各出现一份。</figcaption></figure>
+      <figure><img src="../../tmp/hulebu-release-audit-20261109/nov20-fresh-resumed.png" alt="刷新续局后首关保留二十分和一组明牌"><figcaption>4. 首次碰牌后退出、刷新并续局，20 分和一组明牌保留。退出后的存档与恢复后长度、校验值相同。</figcaption></figure>
+    </div>
+    <p class="muted">范围：Cocos 源码预览、独立存档、390×844 浏览器触摸模拟和一次桌面观察。没有改原档。本轮未走到首个三选一、失败救场或 Boss；未验真实微信登录、真机及发布包。</p>
+  </section>
+
+  <section aria-labelledby="gates">
+    <h2 id="gates">上线门槛与整改顺序</h2>
+    <ol>
+      <li><h3>P0 · 主线与存档先闭环</h3><p>用同一个新游客档走完 1–20 关，保留选牌、奖励、事件、Boss 和结算证据。每次续验沿用上一个真实快照，不以各关受控起点拼接通关。另走一次失败→救场/结束→回大厅→重开；在选奖励前、关内与结算前后退出或刷新，确认进度可恢复、资源不误扣、奖励只到账一次。历史连续证据到 1–4，后段是分段核验。</p></li>
+      <li><h3>P1 · 把开局到首奖做成同一套体验</h3><p>缩短新档进首局的必选步骤，流派术语等玩家实际做出组合后再介绍。保留一处与当前动作对应的提示。以休闲牌桌为基准，统一大厅、牌局、领奖和结算的字体、按钮、图标与反馈；冷启动时入口仍须可见、可辨、可点。建议让 3 位没玩过的玩家不听解释自行首次碰牌、看懂首奖差异并顺利续局；记录卡点，桌面和窄屏均无文字溢出或遮挡。</p></li>
+      <li><h3>P0 · 冻结版本并验收目标渠道的同一份包</h3><p>用确认后的干净提交产出带版本和验包记录的候选包，在目标设备上重跑开局、领奖、失败、续局与结算，采集冷启动、首包、内存与加载失败数据。历史 Web-mobile 包约 473.5 MiB，只作风险信号，不能代替现版实测。当前标题承诺云同步：若首发只支持游客本地档，就收起不支持的入口和承诺；若保留，则须验登录失败回退、换设备同步和旧档合并。</p></li>
+    </ol>
+    <p>首发渠道未定。这不影响前两步，但决定打包、设备、账号和审核验收范围。本轮不提交、不部署、不提审。</p>
+  </section>
+
+  <section aria-labelledby="sources">
+    <h2 id="sources">历史证据与任务边界</h2>
+    <p><a href="../tasks/items/T301-hulebu-release-core-regression.md">T301 主线回归与构建门禁</a> · <a href="2026-11-09-hulebu-release-audit.html">旧包及历史缺口</a> · <a href="../completion/2026-11-20-task-305-casual-board.md">T305 牌局局部验收</a>。历史分段回放和自动化测试均不计作本轮真机或上线验收。</p>
+  </section>
+</main>
+</body>
+</html>

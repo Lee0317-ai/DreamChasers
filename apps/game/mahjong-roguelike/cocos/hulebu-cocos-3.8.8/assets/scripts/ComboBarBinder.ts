@@ -1,4 +1,4 @@
-import { _decorator, Button, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform, Vec3 } from "cc";
+import { _decorator, Button, Color, Component, Graphics, Label, Node, UITransform, Vec3 } from "cc";
 import {
   centerLayoutX,
   centerLayoutY,
@@ -6,8 +6,6 @@ import {
   scaleLayoutValue,
 } from "./bootstrap/HulebuSampleSceneModel";
 import type { HulebuComboControlModel } from "./contracts/HulebuSceneModel";
-import { safeApplySpriteFrame } from "./utils/HulebuSpriteSafety";
-import { HULEBU_FORMAL_UI_SPRITES } from "./assets/HulebuFormalUiCatalog";
 import { resolveHulebuPortraitZones } from "./bootstrap/HulebuPortraitLayout";
 
 const { ccclass, property } = _decorator;
@@ -21,28 +19,13 @@ const COMBO_LABELS: Record<string, string> = {
   chi: "吃",
   bugang: "补杠",
 };
-const COMBO_BUTTON_SPRITES: Record<string, { active: string; disabled: string }> = {
-  hu: {
-    active: HULEBU_FORMAL_UI_SPRITES.actions.hu.active,
-    disabled: HULEBU_FORMAL_UI_SPRITES.actions.hu.disabled,
-  },
-  gang: {
-    active: HULEBU_FORMAL_UI_SPRITES.actions.gang.active,
-    disabled: HULEBU_FORMAL_UI_SPRITES.actions.gang.disabled,
-  },
-  peng: {
-    active: HULEBU_FORMAL_UI_SPRITES.actions.peng.active,
-    disabled: HULEBU_FORMAL_UI_SPRITES.actions.peng.disabled,
-  },
-  chi: {
-    active: HULEBU_FORMAL_UI_SPRITES.actions.chi.active,
-    disabled: HULEBU_FORMAL_UI_SPRITES.actions.chi.disabled,
-  },
-  bugang: {
-    active: HULEBU_FORMAL_UI_SPRITES.actions.bugang.active,
-    disabled: HULEBU_FORMAL_UI_SPRITES.actions.bugang.disabled,
-  },
-};
+// T314 薄荷海风令牌: 主动作香蕉黄、次动作湖水蓝、禁用灰奶油,文字统一深可可。
+const COMBO_PRIMARY_FILL = new Color(255, 201, 60, 255);
+const COMBO_FILL = new Color(47, 185, 206, 255);
+const COMBO_DISABLED_FILL = new Color(232, 222, 204, 255);
+const COMBO_INK = new Color(59, 42, 32, 255);
+const COMBO_DISABLED_INK = new Color(150, 134, 114, 255);
+const COMBO_DISABLED_STROKE = new Color(183, 169, 148, 255);
 
 @ccclass("ComboBarBinder")
 export class ComboBarBinder extends Component {
@@ -51,7 +34,6 @@ export class ComboBarBinder extends Component {
 
   private comboClickHandler: ((combo: HulebuComboControlModel["combo"]) => void) | null = null;
   private readonly comboTouchHandlers = new WeakMap<Node, () => void>();
-  private readonly pendingSpritePaths = new WeakMap<Node, string>();
 
   setComboClickHandler(handler: ((combo: HulebuComboControlModel["combo"]) => void) | null): void {
     this.comboClickHandler = handler;
@@ -59,6 +41,7 @@ export class ComboBarBinder extends Component {
 
   applyComboControls(controls: HulebuComboControlModel[]): void {
     const layout = this.getVisibleLayout();
+    const primary = controls.find((control) => control.interactable)?.combo;
     controls.forEach((control, index) => {
       const node = this.comboButtons.find((item) => item.name === control.name) ?? this.ensureComboButton(control, index);
       this.prepareComboButton(node, layout.scale, index);
@@ -71,12 +54,12 @@ export class ComboBarBinder extends Component {
       const label = node.getComponentInChildren(Label);
       if (label) {
         label.string = control.badgeText
-          ? `${COMBO_LABELS[control.combo]}\n${control.badgeText} 个组合`
+          ? `${COMBO_LABELS[control.combo]} ×${control.badgeText}`
           : COMBO_LABELS[control.combo];
+        label.color = control.interactable ? COMBO_INK : COMBO_DISABLED_INK;
       }
 
-      this.drawButton(node, control.interactable, layout.scale);
-      this.applyComboSprite(node, control, layout.scale);
+      this.drawButton(node, control.interactable, control.combo === primary, layout.scale);
       this.bindComboClick(node, control);
     });
   }
@@ -105,7 +88,7 @@ export class ComboBarBinder extends Component {
       label.horizontalAlign = Label.HorizontalAlign.CENTER;
       label.verticalAlign = Label.VerticalAlign.CENTER;
     }
-    label.color = new Color(255, 249, 236, 255);
+    label.color = COMBO_INK;
 
     this.comboButtons[index] = node;
     return node;
@@ -134,74 +117,25 @@ export class ComboBarBinder extends Component {
     label.lineHeight = scaleLayoutValue(18, scale);
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
-    label.color = new Color(255, 249, 236, 255);
+    label.color = COMBO_INK;
     this.comboButtons[index] = node;
   }
 
-  private drawButton(node: Node, interactable: boolean, scale: number): void {
+  private drawButton(node: Node, interactable: boolean, primary: boolean, scale: number): void {
     const width = scaleLayoutValue(COMBO_WIDTH, scale);
     const height = scaleLayoutValue(COMBO_HEIGHT, scale);
     const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
     graphics.clear();
-    graphics.fillColor = interactable ? new Color(7, 78, 58, 255) : new Color(76, 73, 67, 255);
-    graphics.strokeColor = interactable ? new Color(244, 197, 96, 255) : new Color(130, 118, 104, 255);
-    graphics.lineWidth = scaleLayoutValue(3, scale);
+    graphics.fillColor = interactable
+      ? (primary ? COMBO_PRIMARY_FILL : COMBO_FILL)
+      : COMBO_DISABLED_FILL;
+    graphics.strokeColor = interactable ? COMBO_INK : COMBO_DISABLED_STROKE;
+    graphics.lineWidth = scaleLayoutValue(2, scale);
     graphics.roundRect(-width / 2, -height / 2, width, height, scaleLayoutValue(6, scale));
     graphics.fill();
     graphics.stroke();
   }
 
-  private applyComboSprite(node: Node, control: HulebuComboControlModel, scale: number): void {
-    const artNode = this.ensureComboArtNode(node, scale);
-    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
-    const spritePaths = COMBO_BUTTON_SPRITES[control.combo];
-    const spritePath = control.interactable ? spritePaths.active : spritePaths.disabled;
-    const label = node.getComponentInChildren(Label);
-
-    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-    sprite.spriteFrame = null;
-    artNode.active = false;
-    if (label) {
-      label.node.active = true;
-    }
-
-    this.pendingSpritePaths.set(node, spritePath);
-    resources.load(spritePath, SpriteFrame, (error, spriteFrame) => {
-      if (this.pendingSpritePaths.get(node) !== spritePath || error || !spriteFrame) {
-        return;
-      }
-
-      if (!safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
-        return;
-      }
-      sprite.color = control.interactable
-        ? Color.WHITE
-        : new Color(112, 112, 112, 190);
-      this.clearProgrammaticButton(node);
-      artNode.active = true;
-      if (label) {
-        label.node.active = false;
-      }
-    });
-  }
-
-  private clearProgrammaticButton(node: Node): void {
-    node.getComponent(Graphics)?.clear();
-  }
-
-  private ensureComboArtNode(parent: Node, scale: number): Node {
-    let artNode = parent.getChildByName("ComboArt");
-    if (!artNode) {
-      artNode = new Node("ComboArt");
-      artNode.layer = parent.layer;
-      parent.addChild(artNode);
-    }
-
-    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(COMBO_WIDTH, scale), scaleLayoutValue(COMBO_HEIGHT, scale));
-    artNode.setSiblingIndex(parent.children.length - 1);
-    return artNode;
-  }
 
   private bindComboClick(node: Node, control: HulebuComboControlModel): void {
     const existing = this.comboTouchHandlers.get(node);

@@ -1,5 +1,17 @@
 # 任务领取与冲突登记
 
+2026-11-25：Lee 领取 T307（胡了卜 C 版贴纸风设计令牌与组件包），范围见领取分片 claims/T307-lee.md；只新增独立资源目录、生成器、Catalog 与契约测试，与 T301（Controller/规则）和 T300（音频）无文件交集。
+
+2026-11-25 冲突登记：T308（登录大厅换皮）需接线 GameSceneController.ts 的局外背景，该文件被 T301（进行中，P0）锁定且工作区有未提交改动。待 Lee 决策：等 T301 收尾后接线，或仅做局外背景 sprite 键替换（与 T301 规则/存档逻辑区域不相交）并在 CHANGE_INTAKE/CLAIMS 登记。当前 T308 先产出登录/大厅背景资源（不碰 Controller）。
+
+2026-11-25 授权更新：Lee 确认「这块内容都是我在做，直接改就可以」。T308 由 Lee 领取（claims/T308-lee.md），仅改 Controller 的 resolveMetaFlowBackgroundSprite title/lobby 分支背景键（3 行）+ 一行 import，不动 T301 的规则/存档/输入逻辑。
+
+2026-11-20：Lee 已完成 T305 本地验收，仅修改牌局表现和对应测试，与 T301 的规则和存档修改保持独立。
+
+2026-11-18：Lee 已完成 T304，见领取分片。
+
+2026-11-18：Lee 已完成 T303，范围见领取分片。
+
 2026-09-16：Lee 续领 T298 玩家实测回归修复，范围为局外 Catalog、Controller 的显示/点击坐标、bootstrap 布局和专项测试；不修改 T299 音频动画与存档。
 
 2026-09-15：Lee 续领 T299 音效和动画接入核验，允许范围与验证命令见 `claims/T299-lee.md`；保留其他任务的工作区修改。
@@ -714,4 +726,19 @@
 | T298 | 胡了卜 Lovart UI 整体迁移 | Lee | 待验收 | 2026-09-11 | apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/assets/resources/ui/hulebu/lovart-20260911/**、apps/game/mahjong-roguelike/scripts/generate-hulebu-lovart-ui-assets.cjs、assets/scripts/assets/HulebuLovartUiCatalog.ts、assets/scripts/assets/HulebuV3UiCatalog.ts、assets/scripts/assets/HulebuFormalUiCatalog.ts、assets/scripts/GameSceneController.ts（仅页面背景与 Lovart UI 资源接线）、packages/shared/src/hulebu-lovart-ui.test.ts、T298 任务/领取/进展/完成文档和 docs:sync 自动摘要。 | npm exec -w packages/shared vitest -- run hulebu-lovart-ui；npm exec -w packages/shared vitest -- run mahjong-cocos-project；npx tsc --noEmit -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json；npm run docs:sync；git diff --check；Cocos production build 与 390x844 逐页检查。 | 未填写 |
 | T299 | 胡了卜音效落地与组合动画修复 | Lee | 待验收 | 2026-09-14 | 独立音频目录和资源、生成器、GameSceneController.ts 反馈接线、HulebuComboFeedback.ts、音频及反馈测试、关联任务和模块文档。 | 专项测试、Cocos tsc、音频 hash、预览（可用时）、docs:sync、git diff --check。 | 按用户继续指令承接未落地的 T297；T296 已释放 Controller，保留 T298 改动。 |
 | T300 | 胡了卜正式级音频合成替换 | Lee | 进行中 | 2026-10-10 | 未填写 | 未填写 | 未填写 |
+| T301 | 胡了卜成品核验与核心规则回归修复 | Lee | 进行中 | 2026-11-09 | T301 任务分片列明的 runtime、领域会话/契约、Controller 规则/存档/结算重试/无效升级接线、BoardLayerBinder 画布输入坐标换算、两份旧 Web HTML 的终章牌组未定义调用、对应测试和文档；输入范围于 2026-11-10、Web 最小修复范围于 2026-11-11 补充登记。 | `npm run test -w packages/shared`；`npx tsc -p apps/game/mahjong-roguelike/cocos/hulebu-cocos-3.8.8/tsconfig.json --noEmit`；`env -u ELECTRON_RUN_AS_NODE npm run game:hulebu:build -- --output-root <核验目录>`；对应 `game:hulebu:verify-build`；390x844 与桌面真实点击；`npm run docs:sync`；`git diff --check`。 | 未填写 |
+| T302 | 胡了卜四款错位牌山预览 | Lee | 待验收 | 2026-11-18 | 独立牌山预览及其资产、测试、T302 分片与进展文档。不改 T301 或其他模块。 | 未填写 | 未填写 |
+| T303 | 正式错位牌山 | Lee | 已完成 | 2026-11-18 | 任务分片所列 Cocos 模块、布局专项测试、进展及交付记录。禁止改玩家现档、发布包或其他任务行为。 | 未填写 | 未填写 |
+| T304 | 教学档退出与 Boss 目标 | Lee | 已完成 | 2026-11-18 | T304 分片所列范围，避免改动其他任务行为。 | 未填写 | 未填写 |
+| T305 | 休闲风牌局界面接入 | Lee | 已完成 | 2026-11-20 | T305 任务分片所列范围。Controller 与测试的已有工作区改动保留。 | 未填写 | 未填写 |
+| T306 | 未命名任务 | 未填写 | 已完成 | 2026-11-24 | 未填写 | 未填写 | 未填写 |
+| T307 | 未命名任务 | Lee | 进行中 | 2026-11-25 | 见任务分片 docs/tasks/items/T307-hulebu-sticker-ui-tokens.md | 见任务分片。 | 未填写 |
+| T308 | 未命名任务 | Lee | 进行中 | 2026-11-25 | 登录/大厅背景资源（source-assets 与 sticker-20261125/backgrounds）、HulebuStickerUiCatalog.ts、GameSceneController.ts 中局外背景接线、契约与场景测试、任务与模块文档。 | 贴纸契约测试、mahjong-cocos-project、Cocos tsc、docs:sync、git diff --check；视觉验收见完成记录。 | 未填写 |
+| T312 | 未命名任务 | Lee | 已完成 | 2026-12-16 | 见任务分片 docs/tasks/items/T312-hulebu-seaside-ui-tokens.md | 见任务分片。 | 未填写 |
+| T313 | 未命名任务 | Lee | 已完成 | 2026-12-16 | 见任务分片 docs/tasks/items/T313-hulebu-seaside-login-lobby.md | 见任务分片。 | 未填写 |
+| T314 | 未命名任务 | 未填写 | 已完成（2026-12-17） | 2026-12-16 | 未填写 | 未填写 | 未填写 |
+| T315 | 未命名任务 | 未填写 | 已完成（2026-12-17） | 2026-12-17 | 未填写 | 未填写 | 未填写 |
+| T316 | 未命名任务 | 未填写 | 已完成（2026-12-22） | 2026-12-22 | 未填写 | 未填写 | 未填写 |
+| T317 | 未命名任务 | 未填写 | 已完成（2026-12-22） | 2026-12-22 | 未填写 | 未填写 | 未填写 |
+| T318 | 未命名任务 | 未填写 | 已完成（2026-12-22） | 2026-12-22 | 未填写 | 未填写 | 未填写 |
 <!-- DOCS_SYNC_CLAIMS_END -->

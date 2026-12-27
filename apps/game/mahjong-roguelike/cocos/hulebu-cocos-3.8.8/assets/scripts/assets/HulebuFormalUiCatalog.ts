@@ -1,65 +1,68 @@
 import { HULEBU_V3_UI_SPRITES, HULEBU_V3_UI_VERSION } from "./HulebuV3UiCatalog";
+import { HULEBU_SEASIDE_UI_SPRITES } from "./HulebuSeasideUiCatalog";
 
 export const HULEBU_FORMAL_UI_VERSION = HULEBU_V3_UI_VERSION;
 
+// T314: 局内皮肤整体切到薄荷海风。键结构不变,取值改指 seaside-20261216。
+// 动作钮底色沿用令牌: 吃=湖水蓝、碰=叶绿、杠=柔紫、胡=香蕉黄(主)、补杠=珊瑚红;禁用=灰奶油。
 export const HULEBU_FORMAL_UI_SPRITES = {
-  background: HULEBU_V3_UI_SPRITES.backgrounds.gameplay,
+  background: HULEBU_SEASIDE_UI_SPRITES.backgrounds.board,
   hud: {
-    levelBadge: HULEBU_V3_UI_SPRITES.hud.level,
-    scoreBadge: HULEBU_V3_UI_SPRITES.hud.score,
-    tileCounter: HULEBU_V3_UI_SPRITES.hud.remaining,
-    counterToggle: HULEBU_V3_UI_SPRITES.hud.counterToggle,
+    levelBadge: HULEBU_SEASIDE_UI_SPRITES.hud.level,
+    scoreBadge: HULEBU_SEASIDE_UI_SPRITES.hud.score,
+    tileCounter: HULEBU_SEASIDE_UI_SPRITES.hud.remaining,
+    counterToggle: HULEBU_SEASIDE_UI_SPRITES.buttons.round,
   },
   board: {
-    discardSlots: HULEBU_V3_UI_SPRITES.playfield.looseDropZone,
-    handSlots: HULEBU_V3_UI_SPRITES.playfield.handSlot,
+    discardSlots: HULEBU_SEASIDE_UI_SPRITES.board.dropZone,
+    handSlots: HULEBU_SEASIDE_UI_SPRITES.board.handTray,
   },
   actions: {
     chi: {
-      normal: HULEBU_V3_UI_SPRITES.actions.chi,
-      active: HULEBU_V3_UI_SPRITES.actions.chi,
-      disabled: HULEBU_V3_UI_SPRITES.t291.states.actionChiDisabled,
+      normal: HULEBU_SEASIDE_UI_SPRITES.buttons.blue,
+      active: HULEBU_SEASIDE_UI_SPRITES.buttons.blue,
+      disabled: HULEBU_SEASIDE_UI_SPRITES.buttons.disabled,
     },
     peng: {
-      normal: HULEBU_V3_UI_SPRITES.actions.peng,
-      active: HULEBU_V3_UI_SPRITES.actions.peng,
-      disabled: HULEBU_V3_UI_SPRITES.t291.states.actionPengDisabled,
+      normal: HULEBU_SEASIDE_UI_SPRITES.buttons.green,
+      active: HULEBU_SEASIDE_UI_SPRITES.buttons.green,
+      disabled: HULEBU_SEASIDE_UI_SPRITES.buttons.disabled,
     },
     gang: {
-      normal: HULEBU_V3_UI_SPRITES.actions.gang,
-      active: HULEBU_V3_UI_SPRITES.actions.gang,
-      disabled: HULEBU_V3_UI_SPRITES.t291.states.actionGangDisabled,
+      normal: HULEBU_SEASIDE_UI_SPRITES.buttons.purple,
+      active: HULEBU_SEASIDE_UI_SPRITES.buttons.purple,
+      disabled: HULEBU_SEASIDE_UI_SPRITES.buttons.disabled,
     },
     hu: {
-      normal: HULEBU_V3_UI_SPRITES.actions.hu,
-      active: HULEBU_V3_UI_SPRITES.actions.hu,
-      disabled: HULEBU_V3_UI_SPRITES.t291.states.actionHuDisabled,
+      normal: HULEBU_SEASIDE_UI_SPRITES.buttons.primary,
+      active: HULEBU_SEASIDE_UI_SPRITES.buttons.primary,
+      disabled: HULEBU_SEASIDE_UI_SPRITES.buttons.disabled,
     },
     bugang: {
-      normal: HULEBU_V3_UI_SPRITES.actions.bugang,
-      active: HULEBU_V3_UI_SPRITES.actions.bugang,
-      disabled: HULEBU_V3_UI_SPRITES.t291.states.actionBugangDisabled,
+      normal: HULEBU_SEASIDE_UI_SPRITES.buttons.pink,
+      active: HULEBU_SEASIDE_UI_SPRITES.buttons.pink,
+      disabled: HULEBU_SEASIDE_UI_SPRITES.buttons.disabled,
     },
   },
   tools: {
-    shuffle: HULEBU_V3_UI_SPRITES.tools.shuffle,
-    undo: HULEBU_V3_UI_SPRITES.tools.undo,
-    hint: HULEBU_V3_UI_SPRITES.tools.discard,
-    buff: HULEBU_V3_UI_SPRITES.icons.amulet,
-    counter: HULEBU_V3_UI_SPRITES.hud.counterToggle,
+    shuffle: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle,
+    undo: HULEBU_SEASIDE_UI_SPRITES.icons.undo,
+    hint: HULEBU_SEASIDE_UI_SPRITES.icons.hint,
+    buff: HULEBU_SEASIDE_UI_SPRITES.icons.star,
+    counter: HULEBU_SEASIDE_UI_SPRITES.buttons.round,
   },
   cards: {
-    combo: HULEBU_V3_UI_SPRITES.cards.reward,
-    score: HULEBU_V3_UI_SPRITES.cards.reward,
-    slot: HULEBU_V3_UI_SPRITES.cards.upgrade,
-    wind: HULEBU_V3_UI_SPRITES.cards.event,
+    combo: HULEBU_SEASIDE_UI_SPRITES.cards.cream,
+    score: HULEBU_SEASIDE_UI_SPRITES.cards.cream,
+    slot: HULEBU_SEASIDE_UI_SPRITES.cards.cream,
+    wind: HULEBU_SEASIDE_UI_SPRITES.cards.cream,
   },
   modals: {
-    comboChoice: HULEBU_V3_UI_SPRITES.panels.comboChoice,
-    pause: HULEBU_V3_UI_SPRITES.panels.pause,
-    settings: HULEBU_V3_UI_SPRITES.panels.settings,
-    settlement: HULEBU_V3_UI_SPRITES.panels.resultStats,
-    tutorial: HULEBU_V3_UI_SPRITES.misc.tutorialFrame,
+    comboChoice: HULEBU_SEASIDE_UI_SPRITES.panels.large,
+    pause: HULEBU_SEASIDE_UI_SPRITES.panels.large,
+    settings: HULEBU_SEASIDE_UI_SPRITES.panels.large,
+    settlement: HULEBU_SEASIDE_UI_SPRITES.panels.large,
+    tutorial: HULEBU_SEASIDE_UI_SPRITES.misc.tutorialFrame,
   },
 } as const;
 

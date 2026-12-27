@@ -1,0 +1,182 @@
+{
+  "version": "sticker-20261125",
+  "task": "T307",
+  "assetCount": 25,
+  "assets": {
+    "actions/action-chi": {
+      "output": "actions/action-chi.png",
+      "width": 1149,
+      "height": 1079,
+      "colorType": 6,
+      "sourceSha256": "1141c5a08258578099d5856c7ddd6a084080c3b25c8e04f5b760923d9c3c3de8"
+    },
+    "actions/action-gang": {
+      "output": "actions/action-gang.png",
+      "width": 940,
+      "height": 910,
+      "colorType": 6,
+      "sourceSha256": "9ece17cd82f2bcd951b35eb024c170cda43aff2ab79bd5724bcf7411e47673d3"
+    },
+    "actions/action-hu": {
+      "output": "actions/action-hu.png",
+      "width": 973,
+      "height": 927,
+      "colorType": 6,
+      "sourceSha256": "093c61c6466394196d53b66a2108aa147b75978788e691b48503a8c468a647f9"
+    },
+    "actions/action-peng": {
+      "output": "actions/action-peng.png",
+      "width": 935,
+      "height": 875,
+      "colorType": 6,
+      "sourceSha256": "56a1808f46370c862ced377588095732757752b87b8cf6f4974794b7f4c81a33"
+    },
+    "backgrounds/lobby": {
+      "output": "backgrounds/lobby.png",
+      "width": 1024,
+      "height": 1536,
+      "colorType": 6,
+      "sourceSha256": "0820eb6287c410c82c07313c9f9ae8a5859aa8777629b0034f875633ec27adee"
+    },
+    "backgrounds/login": {
+      "output": "backgrounds/login.png",
+      "width": 1024,
+      "height": 1536,
+      "colorType": 6,
+      "sourceSha256": "27028eb9deb2823353ac9d207786f15a9f2c941854cb12d7a040e774bcd1d25c"
+    },
+    "buttons/btn-back": {
+      "output": "buttons/btn-back.png",
+      "width": 1117,
+      "height": 1129,
+      "colorType": 6,
+      "sourceSha256": "69d70e841b25c44389981f4d779781bec82b225299282b3dd3afe51554d1a964"
+    },
+    "buttons/btn-close": {
+      "output": "buttons/btn-close.png",
+      "width": 1144,
+      "height": 1127,
+      "colorType": 6,
+      "sourceSha256": "aeb49c57e6b1dbabde4df3ce010c844283abe69f035aa8d05a204ca6bda845f6"
+    },
+    "buttons/btn-primary": {
+      "output": "buttons/btn-primary.png",
+      "width": 1013,
+      "height": 555,
+      "colorType": 6,
+      "sourceSha256": "a29d4597a631f6d08c129ed2824122cfc54f5fc89bf83cb54dd64f73e693c211"
+    },
+    "buttons/btn-secondary": {
+      "output": "buttons/btn-secondary.png",
+      "width": 1194,
+      "height": 637,
+      "colorType": 6,
+      "sourceSha256": "e87d59ff26676228f92a3d93e3229d4fbb10b321f4f01a0c90bdc59b754cb9b0"
+    },
+    "cards/card-cream": {
+      "output": "cards/card-cream.png",
+      "width": 891,
+      "height": 1171,
+      "colorType": 6,
+      "sourceSha256": "16bf7001987b1273b1019dcd0219a6a8bc08b87ccb24cce7a2e6e580b6a94a02"
+    },
+    "hud/badge-yellow": {
+      "output": "hud/badge-yellow.png",
+      "width": 1517,
+      "height": 726,
+      "colorType": 6,
+      "sourceSha256": "84cc9d6392cd3a44e81c021f4cc9aba4551489617bb4a6b4ac5347c3eefafc76"
+    },
+    "hud/counter-panel": {
+      "output": "hud/counter-panel.png",
+      "width": 883,
+      "height": 1217,
+      "colorType": 6,
+      "sourceSha256": "56db7c23bff43a49694156e7e424fc54097c8ff90e5fdfb2d1f899d06d04b8ea"
+    },
+    "hud/level-plaque": {
+      "output": "hud/level-plaque.png",
+      "width": 1407,
+      "height": 855,
+      "colorType": 6,
+      "sourceSha256": "3be24adbfc987bdfb16b82ae9018dfd5541be6dc0930bbbb6764f691aeecec6c"
+    },
+    "icons/icon-coin": {
+      "output": "icons/icon-coin.png",
+      "width": 1174,
+      "height": 1138,
+      "colorType": 6,
+      "sourceSha256": "23b923d641e654d424e2bae27f31e8161a857d365e2121a38d04f12d7043412b"
+    },
+    "icons/icon-star": {
+      "output": "icons/icon-star.png",
+      "width": 993,
+      "height": 926,
+      "colorType": 6,
+      "sourceSha256": "c6d8eb833dc8846aeff6c8462ae7cd22e30691c76ee80d8c3ff562097206e590"
+    },
+    "mascot/mascot-peek": {
+      "output": "mascot/mascot-peek.png",
+      "width": 907,
+      "height": 997,
+      "colorType": 6,
+      "sourceSha256": "a4a71acd9dfbcfecb4a03ea6489be71dbccba14bf38b1244f59e79e16ac436dd"
+    },
+    "misc/toast-capsule": {
+      "output": "misc/toast-capsule.png",
+      "width": 1504,
+      "height": 537,
+      "colorType": 6,
+      "sourceSha256": "8aaef759a2310ed50de0abf22a0bee1915bc34f624e98bb85013c8a94f45b5a8"
+    },
+    "panels/bottom-nav": {
+      "output": "panels/bottom-nav.png",
+      "width": 1510,
+      "height": 287,
+      "colorType": 6,
+      "sourceSha256": "d0b479b98bd58cd36414c82e86ff2246d678569e0c8eae2468050e7a566a5822"
+    },
+    "panels/panel-large": {
+      "output": "panels/panel-large.png",
+      "width": 973,
+      "height": 1342,
+      "colorType": 6,
+      "sourceSha256": "ed5348fff04851b7d23e3f9224f2ac6d519ce59ca7a8b8eb36d8d127a6120c04"
+    },
+    "playfield/hand-tray": {
+      "output": "playfield/hand-tray.png",
+      "width": 1504,
+      "height": 350,
+      "colorType": 6,
+      "sourceSha256": "e710ef7219541c1e147e7407d21a317a8ba5c31d024893978c565f3cf40840d4"
+    },
+    "playfield/table-felt": {
+      "output": "playfield/table-felt.png",
+      "width": 1024,
+      "height": 1536,
+      "colorType": 2,
+      "sourceSha256": "918bfcb9b14d959d9d3cb082856f54cb9967833429a7002d67cf6189b4092e8e"
+    },
+    "tools/tool-hint": {
+      "output": "tools/tool-hint.png",
+      "width": 899,
+      "height": 897,
+      "colorType": 6,
+      "sourceSha256": "898a0350dc38b4767f84d4c03d50f1338c515d7b0faab675b5c4e938e5cff282"
+    },
+    "tools/tool-shuffle": {
+      "output": "tools/tool-shuffle.png",
+      "width": 932,
+      "height": 915,
+      "colorType": 6,
+      "sourceSha256": "b8888850121e84821047432d81b81a5393aedd7f2291bd2d4701bc31870ff093"
+    },
+    "tools/tool-undo": {
+      "output": "tools/tool-undo.png",
+      "width": 925,
+      "height": 937,
+      "colorType": 6,
+      "sourceSha256": "d198b926dd31854b6567c6d3a0ea63e59ea3127eee2b54ff2ee37efc41e5b51b"
+    }
+  }
+}

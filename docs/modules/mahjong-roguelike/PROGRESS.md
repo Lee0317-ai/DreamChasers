@@ -1,10 +1,86 @@
 # 胡了卜进展
 
+- T312 已完成薄荷海风设计令牌与组件包：30 个组件（2 场景背景、8 按钮、卡片、大面板、底导航、入口条、徽章、10 图标、3 入口卡、吉祥物、toast），全部无字透明底（背景不透明），键结构与 qcartoon 对齐并扩充 close/back/mascot/toast/panel-large；生成器双跑产物一致，契约测试 3/3。
+- T313 已完成登录与大厅（含局外 meta-flow 全链路）换皮：Catalog 统一切到 seaside-20261216，登录观赏位独立 bg-login，导航/入口图标语义化，吉祥物上岗；修复香蕉黄底白字、奶油导航白字、身份区压灯串三处可读性；清理 11-26 迁移遗留陈旧断言后 5 套件 78/78 全绿，tsc 通过，390×844 与 1280×720 截图验收。局内、弹层、特效海风化待 T314+。见[T312 完成记录](../../completion/2026-12-16-task-312-seaside-ui-tokens.md)与[T313 完成记录](../../completion/2026-12-16-task-313-seaside-login-lobby.md)。
+
+## T307：C 版贴纸风组件包（进行中，资源已交付）
+
+方向定稿为潮流贴纸 C 版后，首批组件包已生成并入库：23 个无字底图组件（按钮 4、卡片 1、面板 2、HUD 3、图标 2、工具 3、动作钮底色 4、手牌托盘、桌面绒面、墨镜萝卜、toast 胶囊），经 generate-hulebu-sticker-ui-assets.cjs 统一裁边、写 sprite-frame meta、归档原始 AI 图；HulebuStickerUiCatalog 与契约测试 5/5 通过，生成器双次 hash 一致。运行时接线属 T308-T311。详见 ui-refresh-20261125/directions.html。
+
+## T305：正式休闲风牌局
+
+已接入蓝绿桌面、底部道具、独立牌河和备用槽、牌面候选及中央记牌器。桌面和两档窄屏已预览，669 项共享测试通过；未构建发布包。见[T305 完成记录](../../completion/2026-11-20-task-305-casual-board.md)。
+
+## T304：旧教学档退场与窄屏 Boss 目标
+
+已修复候选选择中退出报错，保留原存档；Boss 局单列总进度并分两行显示全部目标。共享回归 666 项通过，见[完成记录](../../completion/2026-11-18-task-304-exit-boss-hud.md)。
+
+## T303：十款错位牌山接入正式游戏
+
+主线保留首关教学，之后分组随机轮换；每日、无尽和高阶同样接入。固定 84 张逐款验证轮廓、遮挡和撤回，主线 19 关完成正式运行时回放。竖屏实际点取及撤回「双阙」右下八万成功。见[T303 完成记录](../../completion/2026-11-18-task-303-stacked-layouts.md)。
+
+## T302：四景牌谱独立预览（待验收）
+
+入口为 `apps/game/mahjong-roguelike/prototypes/layout-pool/index.html`。四种三层构图各 84 张；支持按遮挡取牌、撤回与换局。GameOnset 条目、随机轮换及实点结果见 T302 任务分片。没有替换正式生成器或读取游戏存档。
+
+## 2026-11-11 T301（进行中，负责人 Lee）
+
+- 目标仍为核心流程收口、成品范围确认和正式包验收。Lee 已授权的旧 Web 终章异常已最小修复：两份 HTML 各替换两处未定义调用，复用既有 `getFriendDemoFeaturedCombos(levelIndex)`；不改 UI、音画、关卡配置或模式规则。
+- 前轮测试快照（本段未重跑游戏测试）：完整 shared 为 18 文件全部通过、659/659、失败 0、跳过 0，完整 npm 命令 exit 0、JSON `success: true`。证据 `tmp/hulebu-release-audit-20261109/t301-shared-full-20261111-02.json` 及同名 `.log`；完整日志未报告未捕获异常，JSON 无该异常计数字段，不将字段缺失当作 0。input 27、domain 144、flow 70、rescue 30、scaffold 52 与配置 28 项均包含在 659 内，不另相加。
+- 终章专项从真实未定义函数红测 26/27 到修后 27/27，再补副本一致性及显式/默认参数、四模式 Boss 入口覆盖，最终 `t301-web-final-boss-with-coverage-20261111-03.json` 为 28/28、exit 0。每日牌组阶段为空、独立阶段函数返回四段是现有行为，分别断言；补测前两次 27/28 属夹具假设失败，仅作历史，不改生产规则。
+- 前轮 Cocos 类型检查 exit 0，证据 `t301-cocos-tsc-20261111-02.log`；Web 发布专项 `t301-hulebu-publish-20261111-01.json` 为 12/12，单独记录、不计入 shared，本段均未重跑。前轮两份 HTML 字节一致、各 1 个内联脚本语法合法，SHA256 均为 `6a747499840818b75d860690e0986deaf53535926957e0b1b4947e79a2f342c4`，与 `t301-web-final-boss-copies-syntax-20261111-01.json` 一致。
+- 前轮历史 05：独立第 11–13→14 入口片段，真实 Coordinator 分别接受 109/125/117 条命令，970/1176/1128 分清台，终态与独立内存计划深相等、错误为空。真实鼠标领取第 13 关 `reserve_plus_1`、选择第 14 关 `old_tile_box` 后进入 playing；刷新并真实鼠标游客/大厅续局，10 个完整状态字段深相等。报告 `t301-level11plus-browser-20261111-05.json`；不与前序拼为连续 1–14。
+- 前轮历史 08：独立受控第 20 关另验清台与最终结算，仅有 `shield_plus_1,peng_score_plus_10` 两个奖励，空 `eventSeenLevelOrders: []` 为明确测试前提。169/169 条真实 Coordinator 命令接受，棋盘 0、主槽 3、revision 169、1612 分、关内铜钱 114，胡 7/杠 7/碰 9/吃 8，Boss 全目标完成，runtime/Coordinator 与计划深相等、错误为空。真实鼠标继续后测试档局外铜钱 200→320、最高主线 20、状态机 settlement，runtime/活动快照/activeRun 主键与 tmp 均清除。`continueAfterClear()` 两次及 `showRunCompleteOverlay()` 两次为方法级幂等验证，非鼠标双击；存储字符串与 settlement 均未变。真实鼠标返回大厅及刷新后游客登录仍为 320/最高 20/开始旅程/无活动档，等待只读 hydrate 完成后无待执行同步。报告 `t301-final20-browser-20261111-08.json`；不代表连续 20 关或云同步验收，不改写为本段六奖励/134 铜钱结果。
+- 前轮历史 03：上述两片段共用一次原档恢复，`t301-browser-original-save-restoration-20261111-03.json` 已关联 05/08 报告。原四键集合及字符串在 UTC 2026-11-11 03:20:19.448 恢复、03:20:52.076 刷新后及 03:21:52.761 最终核对一致，测试新增键删除；钩子及设备/输入/焦点模拟移除，1492×665、DPR 2、maxTouchPoints 0、`HulebuGameScene/title`，完整标题截图已查看。当时无待恢复测试档，不将共用记录算作两次恢复，也不用 03 替代本段独立恢复 04。
+- 本段新增独立第 14–20 关片段：重建第 14 关入口后逐关推进，真实 Coordinator 共 1025/1025 命令接受，各关 runtime/Coordinator 终态与独立内存计划深相等、棋盘归零、Boss 目标完成。切关、奖励、事件与终局使用真实 CDP 鼠标；不是全程鼠标，也不与旧片段构成不间断流程。从第 1 关起的连续证据仍仅 1–4。报告 `tmp/hulebu-release-audit-20261109/t301-level14plus-browser-20261111-19.json`，SHA256 `0b7c46e4025b6e720fa7169469484ff6e9f0d3619a557c442fb4445b171c4290`。
+- 第 16 关真实领取 `first_protect_shield`，shieldBonus 1→2、firstProtect 开启、累计护符消费不变；第 18 关真实选 `old_tile_box`，eventSeenLevelOrders 为 `[6,8,10,14,18]`、undo 1→2。第 19 关真实刷新、游客登录及大厅续局后 10 个完整字段深相等，再真实领取 `coin_plus_20`；最终六奖励，第 20 关起始币 20。
+- 新片段第 20 关为 169/169 命令、1612 分、关内铜钱 134，不等于局外收入 120；真实鼠标继续后局外铜钱 200→320、`bestMainlineLevel: 20`、lastSettlement 检查点 `2026-11-11T08:10:41.244Z`、pickedRewards 6，runtime/活动快照/activeRun 主键与 tmp 清除。状态机及 Coordinator 为 settlement，场景 phase 此时仍为 cleared。方法级重复 `continueAfterClear()`、`showRunCompleteOverlay()` 各两次不重复发放，非鼠标双击。真实鼠标回大厅、刷新后游客登录，余额 320/最高 20/同一 lastSettlement 及全部 hulebu 存储深相等，无 activeRun/runtime；仅本地游客预览，不代表账号或跨设备同步验收。
+- 本段游戏错误记录为空，但 `toolIncidents` 有 7 条：第 17 关工具超时后从页内审计续接、输入语法/断言字段/未初始化绑定及两次报告追加解析错误；终局刷新时 Creator 预览服务退出、连接拒绝，`--path --run` 重启未监听，恢复 `CocosCreator --project` 服务后重试成功，属于环境 incident，不是游戏错误。最终刷新错误监听仅覆盖标题就绪至游客登录后大厅，不宣称无工具异常或覆盖服务中断全过程。
+- 本段独立原档恢复为 `tmp/hulebu-release-audit-20261109/t301-original-save-restored-20261111-04.json`，SHA256 `c4f9d00b1a08aa4225eb6b28929f01d4e1d69146b027e5ad3a92cead5a7bbe32`；关联原备份 `t301-level14plus-original-save-2026-11-11T06-39-12-840Z.json`，SHA256 `c44f2767e01d1a5316c3957606580d7953f60c779b5b7bfffb81c7dfe87f5795`。原四键集合及值在写入后、刷新后与最终核对均深相等；临时钩子移除，设备/输入/焦点模拟关闭，1492×665、DPR 2、maxTouchPoints 0、`HulebuGameScene/title`，报告记录完整标题截图已查看，当前无待恢复测试档。
+- 连续 1–4、独立 5–6、7→8→9→10 入口、10→11、11–13→14 入口、本段独立 14–20、受控领奖及历史独立 20 关分开记录，不能拼成连续 1–20。14–19 已由本段覆盖，但连续 1–20、新手全程、数值平衡、UI 音画及含修复正式包仍未验收。手机顶部文字重叠仍只记录，来源为 `t301-cocos-input-fix-browser-20261110-02.json.visualReview.unresolved`；前轮记录的终关“下一层已经开启”、胜利徽记中部为空及刷新大厅部分入口图片未显示仍保留，不推断根因、不改 UI，也不判定资源加载稳定验收通过。
+- 唯一正式包仍为 `65277a73db3f-20261109T145901Z`（473.5 MiB），不含本轮修复。本段未构建，6 个构建输入仍 dirty，门禁未解除、未绕过，未提交、未推送。账号、每日/高阶终点、无尽收益及微信交付仍待用户原确认，连续主线与最终包仍待验收，T301 不作整体完成。
+- 核验入口：`docs/plans/2026-11-09-hulebu-release-audit.html`；当天进展：`docs/progress/2026-11-11-lee.md`。以下 11 月 10 日的“最新”“当前”、657/658 和“超范围未修”均为当时快照，已由本节的授权修复与新回归证据替代，不作当前结论。
+
+## 2026-11-10 T301（历史快照）
+
+- T301 继续进行成品核验与核心规则回归修复；保留现有视觉与音画接线，不将局部实现或受控预览描述为整体完成、正式包验收通过。
+- 已修复乱序八张胡；D016 备用槽、满槽护符和首败保护救场、按轮消费、撤回及旧档兼容；无效牌河升级在扣费前拒绝；宽屏画布输入坐标；事件 modifier 恢复；吉祥物节点销毁后的引用保护。
+- 结算已增加检查点、奖励幂等与失败重试，覆盖检查点保存、到账和清档各阶段失败；成长、无尽等入口优先恢复待结算，拒绝迟到同步覆盖本地待结算；非 settlement 阶段也会先恢复迟到云检查点，再推进重试。
+- 迟到旧结算会在写入前按最近检查点时间戳拒绝，覆盖 A 完成→B 完成→购买升级→迟到 A。红绿测试为 48/50→50/50，独立只读评审及 7 项探针确认本地顺序 P1 可关闭；有效时间戳和本地时钟不回拨是适用条件，不代表旧档或跨设备冲突全部解决。
+- 最新完整 shared 以 `tmp/hulebu-release-audit-20261109/t301-shared-full-20261110-07.json` 及同名 `.log` 为准：18 个测试文件，17 个通过、1 个失败；658 项中 657 通过、1 项失败，无跳过，另有 1 个同源未捕获异常，完整 npm 命令 code 1。pipeline 的 tee exit 0 不代表 npm 成功；独立 `...-06.json` 同为 657/658、命令 exit 1。652/658 及更早结果只作历史。
+- 同一 JSON 中 input 27/27、domain 144/144、flow integration 70/70、rescue integration 30/30、scaffold 52/52 均通过，已包含在完整 658 项内，不另相加；本轮 Cocos TypeScript 检查 exit 0。
+- 同次松手穿透已修复：DOM capture 记录 revision，WeakMap 防护 fallback，scalar revision 防护 Cocos 输入；专项 24/27→27/27。桌面事件进入第 8 关为空槽，桌面鼠标和手机触摸登录/续局状态深相等；正常触摸每次只选一张，但不宣称意图 tileId 精准命中。独立重建第 7 关后 81 命令清台、740 分，第 8 关真实 70+2 状态经 85/85 命令清台、752 分、57 铜钱；双内存回放、源码哈希和浏览器最终状态核对一致，未用救场/工具，错误为空。真实触摸继续进入第 9 关 78 张空槽。证据 `t301-cocos-input-fix-browser-20261110-02.json`；不得拼成连续 1–9。
+- 本次续验已完成第 9 关清台→领奖→第 10 关空槽入口：使用 `t301-level9-actual-entry-input-20261110-03-v2.json`，核对完整上下文、输入及 74 个生产文件哈希；真实 Coordinator 95/95 命令接受，910 分、63 铜钱，胡 4 杠 4 碰 5 吃 4，棋盘归零、未用救场/工具、错误为空。最终 runtime、Coordinator 与双次独立内存复放深相等。真实触摸领取 `vision_plus_1`，第 10 关选择 `old_tile_box` 后为 `playing / 84 张 / 空槽 / revision 0 / 0 分`；奖励仅新增一次、护符累计消费 2 保持，eventSeen `[6,8,10]`、undo 2、vision 2。日志仍为 `t301-cocos-input-fix-browser-20261110-02.json`，四张清台/领奖/事件/入口 `20261110-03` 截图已查看。这是含第 8 关刷新恢复的独立片段，不是连续 1–10 或 20 关。
+- 新增独立第 10→11 关片段：从实际入口重建第 10 关并核对输入及 95 个源码文件哈希、双次独立内存复放，真实 Coordinator 103/103 命令接受，958 分、69 铜钱，胡 4 杠 4 碰 6 吃 5，棋盘归零、Boss 目标完成；本片段未新增使用工具或救场，护符累计消费保持 2，错误为空；最终 runtime、Coordinator 与内存结果深相等。真实鼠标继续进入第 11 关 playing、90 张空槽、revision 0、0 分，第 10 关无领奖节点。390×844 刷新后真实触摸游客/大厅续局，runtime、Coordinator、奖励、profile 和事件历史深相等，空槽与 revision 保持、错误为空。报告 `t301-level10-browser-continuation-20261110-04.json`，清台、入口、手机续局截图已查看；不与前序拼成连续 1–11 或 20 关。
+- 最新原档恢复已完成：备份 `t301-level10-browser-original-save-2026-11-10T06-20-23-190Z.json` 的四键集合和字符串值于 UTC 2026-11-10 06:34:10.121 恢复，06:34:53.998 刷新后及 06:35:41.491 最终核对仍逐字一致；钩子为空，设备/触摸/鼠标转触摸/焦点模拟关闭。1492×665、DPR 2、maxTouchPoints 0、`HulebuGameScene/title`；已查看 `t301-level10-original-save-restored-loaded-20261110-04.png`，记录在第 10→11 关报告 restoration。当前无待恢复测试存档，04:44 的两次核对及以下恢复均为前轮历史。
+- 新增 UI 遗留：第 10 关手机顶部目标文字跨分数与右栏、接近退出按钮，证据为 `t301-cocos-input-fix-browser-20261110-02.json.visualReview.unresolved`，不是第 10→11 关的 04 报告；布局不在当前范围，未修改。
+- 补杠修复：同牌面两组碰导致同一补杠 key 重复，runtime 候选按牌面去重，不放松 Coordinator 校验。新增两项覆盖直接补杠及双牌面候选序列化/精确恢复/选择。红测 142/144；中间 209/210 因夹具漏传 Session revision 仍失败，补齐后 `t301-bugang-final-click-green-v2.json` 为 210/210（domain 144 + flow 66），已计入全套。
+- 第 7 关修后原前缀只读复放：89 条中尝试 86、接受 85、拒绝 1；原 index84 补杠已直接执行且无异常，旧 index85 多余的 `combo.choose` 在 `playing.idle` 被拒，余下 3 条未执行。棋盘仍剩 9 张，未清台；复放 exit 1，输入/生产哈希及前 84 步独立核验 exit 0，不把两者混为全程通过。证据 `t301-level7-shadow-boundary-replay-after-bugang.json`、`...-verification.json`；没有新搜索或浏览器存档操作。
+- 最后点牌结算原 14 项为历史覆盖（flow 当时由 52 增至 66）：真实第 20 关合法受控末态，经点牌、level.cleared、cleared 保存与 continueAfterClear，再对临时/主检查点、profile、settlement、progress、achievements 写入及清档七点分别注入故障，覆盖当场重试与按 start 顺序预加载的新实例恢复；保留可恢复状态、200→320、清档且不重复加币。这 14 项故障仅在 cleared 已保存后注入，末次点击保存失败现已另补下述 4 项；不作为浏览器连续 20 关通关证据。
+- 本轮另补 4 项（flow 66→70）：与原 14 项共同使用真实第 20 关合法受控末态及真实 Controller/Coordinator/SaveService，在末次 `handleTileClick` 之前注入 `activeRun.tmp` 或主键写入失败，两点各覆盖当场重试与新 Controller 恢复。四项均确认异常不逃逸，失败期间旧主档保留、内存 cleared 可重试、不提前到账；成功结算后铜钱 200→320、主档与 tmp 清除，重复操作不再发奖。
+- 新 Controller 当前读取最后成功保存的 playing 主档，重复真实末次点击后再结算；测试允许合法 tmp cleared 恢复，但不保证未提交动作持久化。专项 `tmp/hulebu-release-audit-20261109/t301-final-click-pre-save-focused-20261110-01.json` 为 70/70、exit 0，对应 4 项已包含在当时 shared 641 项及当前 658 项中，不另相加。仅这 4 项验证阶段未发现或修复新生产 bug，不涵盖随后输入穿透修复，也不是浏览器连续 20 关。
+- 已校准陈旧测试夹具：失败弹层 DOM、图片 src 牌面采集、模式事件键、吃流/事件前置、Boss 列表定位、DOM 子节点清空及 `view=tuner`。保留 Boss 目标、通关奖励 180/重复奖励 0、真实丢弃 3 张、状态及听牌高亮断言；不注入假生产函数、不跳过用例。专项 `t301-config-fixtures-red-20261110-05.json` 为 21/27，修后 `t301-config-fixtures-after-20261110-05.json` 为 26/27。最新全套唯一失败为“朋友试玩 Demo 编排为前 4 关教学和 20 关完整主线”，经 `getFinalBossPack` 触发 `getCurrentFeaturedCombos` 未定义，另有同源定时器未捕获异常。两份旧 Web HTML 在 6146、6162 行的真实调用超范围未修、未豁免；被异常阻断的后续断言不计作通过。
+- 浏览器自然游玩证据为 `390x844` 首关 76 分进入第 2 关、刷新后显式续局；另有受控的 2→3 关、3 关奖励→4 关及结算失败重试证据，两类证据不混同。
+- 本次新增连续预览：第 1 关真实触摸 94 分清台；第 2/3/4 关主体使用真实 Coordinator 合法命令回放 45/58/64 条，以 304/430/482 分清台，真实点击继续进入第 5 关（playing、54 张、空槽）。第三关真实选择并确认 `shield_plus_1`，第四关两张 6 条入槽后刷新，经游客/大厅继续，runtime、奖励和 profile 逐字一致。全记录 188 条命令均接受、错误为空，三次救场符合预测；不是全程触摸、连续 20 关或数值平衡验收。日志：`tmp/hulebu-release-audit-20261109/t301-continuous-run.json`。
+- 第四关使用完整流派、奖励和 modifier 上下文，只读搜索 63 节点、25.6 ms 找到 64 条合法命令，弃牌提示后选择索引 1。独立回放脚本门禁桩测试 16/16（`t301-browser-replay-guards.test.mjs`），源码与浏览器实际脚本逐字一致；求解器局部测试另为 6/6。两组不计入当时 shared 641 项或当前 658 项，也不证明生产 Coordinator 的完整防护。
+- 新增独立 5–6 关片段：由旧记录重建第 5 关受控起点，分别回放 68/79 条真实 Coordinator 命令、全部接受，462/434 分清台。第 6 关事件、playing 和领奖态刷新一致，真实领取 `peng_score_plus_10` 进入第 7 关；临时 modifier 清除、undo 恢复 1、护符累计消费 2 不重置。第 7 关六组有界搜索未找到路径，未改现场，不作为不可解结论；不得拼作不间断 1–6 关。日志：`t301-level5plus-run.json`。
+- 第 9→10、13→14 领奖接事件真实异常已修复：允许 `rewardChoice → eventChoice` 并补 Controller 显式接线。新增两项先红 50/52，真实领奖 fixture 补齐 retained runtime 后 `t301-reward-event-green-v2.json` 为 52/52；中间 green.json 失败不算通过。最新完整 shared 已包含两项。
+- 前轮独立受控领奖复测：该轮未清台 9/13，也未通关 7/8；使用真实 runtime 构造领奖态，真实选择与确认奖励进入 10/14 事件，再选事件进入 playing。两次刷新仅旧 `pendingRewardLevelIndex: 10/14 → null` 有差异，相关候选、Coordinator、奖励、profile、消费一致；奖励各领一次、护符累计消费 2 保持。日志：`t301-reward-event-browser.json`，不代替本次第 9 关实际清台证据。
+- 前轮受控领奖两份日志已追加当时 restoration：原四键集合和值恢复后、刷新后及标题加载后逐字一致，错误捕获钩子移除，触摸/鼠标转触摸/焦点模拟关闭；1492×665、maxTouchPoints 0、`HulebuGameScene/title`。实际查看完整标题 `t301-reward-event-original-save-restored-loaded.png`，仅代表当时恢复。
+- 受控结算复测：本地无尽 23 层上下文导入主线 20 关待结算后，恢复正确主线模式与奖励，铜钱 200→320，清除 `activeRun`，重复重试不再次发奖。这是受控上下文切换，不是真实账号或跨设备云同步验收，也不证明无尽收益公式已闭环。
+- 主线 20 关仅各自独立进行了合法内存回放；不是连续 20 关、浏览器完整通关或数值平衡验收，连续流程及最终包回归仍待完成。
+- 另直接启动真实第 20 关 138 张受控开局，两个有界搜索均未清台、最优剩 13；候选未在浏览器派发。刷新并真实触摸游客/大厅继续后，runtime、奖励、profile、Coordinator 深相等、错误为空；没有浏览器最终通关结算。日志 `t301-final20-browser.json`。
+- 前轮第 20 关原档恢复：UTC 2026-11-10 02:28:21.466，原四键集合和值逐字恢复，1492×665、maxTouchPoints 0、标题页，错误钩子移除，输入/焦点模拟关闭；`t301-final20-original-save-restored-loaded.png` 已实际查看。该日志 restoration 仅代表当时恢复，不替代上述最新记录。
+- 前轮连续 1–4 关测试后原四个 `hulebu-` 键集合和字符串值完全恢复，无新增测试键；连续日志 `restoration` 已记录 1492×665、`HulebuGameScene/title` 及触摸/鼠标转触摸/焦点模拟均关闭。已实际查看完整标题截图 `tmp/hulebu-release-audit-20261109/t301-continuous-original-save-restored-loaded.png`；当时 `...restored-ready.png` 是后台暂停启动画面，不作就绪证据。前序 `t301-user-save-restored-ready.png` 仅作历史。
+- 唯一当前正式基线包为 `65277a73db3f-20261109T145901Z`（473.5 MiB），build、verify-build 和 5 项 HTTP smoke 通过，但不含本轮修复；新包被 dirty 源码门禁阻止，未绕过、未提交、未推送，不以旧包结论替代本轮最终包验收。
+- 账号、每日/高阶终点、无尽收益公式及微信交付边界保留为既有待确认项，不重复追问或擅自实现。T301 保持进行中，唯一 Web 失败及同源未捕获异常的范围与处理结论、连续主线与最终包验收尚未闭环。
+- 核验入口：`docs/plans/2026-11-09-hulebu-release-audit.html`；最新全套统计以 `tmp/hulebu-release-audit-20261109/t301-shared-full-20261110-07.json` 及同名 `.log` 为准，不沿用较早阶段的测试数字。
+
 ## 2026-09-14
 
 - T299 完成音效和组合反馈接线：12 个关键动作音效、1 条循环音乐，使用可重复生成的项目原创临时 WAV；修复首次手势、迟到音效、加载容量、后台暂停与重复恢复。
 - 胡/杠/补杠反馈独立于工具层，在结算刷新后置顶，采用缓动和透明度淡出，切页/后台/销毁归位；旧奖励和事件确认路径也已补音效。
-- 8 个测试文件共 204/204 通过，Cocos tsc 通过，13 份 WAV 双次 SHA-256 一致。Creator 浏览器预览确认音频导入、点击解锁与真实选牌音效、胡杠中间帧及淡出归位、结算层级和后台恢复；无浏览器 error。
+- T299 当时历史验证：8 个测试文件共 204/204 通过，Cocos tsc 通过，13 份 WAV 双次 SHA-256 一致。Creator 浏览器预览确认音频导入、点击解锁与真实选牌音效、胡杠中间帧及淡出归位、结算层级和后台恢复；无浏览器 error。不代表 T301 当前完整测试结果。
 - 正式包 verify-build 被未提交构建输入门禁阻止，未绕过或提交其他任务修改。临时音色不是最终配音，实体手机和微信环境听感、玩家设置面板、音色变体与 BGM 切换淡化仍待后续。
 
 ## 2026-09-08
@@ -35,7 +111,7 @@
 - 完成 T245 胡了卜 Cocos 快照真实路径修复：正式构建在校验与物化 source snapshot 时统一使用 `realpath`，symlink worktree 不再产生错误根路径；发布回归测试通过 `189/189`。
 - T244 M1 核心架构实现和两轮独立评审已收口：恢复链路会深校验牌山、卡槽、备用槽、牌河、明牌区、道具、历史快照、奖励和事件上下文；v0 存档只迁移一次；奖励、事件、组合选择和多次撤回恢复保持精确状态。
 - T244 聚焦验证通过：`hulebu-cocos-domain + mahjong-cocos-project` 共 `158/158`，Cocos domain TypeScript 检查通过，最终评审为 `0 Critical / 0 Important`。
-- 精确提交 `1bc4867cf56919b1230307297d9d4600b4f6bb4f` 已完成 Creator 3.8.8 production build 和 verify-only；build id 为 `1bc4867cf569-20260729T150509Z`，源码树摘要为 `69077b638241d0213957351cd7954a09edefb3ac2f92449d6c1fe9f82e9e3194`，产物摘要为 `0124635db2711a0b752c05be796d1232593cc71385fb6e00ed15a2048d3dc5b6`，5 条 HTTP smoke 均为 `200`。
+- T244 历史正式构建：精确提交 `1bc4867cf56919b1230307297d9d4600b4f6bb4f` 已完成 Creator 3.8.8 production build 和 verify-only；build id 为 `1bc4867cf569-20260729T150509Z`，源码树摘要为 `69077b638241d0213957351cd7954a09edefb3ac2f92449d6c1fe9f82e9e3194`，产物摘要为 `0124635db2711a0b752c05be796d1232593cc71385fb6e00ed15a2048d3dc5b6`，5 条 HTTP smoke 均为 `200`。
 - 正式包浏览器验证确认：桌面与 `390x844` 均非黑屏、无控制台 warning/error；点击牌后刷新可恢复相同局内状态，移动端 HUD、牌山、组合栏、卡槽和工具栏完整可见。
 - Lee 已确认正式发布方向按微信小程序常见竖屏体验验收，`1280x720` 横屏不再属于当前目标，不登记横屏适配任务，也不修改 Binder/UI/layout。
 - T244 转为待验收：既有 `390x844` production 证据覆盖完整 UI 可见、选牌与刷新恢复；组合、多候选 exact choice 和一次清关仍需在可访问本地正式包的浏览器会话中补做，本轮不提前标记完成。
@@ -908,6 +984,8 @@
 - T293 追加大厅视觉收口：四个快捷入口统一使用玉牌卡面与小图标，底部导航只保留一个选中态；认证适配器新增 `signOut()`，顶部身份区新增“退出登录”，返回登入页时不清理 active run。共享测试 49/49、Cocos TypeScript 通过。
 - T294 已完成第三关奖励选择页方案 2 实现：三张错落悬浮奖励卡、中央默认选中抬高、玉绿色选中光晕、中文选择摘要和底部“确认选择”按钮；真实奖励页背景/标题/按钮 Sprite 已接入，确认后继续复用原 `pickReward(rewardId)`。共享测试 51/51、Cocos TypeScript 和隔离 Web Mobile 构建通过；浏览器验收被隔离构建中场景既有 `Canvas`、`BoardRoot`、`SlotRoot`、`ComboRoot`、`HudRoot` missing class 黑屏阻塞，需后续修复场景脚本绑定后补做第三关流程实测。
 - T294 奖励卡内容显示回归已修复：新版通用奖励卡本身不含文字，控制器不再因存在 Sprite 映射而跳过内容层；每张卡固定渲染主区单字标识、标题条完整名称和底部效果说明，并随卡片共同旋转缩放，避免文字落到格子外。
+- T314 已完成局内牌局海风化（2026-12-17）：新增 12 张局内海风组件（俯视绿松石台面 bg-board、木托盘、散牌区、碰牌池面板、关卡/分数/余牌徽章、记牌器面板、圆形工具钮、禁用钮、标题横幅、教学框），seaside 资源包扩至 42 项；Formal Catalog 局内皮肤整体改指 seaside，牌桌底换 bg-board（宽屏 contain 居中 + sand 填边），组合钮/空槽/牌匾/碰牌池配色按令牌统一为深可可描边；手牌槽启用木托盘并按槽数自适应。牌面 tiles-v3、规则、存档、音频未动。共享测试 686/686、Cocos TypeScript、git diff --check 通过；390×844、320×568、1280×720 截图验收无黑边无溢出。
+- T315 已完成大厅概念稿重排（2026-12-17）：Lee 指出 T313 落地大厅与概念稿差距过大，按概念稿改为大 Logo（引擎珊瑚红粗字 + 白 LabelOutline 微倾斜）、萝卜抱牌堆主视觉（新增 mascot-hero）、香蕉黄进度胶囊、300x66 通栏大 CTA、三张彩色方形入口卡（新增 entry-card-challenge/book/cap）。seaside 资源包扩至 46 项。首轮截图发现入口卡标签被底导航遮挡，卡片上移后复验通过。共享测试 686/686、Cocos TypeScript、git diff --check 通过。
 
 - T298 Lovart UI 整体迁移已完成实现并进入待验收：新增独立 `lovart-20260911` 资源版本和 Catalog 映射，登入、大厅、模式、地图、成长、图鉴、奖励、结算和局内背景均按阶段选择 Lovart 资源；事件页补充 `event` 背景并改用卡片式动态选项，避免回退到纯文本弹框。Lovart 契约测试 6/6、组合反馈 4/4、Cocos TypeScript 检查和 `git diff --check` 已通过。已将含 Node 内置模块的生成器移出 Cocos `assets` 树，并成功重建资源。当前仍受既有 T291 布局断言与 dirty-input production build 门禁影响，正式包和逐页视口验收尚未完成。
 - T298 续接验收已完成：桌面和 `390x844` 手机视口均复核登入、游客试玩、大厅、玩法、主线地图、流派选择、牌局、图鉴、成长、返回大厅和退出登录；主线节点 1-1 可进入流派选择和牌局，首张牌可入槽，牌局退出与大厅退出登录均可返回目标页面。当前游戏画布保持等比竖屏，无黑边、横向拉伸或明显文字压框；控制台无新增 error/warn。`/api/games/hulebu/progress` 的 `404` 仍为已知账号同步接口缺失，运行时回退本地档案。

@@ -51,10 +51,10 @@ describe("hulebu Lovart UI asset contract", () => {
     expect(HULEBU_V3_UI_SPRITES.jadeTable.cardPanel).toBe("ui/hulebu/t291-jade-table/card-panel/spriteFrame");
     expect(HULEBU_V3_UI_SPRITES.jadeTable.secondaryButton).toBe("ui/hulebu/t291-jade-table/button-secondary/spriteFrame");
   });
-  test("uses the verified lobby entry bar for menu back actions", () => {
+  test("uses seaside secondary button for menu back actions (T313)", () => {
     const controller = fs.readFileSync(controllerPath, "utf8");
     expect(controller).toContain('"ModesBack", "返回大厅"');
-    expect(controller).toContain("HULEBU_V3_UI_SPRITES.lobby.entryBar, false");
+    expect(controller).toContain("HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false");
   });
   test("archives every target page background", () => {
     const manifest = readJson<{
@@ -186,11 +186,12 @@ describe("hulebu Lovart UI asset contract", () => {
     const backgroundResolverStart = controller.indexOf("private resolveMetaFlowBackgroundSprite(): string");
     const backgroundResolverEnd = controller.indexOf("private resolveMetaFlowBackdropColor", backgroundResolverStart);
     const backgroundResolver = controller.slice(backgroundResolverStart, backgroundResolverEnd);
-    expect(backgroundResolver).toContain("HULEBU_V3_UI_SPRITES.backgrounds.titleLobby");
-    expect(backgroundResolver).toContain("HULEBU_V3_UI_SPRITES.backgrounds.map");
-    expect(backgroundResolver).toContain("HULEBU_V3_UI_SPRITES.backgrounds.result");
+    // T313：登录/大厅已切换到 seaside-20261216 薄荷海风背景；旧 Lovart titleLobby 不再守护。
+    expect(backgroundResolver).toContain("HULEBU_SEASIDE_UI_SPRITES.backgrounds.login");
+    expect(backgroundResolver).toContain("HULEBU_SEASIDE_UI_SPRITES.backgrounds.lobby");
+    expect(backgroundResolver).not.toContain("HULEBU_V3_UI_SPRITES.backgrounds.result");
     expect(backgroundResolver).toContain('this.gamePhase === "playing"');
-    expect(backgroundResolver).toContain("HULEBU_V3_UI_SPRITES.backgrounds.gameplay");
+    expect(backgroundResolver).toContain("HULEBU_SEASIDE_UI_SPRITES.backgrounds.board");
 
     const eventChoicesStart = controller.indexOf("private drawEventChoices(overlay: Node): void");
     const eventChoicesEnd = controller.indexOf("private formatSpecialEventMeta", eventChoicesStart);
