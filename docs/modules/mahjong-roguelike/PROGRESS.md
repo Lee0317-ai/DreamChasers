@@ -994,3 +994,9 @@
 - 修复 Cocos Web Preview 桌面端将固定 `390x844` 竖屏 UI 拉伸成宽屏的问题。
 - 真实截图和 Playwright 点击链路已确认：登录页、游客试玩、大厅、挑战模式、返回大厅均正常。
 - `/api/games/hulebu/progress` 的 `404` 属于现有账号同步接口缺失，继续回退本地档案，不阻塞 UI 验收。
+
+# 2026-12-27 T318 补充：修复登录/主按钮点击失效 + 新正式包发布
+
+- 根因：GameSceneController.applyButtonPop 在 Button 组件挂载后调用无参 node.off(TOUCH_START/END/CANCEL)，把 Button 自身的 _onTouchBegan/_onTouchEnded 监听全部清掉，导致 Button._pressed 恒为 false，所有走 drawMetaFlowActionButton 的主按钮（微信登录、游客试玩、确认奖励等）真实鼠标/触屏点击全部失效。
+- 修复：改为通过 WeakMap 保存按压缩放回调并只按引用解绑自身监听，Button 事件不再被剥离；新增契约回归测试禁止无参 TOUCH off。
+- 验证：shared 测试 687/687 通过、tsc 通过；提交 34d7d4e5 已推送 origin/main；用新构建的 production 包（8770）在 390×844 与 1280×720 下用真实鼠标事件依次点击「微信登录 → 开始旅程」成功进入大厅和主线地图页，零报错。
