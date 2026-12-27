@@ -2622,6 +2622,16 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(catalog).toContain('confirm: sprite("t291-jade-table/button-primary")');
   });
 
+  test("button pop animation never strips Button touch listeners (login click regression)", () => {
+    const controller = readText("assets/scripts/GameSceneController.ts");
+    const pop = controller.slice(
+      controller.indexOf("private applyButtonPop(node: Node): void"),
+      controller.indexOf("private drawMetaFlowChildLabel("),
+    );
+    expect(pop).toContain("buttonPopHandlers");
+    expect(pop).not.toMatch(/node\.off\(Node\.EventType\.TOUCH_(START|END|CANCEL)\s*\)/);
+  });
+
   test("clears reward and event candidates before entering the next playable level", () => {
     const controller = readText("assets/scripts/GameSceneController.ts");
     const prepareLevel = controller.slice(

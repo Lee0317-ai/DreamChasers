@@ -374,6 +374,7 @@ export class GameSceneController extends Component {
   private activeRunStorageBlocked = false;
   private tutorialReplayMode = false;
   private metaFlowHitAreas: HulebuMetaFlowHitArea[] = [];
+  private readonly buttonPopHandlers = new WeakMap<Node, { onStart: () => void; onEnd: () => void }>();
   private comboFeedbackCameraTween: { stop: () => void } | null = null;
   private comboFeedbackBannerTween: { stop: () => void } | null = null;
   private comboFeedbackOpacityTween: { stop: () => void } | null = null;
@@ -4223,19 +4224,26 @@ export class GameSceneController extends Component {
 
   // Q弹按钮反馈: 按下压扁放大, 松开 BACK 缓动回弹(game-feel pop)。作用于节点本体, 文字/art 子节点一起缩放。
   private applyButtonPop(node: Node): void {
-    node.off(Node.EventType.TOUCH_START);
-    node.off(Node.EventType.TOUCH_END);
-    node.off(Node.EventType.TOUCH_CANCEL);
-    node.on(Node.EventType.TOUCH_START, () => {
+    // 只解绑按压动画自己的回调，绝不能用无参 off 清掉 Button._onTouchBegan，
+    // 否则 Button._pressed 永远为 false，所有主按钮真实点击全部失效。
+    const handlers = this.buttonPopHandlers.get(node);
+    if (handlers) {
+      node.off(Node.EventType.TOUCH_START, handlers.onStart, this);
+      node.off(Node.EventType.TOUCH_END, handlers.onEnd, this);
+      node.off(Node.EventType.TOUCH_CANCEL, handlers.onEnd, this);
+    }
+    const onStart = () => {
       tween(node).stop();
       tween(node).to(0.08, { scale: new Vec3(1.12, 0.9, 1) }, { easing: "quadOut" }).start();
-    }, this);
-    const release = () => {
+    };
+    const onEnd = () => {
       tween(node).stop();
       tween(node).to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: "backOut" }).start();
     };
-    node.on(Node.EventType.TOUCH_END, release, this);
-    node.on(Node.EventType.TOUCH_CANCEL, release, this);
+    this.buttonPopHandlers.set(node, { onStart, onEnd });
+    node.on(Node.EventType.TOUCH_START, onStart, this);
+    node.on(Node.EventType.TOUCH_END, onEnd, this);
+    node.on(Node.EventType.TOUCH_CANCEL, onEnd, this);
   }
 
   private drawMetaFlowChildLabel(
