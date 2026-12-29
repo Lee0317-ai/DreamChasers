@@ -2070,38 +2070,152 @@ export class GameSceneController extends Component {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.setGameplayPresentationVisible(false);
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowSurface(overlay, "MapChapter", 195, 84, 292, 60, layout);
-    this.drawMetaFlowLabel(overlay, "MapChapterText", "第一章 · 东风初试", 195, 84, 242, 24, 17, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowSurface(overlay, "MapStars", 195, 132, 180, 34, layout, HULEBU_META_FLOW_SOFT_GREEN, HULEBU_META_FLOW_SOFT_GREEN, 14);
-    this.drawMetaFlowLabel(overlay, "MapStarsText", `章节进度 ${Math.min(5, this.metaProgress.bestMainlineLevel)}/5`, 195, 132, 160, 20, 11, new Color(95, 62, 32, 255), layout);
+    // T319: 航线地图重设计——S 形虚线海路 + 圆形关卡徽章 + 当前关光环与「出发」气泡。
+    const best = Math.min(5, this.metaProgress.bestMainlineLevel);
+    const currentIndex = Math.min(4, best); // 下一个要打的关卡 index(best=0 时打第 1 关, best=5 时顶格第 5 关)
+    const chapterPlaque = this.drawMetaFlowSprite(
+      overlay,
+      "MapChapterPlaque",
+      HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque,
+      195,
+      86,
+      300,
+      84,
+      layout,
+      true,
+    );
+    this.dropInNode(chapterPlaque, 30);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "MapChapterText", "第一章 · 东风初试", 195, 86, 256, 30, 21, CASUAL_INK, layout), 3);
+
+    // 进度胶囊: 奶油底 + 薄荷进度条 + 右侧数字。
+    this.drawMetaFlowSurface(overlay, "MapStars", 195, 148, 208, 32, layout, new Color(255, 243, 220, 242), CASUAL_OUTLINE, 16);
+    const fillWidth = Math.max(24, 164 * (best / 5));
+    this.drawMetaFlowSurface(overlay, "MapProgressFill", 195 - 164 / 2 + fillWidth / 2, 148, fillWidth, 18, layout, new Color(92, 205, 166, 255), new Color(92, 205, 166, 0), 9);
+    this.drawMetaFlowLabel(overlay, "MapStarsText", `章节进度 ${best}/5`, 195, 148, 160, 22, 11, CASUAL_INK, layout);
+
+    // 节点从下往上攀登: 第 1 关在下方沙滩起点, 第 5 关在山巅灯塔终点。
     const points = [
-      { x: 96, y: 236 },
-      { x: 284, y: 322 },
-      { x: 108, y: 408 },
-      { x: 282, y: 496 },
-      { x: 195, y: 594 },
+      { x: 112, y: 622 },
+      { x: 268, y: 526 },
+      { x: 122, y: 430 },
+      { x: 266, y: 334 },
+      { x: 195, y: 238 },
     ];
-    // T308: 路径段换果冻绿圆角条。
-    points.slice(0, -1).forEach((point, index) => {
-      const next = points[index + 1];
-      const dx = next.x - point.x;
-      const dy = next.y - point.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const path = this.drawMetaFlowSprite(overlay, `MapPath_${index}`, HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, (point.x + next.x) / 2, (point.y + next.y) / 2, Math.max(110, distance), 30, layout);
-      path.angle = -Math.atan2(dy, dx) * 180 / Math.PI;
-    });
+    this.drawMapDottedRoute(overlay, points, layout, currentIndex);
+
     points.forEach((point, index) => {
-      const unlocked = index === 0 || this.metaProgress.bestMainlineLevel >= index;
-      // 当前节点果冻绿,已解锁奶油卡,未解锁灰卡。
-      const nodeArt = index === 0 ? HULEBU_SEASIDE_UI_SPRITES.buttons.primary : HULEBU_SEASIDE_UI_SPRITES.cards.cream;
-      const node = this.drawMetaFlowButton(overlay, `MapNode_${index + 1}`, nodeArt, `${index + 1}`, point.x, point.y, 64, 64, unlocked ? () => this.startMainlineRun() : () => undefined, layout, false);
-      this.drawMetaFlowChildLabel(node, "NodeNumber", `${index + 1}`, 0, -2, 52, 40, 19, unlocked ? HULEBU_META_FLOW_TITLE : HULEBU_META_FLOW_MUTED, layout);
-      if (index < 3) {
-        this.drawMetaFlowChildSprite(node, "NodeStar", HULEBU_SEASIDE_UI_SPRITES.icons.star, 0, -32, 18, 18, layout);
+      const unlocked = index === 0 || best >= index;
+      const isCurrent = index === currentIndex && best < 5;
+      const cleared = best > index;
+      const size = isCurrent ? 96 : 80;
+      const nodeArt = isCurrent
+        ? HULEBU_SEASIDE_UI_SPRITES.mapNode.current
+        : cleared
+          ? HULEBU_SEASIDE_UI_SPRITES.mapNode.cleared
+          : HULEBU_SEASIDE_UI_SPRITES.mapNode.locked;
+
+      if (isCurrent) {
+        // 当前关外圈奶油描边光环,让主目标一眼跳出来。
+        this.drawMetaFlowSurface(overlay, `MapCurrentHalo_${index}`, point.x, point.y, size + 18, size + 18, layout, new Color(255, 243, 220, 110), new Color(255, 255, 255, 235), 60);
+      }
+
+      const node = this.drawMetaFlowButton(
+        overlay,
+        `MapNode_${index + 1}`,
+        nodeArt,
+        "",
+        point.x,
+        point.y,
+        size,
+        size,
+        unlocked ? () => this.startMainlineRun() : () => undefined,
+        layout,
+        false,
+      );
+      const innerLabel = node.getChildByName("Label");
+      if (innerLabel) innerLabel.active = false;
+
+      if (unlocked) {
+        const num = this.drawMetaFlowChildLabel(node, "NodeNumber", `${index + 1}`, 0, 0, 56, 40, isCurrent ? 30 : 25, new Color(255, 255, 255, 255), layout);
+        num.isBold = true;
+        const outline = num.node.getComponent(LabelOutline) ?? num.node.addComponent(LabelOutline);
+        outline.color = CASUAL_OUTLINE;
+        outline.width = 3;
+      } else {
+        this.drawMetaFlowChildSprite(node, "NodeLock", HULEBU_SEASIDE_UI_SPRITES.icons.lock, 0, 2, 32, 32, layout);
+      }
+
+      if (cleared) {
+        // 已通关: 三颗小星排在圆章下缘。
+        [-18, 0, 18].forEach((dx, starIndex) => {
+          this.drawMetaFlowChildSprite(node, `NodeStar_${starIndex}`, HULEBU_SEASIDE_UI_SPRITES.icons.star, dx, -size / 2 - 8, 18, 18, layout);
+        });
+      }
+
+      if (isCurrent) {
+        // 当前关上方「出发!」小气泡,引导玩家点击主目标。
+        const bubble = this.drawMetaFlowSurface(overlay, `MapStartBubble_${index}`, point.x, point.y - 72, 112, 34, layout, new Color(255, 111, 97, 255), CASUAL_OUTLINE, 17);
+        const label = this.drawMetaFlowChildLabel(bubble, "BubbleText", "点击出发", 0, 0, 102, 26, 13, new Color(255, 255, 255, 255), layout);
+        label.isBold = true;
+        this.popInNode(node, index * 0.06);
+      } else {
+        this.popInNode(node, index * 0.06);
       }
     });
-    this.drawMetaFlowLabel(overlay, "MapHint", "点击当前节点开始本局，通关后自动解锁下一层", 195, 688, 336, 26, 11, HULEBU_META_FLOW_BODY, layout);
-    this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MapBack", "返回大厅", 195, 754, 168, 46, () => this.showLobbyOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
+
+    // 底部胶囊提示 + 奶油返回按钮,避免文字直接浮在背景上。
+    this.drawMetaFlowSurface(overlay, "MapHintCapsule", 195, 704, 312, 32, layout, new Color(255, 243, 220, 232), new Color(59, 42, 32, 120), 16);
+    this.drawMetaFlowLabel(overlay, "MapHint", "通关当前关即可解锁下一座海岛", 195, 704, 296, 24, 12, CASUAL_INK, layout);
+    const backBtn = this.drawMetaFlowButton(
+      overlay,
+      "MapBack",
+      HULEBU_SEASIDE_UI_SPRITES.buttons.secondary,
+      "返回大厅",
+      195,
+      762,
+      190,
+      54,
+      () => this.showLobbyOverlay(),
+      layout,
+      false,
+      CASUAL_INK,
+      16,
+    );
+    const backLabel = backBtn.getComponentInChildren(Label);
+    if (backLabel) {
+      backLabel.isBold = true;
+      backLabel.color = CASUAL_INK;
+    }
+  }
+
+  // T319: 航线地图——沿 S 形海路铺虚线圆点,已通关段染薄荷绿、前方保持奶油白。
+  // 圆点画在独立的 Graphics 节点上,压在关卡徽章底下、浮在背景上面。
+  private drawMapDottedRoute(overlay: Node, points: Array<{ x: number; y: number }>, layout: RuntimeLayout, activeIndex: number): void {
+    const route = this.ensureChild(overlay, "MapRouteDots");
+    route.setPosition(new Vec3(0, 0, 0));
+    const graphics = route.getComponent(Graphics) ?? route.addComponent(Graphics);
+    graphics.clear();
+    graphics.lineWidth = 0;
+    const toSceneX = (x: number): number => centerLayoutX(scaleLayoutValue(x, layout.scale), layout);
+    const toSceneY = (y: number): number => centerLayoutY(layout.height - scaleLayoutValue(y, layout.scale), layout);
+    const dotRadius = scaleLayoutValue(4, layout.scale);
+    const step = scaleLayoutValue(16, layout.scale);
+    for (let segment = 0; segment < points.length - 1; segment += 1) {
+      const ax = toSceneX(points[segment].x);
+      const ay = toSceneY(points[segment].y);
+      const bx = toSceneX(points[segment + 1].x);
+      const by = toSceneY(points[segment + 1].y);
+      const length = Math.hypot(bx - ax, by - ay);
+      const count = Math.max(2, Math.floor(length / step));
+      graphics.fillColor = segment < activeIndex ? new Color(92, 205, 166, 235) : new Color(255, 248, 225, 235);
+      for (let i = 1; i < count; i += 1) {
+        const t = i / count;
+        graphics.circle(ax + (bx - ax) * t, ay + (by - ay) * t, dotRadius);
+      }
+      graphics.fill();
+    }
+    // 虚线节点插到背景三层(MetaFlowBackdrop/MetaFlowBackdropArt/MetaFlowScene)之后、关卡徽章之前。
+    route.setSiblingIndex(3);
   }
 
   private showMetaUpgradeOverlay(): void {
@@ -3866,6 +3980,10 @@ export class GameSceneController extends Component {
     }
     if (this.gamePhase === "title") {
       return HULEBU_SEASIDE_UI_SPRITES.backgrounds.login;
+    }
+    if (this.gamePhase === "map") {
+      // T319: 航线地图专用海岛背景。
+      return HULEBU_SEASIDE_UI_SPRITES.backgrounds.map;
     }
     return HULEBU_SEASIDE_UI_SPRITES.backgrounds.lobby;
   }

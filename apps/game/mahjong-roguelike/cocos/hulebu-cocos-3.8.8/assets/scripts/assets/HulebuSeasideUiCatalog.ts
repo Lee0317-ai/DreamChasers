@@ -11,6 +11,7 @@ export const HULEBU_SEASIDE_UI_SPRITES = {
     login: sprite("bg-login"),   // 登录观赏位: 海景 + 吉祥物 + 牌堆
     lobby: sprite("bg-lobby"),   // 局外功能页: 留白木栈道海景
     board: sprite("bg-board"),   // 局内牌桌: 俯视绿松石台面 + 木边框(T314)
+    map: sprite("bg-map"),       // T319: 海岛航线地图专用背景
   },
   buttons: {
     primary: sprite("btn-primary"),     // 香蕉黄主按钮(开始旅程)
@@ -48,6 +49,7 @@ export const HULEBU_SEASIDE_UI_SPRITES = {
     sprout: sprite("icon-sprout"),
     coin: sprite("icon-coin"),
     star: sprite("icon-star"),
+    lock: sprite("icon-lock"),   // T319: 未解锁关卡小锁
     hint: sprite("icon-hint"),
     shuffle: sprite("icon-shuffle"),
     undo: sprite("icon-undo"),
@@ -73,6 +75,12 @@ export const HULEBU_SEASIDE_UI_SPRITES = {
     cardChallenge: sprite("entry-card-challenge"), // 珊瑚方卡白奖杯(T315)
     cardBook: sprite("entry-card-book"),           // 湖水蓝方卡白书本(T315)
     cardCap: sprite("entry-card-cap"),             // 叶绿方卡白学位帽(T315)
+  },
+  // T319: 航线地图圆形关卡徽章。
+  mapNode: {
+    current: sprite("map-node-current"), // 香蕉黄圆章(当前关)
+    cleared: sprite("map-node-cleared"), // 翡翠绿圆章(已通关)
+    locked: sprite("map-node-locked"),   // 奶油灰圆章(未解锁)
   },
   mascot: {
     main: sprite("mascot"), // 泳圈萝卜,登录观赏位与提示气泡

@@ -26,10 +26,15 @@ function spriteToPng(spritePath: string): string {
 describe("hulebu seaside UI asset contract (T312)", () => {
   test("covers every component family required by out-of-game pages", () => {
     expect(Object.keys(HULEBU_SEASIDE_UI_SPRITES.buttons)).toEqual(["primary", "secondary", "green", "blue", "pink", "purple", "close", "back", "round", "disabled"]);
-    expect(Object.keys(HULEBU_SEASIDE_UI_SPRITES.icons)).toEqual(["home", "mahjong", "book", "sprout", "coin", "star", "hint", "shuffle", "undo", "trophy", "shield", "reserve", "gangTiles", "chiTiles", "pengTiles"]);
+    expect(Object.keys(HULEBU_SEASIDE_UI_SPRITES.icons)).toEqual(["home", "mahjong", "book", "sprout", "coin", "star", "lock", "hint", "shuffle", "undo", "trophy", "shield", "reserve", "gangTiles", "chiTiles", "pengTiles"]);
     expect(Object.keys(HULEBU_SEASIDE_UI_SPRITES.entries)).toEqual(["challenge", "trophy", "tutorial", "cardChallenge", "cardBook", "cardCap"]);
     expect(HULEBU_SEASIDE_UI_SPRITES.backgrounds.login).toContain("bg-login");
     expect(HULEBU_SEASIDE_UI_SPRITES.backgrounds.lobby).toContain("bg-lobby");
+    // T319 航线地图组件。
+    expect(HULEBU_SEASIDE_UI_SPRITES.backgrounds.map).toContain("bg-map");
+    expect(HULEBU_SEASIDE_UI_SPRITES.mapNode.current).toContain("map-node-current");
+    expect(HULEBU_SEASIDE_UI_SPRITES.mapNode.cleared).toContain("map-node-cleared");
+    expect(HULEBU_SEASIDE_UI_SPRITES.mapNode.locked).toContain("map-node-locked");
     expect(HULEBU_SEASIDE_UI_SPRITES.panels.bottomNav).toContain("bottom-nav");
     expect(HULEBU_SEASIDE_UI_SPRITES.panels.entryBar).toContain("entry-bar");
     expect(HULEBU_SEASIDE_UI_SPRITES.panels.large).toContain("panel-large");
@@ -73,7 +78,7 @@ describe("hulebu seaside UI asset contract (T312)", () => {
       const pngPath = path.join(uiRoot, asset.output);
       expect(fs.existsSync(pngPath), asset.output).toBe(true);
       expect(readPngColorType(pngPath), key).toBe(asset.colorType);
-      if (asset.output === "bg-login.png" || asset.output === "bg-lobby.png" || asset.output === "bg-board.png") {
+      if (asset.output === "bg-login.png" || asset.output === "bg-lobby.png" || asset.output === "bg-board.png" || asset.output === "bg-map.png") {
         expect(asset.colorType, key).toBe(2); // 场景背景不透明
       } else {
         expect(asset.colorType, key).toBe(6); // 组件透明

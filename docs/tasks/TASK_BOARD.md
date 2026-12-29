@@ -431,4 +431,5 @@
 | T316 | P1 | 局内弹层与教学反馈海风化 | Lee | 已完成 | T312（组件包）、T314（局内牌局海风化） | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/（新组件原图） | - npm exec -w packages/shared vitest -- run |
 | T317 | P1 | 真实对局端到端验收 | Lee | 已完成 | T314（局内海风）、T315（大厅）、T316（弹层） | - tmp/ 下验收驱动脚本 | - node tmp/seaside-gen-20261216/board/verify-e2e.cjs |
 | T318 | P1 | 奖励页海风卡片重设计 | Lee | 已完成 | T314、T317 | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/ | - npm exec -w packages/shared vitest -- run |
+| T319 | 未填写 | 主线航线地图页海风重设计 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 |
 <!-- DOCS_SYNC_TASKS_END -->

@@ -1,7 +1,7 @@
 {
   "version": "seaside-20261216",
   "task": "T312-seaside",
-  "assetCount": 58,
+  "assetCount": 63,
   "assets": {
     "badge": {
       "output": "badge.png",
@@ -30,6 +30,13 @@
       "height": 1672,
       "colorType": 2,
       "sourceSha256": "7fd01ebaba555ad1b791639f978d5f8884118d077ccafc79188588f106a83389"
+    },
+    "bg-map": {
+      "output": "bg-map.png",
+      "width": 1024,
+      "height": 1536,
+      "colorType": 2,
+      "sourceSha256": "46f456acdd0140e09097fd5e50306e5141014daf4451a463d6377be6f66d968e"
     },
     "bottom-nav": {
       "output": "bottom-nav.png",
@@ -234,6 +241,13 @@
       "colorType": 6,
       "sourceSha256": "85accc2c8171e95b95186e324c4ab4ec90888e3b1e4aaa01f99362e4ca0ccc09"
     },
+    "icon-lock": {
+      "output": "icon-lock.png",
+      "width": 708,
+      "height": 879,
+      "colorType": 6,
+      "sourceSha256": "f8de6e25e5452e6d5b9fc616949054222027c6f1fd0e79c820024dc4113736d4"
+    },
     "icon-mahjong": {
       "output": "icon-mahjong.png",
       "width": 689,
@@ -275,6 +289,27 @@
       "height": 924,
       "colorType": 6,
       "sourceSha256": "00aa5c1951bd62830128c1cbf8fceed3809b132e97e98417771cd042f6cca763"
+    },
+    "map-node-cleared": {
+      "output": "map-node-cleared.png",
+      "width": 1217,
+      "height": 1188,
+      "colorType": 6,
+      "sourceSha256": "e78d3b72a7de642f849773e337d4a48cdd804c756d4cfa67390cff21caa5afc2"
+    },
+    "map-node-current": {
+      "output": "map-node-current.png",
+      "width": 969,
+      "height": 941,
+      "colorType": 6,
+      "sourceSha256": "12a8f37acbf152fd29e2b13a3dd53773ead93a035953642a369b11deffc1947f"
+    },
+    "map-node-locked": {
+      "output": "map-node-locked.png",
+      "width": 1221,
+      "height": 1192,
+      "colorType": 6,
+      "sourceSha256": "0cdbe36138d4ecaa5065c62c3661a60cbc7d3b6981f1247ba220f76e77d2974c"
     },
     "mascot-failed": {
       "output": "mascot-failed.png",
