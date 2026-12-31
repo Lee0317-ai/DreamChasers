@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Button, Camera, Canvas, Color, Component, EventMouse, EventTouch, Game, game, Graphics, input, Input, Label, LabelOutline, Layers, Node, resources, Sprite, SpriteFrame, sys, tween, UIOpacity, UITransform, Vec3, view } from "cc";
+import { _decorator, BlockInputEvents, Button, Camera, Canvas, Color, Component, EventMouse, EventTouch, Game, game, Graphics, input, Input, Label, Layers, Node, resources, Sprite, SpriteFrame, sys, tween, UIOpacity, UITransform, Vec3, view } from "cc";
 import { DEBUG } from "cc/env";
 import { BoardLayerBinder } from "./BoardLayerBinder";
 import { ComboBarBinder } from "./ComboBarBinder";
@@ -792,6 +792,7 @@ export class GameSceneController extends Component {
         startMainlineRun: () => void;
         startLevel: (displayLevelOrder: number) => void;
         selectTile: (tileId: string) => void;
+        executeCombo: (candidateKey: string) => void;
         previewOverlay: (name: "clear" | "failure" | "reward" | "event") => void;
       };
     }).__HULEBU_DEBUG__ = {
@@ -820,6 +821,7 @@ export class GameSceneController extends Component {
       startMainlineRun: () => this.startMainlineRun(),
       startLevel: (displayLevelOrder: number) => this.startLevel(displayLevelOrder),
       selectTile: (tileId: string) => this.handleTileClick(tileId),
+      executeCombo: (candidateKey: string) => this.executeCombo(candidateKey),
       previewOverlay: (name) => {
         if (name === "clear") { this.showClearOverlay(); return; }
         if (name === "failure") { this.showFailureOverlay(); return; }
@@ -1997,9 +1999,9 @@ export class GameSceneController extends Component {
       this.drawMetaFlowButton(overlay, item.name, item.art, "", item.x, y, size, size, item.handler, layout, false);
       const navLabelColor = item.selected ? new Color(240, 74, 62, 255) : new Color(59, 42, 32, 255);
       const navLabel = this.drawMetaFlowLabel(overlay, `${item.name}Label`, item.label, item.x, 824, 72, 18, 11, navLabelColor, layout);
-      const navOutline = navLabel.node.getComponent(LabelOutline) ?? navLabel.node.addComponent(LabelOutline);
-      navOutline.color = new Color(255, 243, 220, 255);
-      navOutline.width = 2;
+      navLabel.enableOutline = true;
+      navLabel.outlineColor = new Color(255, 243, 220, 255);
+      navLabel.outlineWidth = 2;
     });
   }
 
@@ -2021,9 +2023,9 @@ export class GameSceneController extends Component {
       const shadow = this.drawMetaFlowLabel(overlay, `${char.name}Shadow`, char.text, char.x + 2, char.y + 5, 90, 84, 60, new Color(59, 42, 32, 210), layout);
       shadow.node.angle = char.angle;
       const face = this.drawMetaFlowLabel(overlay, char.name, char.text, char.x, char.y, 90, 84, 60, new Color(240, 74, 62, 255), layout);
-      const outline = face.node.getComponent(LabelOutline) ?? face.node.addComponent(LabelOutline);
-      outline.color = new Color(255, 255, 255, 255);
-      outline.width = 7;
+      face.enableOutline = true;
+      face.outlineColor = new Color(255, 255, 255, 255);
+      face.outlineWidth = 7;
       face.node.angle = char.angle;
     });
     const ring = this.drawMetaFlowSprite(overlay, "LobbyLogoRing", HULEBU_SEASIDE_UI_SPRITES.misc.swimRing, 292, 88, 46, 46, layout);
@@ -2153,9 +2155,9 @@ export class GameSceneController extends Component {
       if (unlocked) {
         const num = this.drawMetaFlowChildLabel(node, "NodeNumber", `${index + 1}`, 0, 0, 56, 40, isCurrent ? 30 : 25, new Color(255, 255, 255, 255), layout);
         num.isBold = true;
-        const outline = num.node.getComponent(LabelOutline) ?? num.node.addComponent(LabelOutline);
-        outline.color = CASUAL_OUTLINE;
-        outline.width = 3;
+        num.enableOutline = true;
+        num.outlineColor = CASUAL_OUTLINE;
+        num.outlineWidth = 3;
       } else {
         this.drawMetaFlowChildSprite(node, "NodeLock", HULEBU_SEASIDE_UI_SPRITES.icons.lock, 0, 2, 32, 32, layout);
       }
@@ -2646,9 +2648,9 @@ export class GameSceneController extends Component {
         false,
       );
       const entryLabel = this.drawMetaFlowChildLabel(card, `${entry.name}Label`, entry.label, 0, -37, 100, 26, 15, new Color(255, 255, 255, 255), layout);
-      const entryOutline = entryLabel.node.getComponent(LabelOutline) ?? entryLabel.node.addComponent(LabelOutline);
-      entryOutline.color = new Color(59, 42, 32, 255);
-      entryOutline.width = 3;
+      entryLabel.enableOutline = true;
+      entryLabel.outlineColor = new Color(59, 42, 32, 255);
+      entryLabel.outlineWidth = 3;
     });
   }
 
@@ -4032,9 +4034,9 @@ export class GameSceneController extends Component {
 
   // T316: 浮在海景上的深色文字加奶油描边,保证任何背景亮度下可读。
   private applyCreamOutline(label: Label, width = 2): void {
-    const outline = label.node.getComponent(LabelOutline) ?? label.node.addComponent(LabelOutline);
-    outline.color = new Color(255, 243, 220, 255);
-    outline.width = width;
+    label.enableOutline = true;
+    label.outlineColor = new Color(255, 243, 220, 255);
+    label.outlineWidth = width;
   }
 
   // T316: 结算件入场动画——奖杯/星星 pop、横幅落下。动画是仪式感,不是装饰。
@@ -4602,18 +4604,30 @@ export class GameSceneController extends Component {
     felt.layer = root.layer;
     felt.setPosition(new Vec3(centerLayoutX(layout.width / 2, layout), centerLayoutY(layout.height / 2, layout), 0));
     const feltTransform = felt.getComponent(UITransform) ?? felt.addComponent(UITransform);
-    // 宽屏用 contain: 保持 9:16 构图居中,两侧交给 sand 色 BoardPaper 填。
+    // T323: 明显宽屏(横屏桌面)换横版台面画 cover 全幅铺底,不再露 sand 色 letterbox;
+    // 竖屏保持 contain: 维持 9:16 构图居中。
+    const landscapeBackdrop = layout.backdropWidth > layout.backdropHeight * 1.2;
     const fitScale = Math.min(layout.backdropWidth / layout.width, layout.backdropHeight / layout.height);
-    feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
+    const fitFelt = (): void => {
+      feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
+    };
+    fitFelt();
     const feltSprite = felt.getComponent(Sprite) ?? felt.addComponent(Sprite);
     feltSprite.sizeMode = Sprite.SizeMode.CUSTOM;
     feltSprite.type = Sprite.Type.SIMPLE;
     feltSprite.spriteFrame = null;
-    resources.load(HULEBU_SEASIDE_UI_SPRITES.backgrounds.board, SpriteFrame, (error, spriteFrame) => {
+    resources.load(landscapeBackdrop ? HULEBU_SEASIDE_UI_SPRITES.backgrounds.boardWide : HULEBU_SEASIDE_UI_SPRITES.backgrounds.board, SpriteFrame, (error, spriteFrame) => {
       if (error || !spriteFrame || !safeApplySpriteFrame(felt, feltSprite, spriteFrame)) {
         return;
       }
-      feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
+      if (!landscapeBackdrop) {
+        fitFelt();
+        return;
+      }
+      // cover: 等比放大到铺满 backdrop,上下超出部分交给视口裁掉。
+      const rect = spriteFrame.rect;
+      const coverScale = Math.max(layout.backdropWidth / rect.width, layout.backdropHeight / rect.height);
+      feltTransform.setContentSize(rect.width * coverScale, rect.height * coverScale);
     });
     // T321: 白色整宽条带改为半透明深湖绿内嵌带,衬在明牌/牌河胶囊后面,减少白板条感。
     this.drawRoundedPanel(root, "BoardZones", layout.width / 2, zones.riverY,

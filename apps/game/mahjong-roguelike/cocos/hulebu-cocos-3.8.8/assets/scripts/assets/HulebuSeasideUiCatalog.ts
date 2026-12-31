@@ -11,6 +11,7 @@ export const HULEBU_SEASIDE_UI_SPRITES = {
     login: sprite("bg-login"),   // 登录观赏位: 海景 + 吉祥物 + 牌堆
     lobby: sprite("bg-lobby"),   // 局外功能页: 留白木栈道海景
     board: sprite("bg-board"),   // 局内牌桌: 俯视绿松石台面 + 木边框(T314)
+    boardWide: sprite("bg-board-wide"), // T323: 横版台面(宽屏全幅铺底,两侧沙滩装饰)
     map: sprite("bg-map"),       // T319: 海岛航线地图专用背景
   },
   buttons: {

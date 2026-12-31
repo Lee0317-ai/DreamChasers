@@ -14,7 +14,7 @@ const outputRoot = path.resolve(__dirname, `../cocos/hulebu-cocos-3.8.8/assets/r
 const sourceRoot = process.env.HULEBU_SEASIDE_SOURCE || path.resolve(__dirname, "../source-assets/seaside-20261216");
 
 // 不裁边的不透明背景(场景图要铺满,不能被 trim 缩掉)。
-const OPAQUE_FILES = new Set(["bg-login.png", "bg-lobby.png", "bg-board.png", "bg-map.png"]);
+const OPAQUE_FILES = new Set(["bg-login.png", "bg-lobby.png", "bg-board.png", "bg-board-wide.png", "bg-map.png"]);
 
 function ensureDirectory(d) { fs.mkdirSync(d, { recursive: true }); }
 function stableUuid(relativePath, suffix = "") {

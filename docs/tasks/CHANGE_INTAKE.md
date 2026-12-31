@@ -4006,3 +4006,23 @@ Lee 认可「叠桥」满桌构图，希望有多款随机出现。先在独立�
 - 目标：重设计奖励三选一卡片（竖版海风底图、海风 Q 版图标、奶油徽章、选中上抬、文字不裁切）。
 - 范围：seaside 素材与 Catalog、GameSceneController 奖励绘制、契约测试、任务文档。
 - 验收：tsc 与 shared 全绿、预览截图确认。
+## 2026-12-31：T322 LabelOutline deprecated 迁移
+
+- 来源：T321 完成后的下一轮 Plan（Lee 确认「继续123」）。
+- 目标：消除预览控制台 LabelOutline color/width deprecated 警告，迁移到新 API。
+- 范围：GameSceneController.ts 等出现 LabelOutline 的脚本、任务文档。
+- 验收：tsc 通过；预览控制台零 deprecated 警告；shared 测试全绿。
+
+## 2026-12-31：T323 牌局页横屏适配
+
+- 来源：T321 遗留项（桌面宽屏牌局页居中竖栏 + 沙色 letterbox）。
+- 目标：生成横版台面画，桌面宽屏牌局页全幅铺背景不再露沙色边。
+- 范围：source-assets/seaside-20261216、Cocos resources、HulebuSeasideUiCatalog.ts、GameSceneController.ts 台面绘制、任务文档。
+- 验收：1280x720 CDP 截图全铺无 letterbox；竖屏回归不破坏；tsc 与 shared 全绿。
+
+## 2026-12-31：T324 奖励页真实流程验收
+
+- 来源：T321 遗留项（三选一卡片未做实机整页截图）。
+- 目标：CDP 驱动真实对局连过教学前 3 关，触发三选一奖励页，截图验收卡片渲染与点击确认链路。
+- 范围：tmp 验收脚本、发现问题后的 UI 修复、任务文档。
+- 验收：奖励页整页截图含三张新海风卡；点击卡片 + 确认无报错进入下一关。

@@ -1,7 +1,7 @@
 {
   "version": "seaside-20261216",
   "task": "T312-seaside",
-  "assetCount": 63,
+  "assetCount": 64,
   "assets": {
     "badge": {
       "output": "badge.png",
@@ -9,6 +9,13 @@
       "height": 362,
       "colorType": 6,
       "sourceSha256": "db99239a04dbb5ed11b97973a01f22e7f8ef7872fe1fc4e359b6a99f0b6f70eb"
+    },
+    "bg-board-wide": {
+      "output": "bg-board-wide.png",
+      "width": 1536,
+      "height": 1024,
+      "colorType": 2,
+      "sourceSha256": "06602652f97d8a161934f13162f6900643dff1193a778c5c8e927f84990819ac"
     },
     "bg-board": {
       "output": "bg-board.png",

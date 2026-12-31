@@ -50,6 +50,8 @@ describe("hulebu seaside UI asset contract (T312)", () => {
     expect(HULEBU_SEASIDE_UI_SPRITES.misc.toast).toContain("toast-capsule");
     // T314 局内牌局组件。
     expect(HULEBU_SEASIDE_UI_SPRITES.backgrounds.board).toContain("bg-board");
+    // T323 横版台面(宽屏牌局)。
+    expect(HULEBU_SEASIDE_UI_SPRITES.backgrounds.boardWide).toContain("bg-board-wide");
     expect(HULEBU_SEASIDE_UI_SPRITES.board.handTray).toContain("tray-hand");
     expect(HULEBU_SEASIDE_UI_SPRITES.board.dropZone).toContain("drop-zone");
     expect(HULEBU_SEASIDE_UI_SPRITES.board.meldPool).toContain("meld-pool");
@@ -78,7 +80,7 @@ describe("hulebu seaside UI asset contract (T312)", () => {
       const pngPath = path.join(uiRoot, asset.output);
       expect(fs.existsSync(pngPath), asset.output).toBe(true);
       expect(readPngColorType(pngPath), key).toBe(asset.colorType);
-      if (asset.output === "bg-login.png" || asset.output === "bg-lobby.png" || asset.output === "bg-board.png" || asset.output === "bg-map.png") {
+      if (asset.output === "bg-login.png" || asset.output === "bg-lobby.png" || asset.output === "bg-board.png" || asset.output === "bg-board-wide.png" || asset.output === "bg-map.png") {
         expect(asset.colorType, key).toBe(2); // 场景背景不透明
       } else {
         expect(asset.colorType, key).toBe(6); // 组件透明
