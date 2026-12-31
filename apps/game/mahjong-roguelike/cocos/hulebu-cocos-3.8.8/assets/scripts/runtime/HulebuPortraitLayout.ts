@@ -24,7 +24,8 @@ function scaled(value: number, scale: number): number {
 /** Fixed portrait bands, measured from the bottom of the Cocos UI canvas. */
 export function resolveHulebuPortraitZones(layout: HulebuPortraitLayoutInput): HulebuPortraitZones {
   const scale = layout.scale;
-  const toolY = scaled(25, scale);
+  // T321: 工具行上抬 4 格,宽屏预览下按钮不再贴住画布下缘。
+  const toolY = scaled(29, scale);
   const slotY = scaled(80, scale);
   const reserveY = slotY + scaled(62, scale);
   const comboY = slotY + scaled(130, scale);

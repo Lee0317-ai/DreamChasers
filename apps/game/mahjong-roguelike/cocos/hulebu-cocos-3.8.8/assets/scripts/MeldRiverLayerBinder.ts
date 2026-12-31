@@ -167,10 +167,11 @@ export class MeldRiverLayerBinder extends Component {
 
     const title = this.ensureLabel(panel, "Title");
     title.string = meldCount > 0 ? "已碰牌池" : "已碰牌池 · 暂无";
-    title.fontSize = scaleLayoutValue(11, layout.scale);
+    title.fontSize = scaleLayoutValue(meldCount > 0 ? 11 : 12, layout.scale);
     title.lineHeight = scaleLayoutValue(14, layout.scale);
     title.color = new Color(250, 226, 171, 255);
-    title.node.setPosition(new Vec3(0, scaleLayoutValue(31, layout.scale), 2));
+    // T321: 空池时文案居中放,避免压在美术框顶部装饰上。
+    title.node.setPosition(new Vec3(0, scaleLayoutValue(meldCount > 0 ? 31 : 0, layout.scale), 2));
     title.node.getComponent(UITransform)?.setContentSize(transform.width, scaleLayoutValue(18, layout.scale));
   }
 

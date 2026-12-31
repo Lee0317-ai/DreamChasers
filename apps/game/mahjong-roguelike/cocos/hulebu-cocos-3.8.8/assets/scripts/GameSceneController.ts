@@ -171,6 +171,19 @@ const HULEBU_META_FLOW_PRIMARY = new Color(62, 213, 152, 255);
 const HULEBU_META_FLOW_PRIMARY_TEXT = new Color(255, 255, 255, 255);
 const HULEBU_META_FLOW_SOFT_GREEN = new Color(214, 245, 232, 255);
 const HULEBU_META_FLOW_SOFT_CORAL = new Color(255, 224, 235, 255);
+// T321: 玩法页模式角标——饱和主题色(香蕉黄/湖水蓝/珊瑚红/叶绿),白字或可可字按底色调。
+const HULEBU_MODE_MARK_FILLS = [
+  new Color(255, 201, 60, 255),
+  new Color(47, 185, 206, 255),
+  new Color(255, 107, 107, 255),
+  new Color(123, 201, 111, 255),
+];
+const HULEBU_MODE_MARK_INKS = [
+  new Color(59, 42, 32, 255),
+  new Color(255, 252, 244, 255),
+  new Color(255, 252, 244, 255),
+  new Color(255, 252, 244, 255),
+];
 const HULEBU_META_UPGRADE_COSTS: Record<HulebuMetaUpgradeAxis, number[]> = {
   reserveBonus: [80, 240],
   shieldBonus: [120, 260, 420],
@@ -1865,7 +1878,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLeftLabel(overlay, "ArchetypeSubtitle", "每局开局前决定本局打法", 136, 92, 232, 20, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "ArchetypeCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "ArchetypeCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "ArchetypeCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "ArchetypeCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawRunArchetypeChoices(overlay);
   }
 
@@ -1968,7 +1981,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowSurface(overlay, "LobbyCurrency", 315, 62, 108, 42, layout);
     // T308：铜钱胶囊换贴纸徽章。
     this.applyMetaFlowArt(this.ensureChild(overlay, "LobbyCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "LobbyCoins", `${this.metaCoins} 铜钱`, 322, 62, 80, 22, 12, HULEBU_META_FLOW_TITLE, layout);
+    this.drawMetaFlowLabel(overlay, "LobbyCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, HULEBU_META_FLOW_TITLE, layout);
     this.drawLobbyModeChoices(overlay);
     // T315: 概念稿底导航无容器——图标直接浮在沙滩上,选中态靠香蕉黄块表达。
     // T315: 底导航与入口卡统一为彩色方卡家族;选中项更大并上抬。
@@ -2027,11 +2040,13 @@ export class GameSceneController extends Component {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.setGameplayPresentationVisible(false);
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowLabel(overlay, "ModesTitleText", "选择模式", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowLabel(overlay, "ModesSubtitle", "想打哪一种，先从下面选", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
+    // T321: 标题骑香蕉黄横幅,与奖励/结算页同一语言;副标题加奶白描边压住在天空上。
+    this.drawMetaFlowSprite(overlay, "ModesTitleArt", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 116, 260, 88, layout, true);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "ModesTitleText", "选择模式", 195, 124, 180, 34, 22, CASUAL_INK, layout), 3);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "ModesSubtitle", "想打哪一种，先从下面选", 195, 172, 250, 22, 11, new Color(91, 57, 36, 255), layout));
     this.drawMetaFlowSurface(overlay, "ModesCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "ModesCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "ModesCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "ModesCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     const modes: Array<{ id: string; title: string; detail: string; mark: string; handler: () => void; badge: string }> = [
       { id: "main", title: "主线闯关", detail: "章节旅程 · 五章二十层", mark: "主", handler: () => this.showMainlineMapOverlay(), badge: this.getMainlineProgressText() },
       { id: "endless", title: "无尽牌山", detail: "一层一层往上冲", mark: "尽", handler: () => this.startEndlessRun(), badge: this.getEndlessProgressText() },
@@ -2039,7 +2054,7 @@ export class GameSceneController extends Component {
       { id: "advanced", title: "高阶周目", detail: "东风南风西风北风", mark: "阶", handler: () => this.showAdvancedRunOverlay(), badge: this.getAdvancedProgressText() },
     ];
     modes.forEach((mode, index) => {
-      const y = 220 + index * 108;
+      const y = 234 + index * 108;
       const card = this.drawMetaFlowActionButton(
         overlay,
         `ModeCard_${mode.id}`,
@@ -2055,8 +2070,8 @@ export class GameSceneController extends Component {
         HULEBU_META_FLOW_BODY,
       );
       this.applyMetaFlowArt(card, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
-      const badge = this.drawMetaFlowChildSurface(card, "ModeMark", -132, 0, 48, 48, layout, index % 2 === 0 ? HULEBU_META_FLOW_SOFT_GREEN : HULEBU_META_FLOW_SOFT_CORAL, HULEBU_META_FLOW_SURFACE_STROKE, 14);
-      this.drawMetaFlowChildLabel(badge, "ModeMarkText", mode.mark, 0, 0, 38, 36, 16, HULEBU_META_FLOW_TITLE, layout);
+      const badge = this.drawMetaFlowChildSurface(card, "ModeMark", -132, 0, 48, 48, layout, HULEBU_MODE_MARK_FILLS[index % HULEBU_MODE_MARK_FILLS.length], HULEBU_META_FLOW_SURFACE_STROKE, 14);
+      this.drawMetaFlowChildLabel(badge, "ModeMarkText", mode.mark, 0, 0, 38, 36, 16, HULEBU_MODE_MARK_INKS[index % HULEBU_MODE_MARK_INKS.length], layout);
       this.drawMetaFlowChildLabel(card, "ModeTitle", mode.title, 18, 20, 188, 24, 15, HULEBU_META_FLOW_TITLE, layout);
       this.drawMetaFlowChildLabel(card, "ModeDetail", mode.detail, 18, -4, 188, 18, 10, HULEBU_META_FLOW_MUTED, layout);
       this.drawMetaFlowChildLabel(card, "ModeBadge", mode.badge, 18, -26, 188, 16, 9, HULEBU_META_FLOW_ACCENT, layout);
@@ -2223,11 +2238,12 @@ export class GameSceneController extends Component {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.gamePhase = "meta";
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowLabel(overlay, "MetaTitle", "局外成长", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowLabel(overlay, "MetaSubtitle", `铜钱 ${this.metaCoins} · 点击升级，下一局生效`, 195, 152, 280, 22, 11, HULEBU_META_FLOW_MUTED, layout);
+    this.drawMetaFlowSprite(overlay, "MetaTitleArt", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 116, 260, 88, layout, true);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "MetaTitle", "局外成长", 195, 124, 180, 34, 22, CASUAL_INK, layout), 3);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "MetaSubtitle", `铜钱 ${this.metaCoins} · 点击升级，下一局生效`, 195, 172, 280, 22, 11, new Color(91, 57, 36, 255), layout));
     this.drawMetaFlowSurface(overlay, "MetaCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "MetaCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "MetaCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "MetaCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawMetaUpgradeChoices(overlay);
     this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "MetaUpgrade_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
@@ -2237,11 +2253,12 @@ export class GameSceneController extends Component {
     const layout = this.latestLayout ?? resolveHulebuRuntimeLayout();
     this.gamePhase = "collection";
     this.drawMetaFlowBackdrop(overlay, layout);
-    this.drawMetaFlowLabel(overlay, "CollectionTitle", "成就图鉴", 195, 122, 180, 34, 22, HULEBU_META_FLOW_TITLE, layout);
-    this.drawMetaFlowLabel(overlay, "CollectionSubtitle", "查看当前旅程、最近战绩和账号状态", 195, 152, 300, 22, 11, HULEBU_META_FLOW_MUTED, layout);
+    this.drawMetaFlowSprite(overlay, "CollectionTitleArt", HULEBU_SEASIDE_UI_SPRITES.hud.titlePlaque, 195, 116, 260, 88, layout, true);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "CollectionTitle", "成就图鉴", 195, 124, 180, 34, 22, CASUAL_INK, layout), 3);
+    this.applyCreamOutline(this.drawMetaFlowLabel(overlay, "CollectionSubtitle", "查看当前旅程、最近战绩和账号状态", 195, 172, 300, 22, 11, new Color(91, 57, 36, 255), layout));
     this.drawMetaFlowSurface(overlay, "CollectionCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "CollectionCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "CollectionCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "CollectionCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawCollectionSummary(overlay);
     this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "Collection_Back", "返回大厅", 195, 754, 168, 46, () => this.returnToLobby(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, false);
   }
@@ -2256,7 +2273,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "AdvancedSubtitle", "选择风场后进入本局流派", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "AdvancedCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "AdvancedCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "AdvancedCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawAdvancedRunChoices(overlay);
     this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedRun_Back", "返回模式", 195, 754, 168, 46, () => this.showModeSelectionOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
   }
@@ -2273,7 +2290,7 @@ export class GameSceneController extends Component {
     this.drawMetaFlowLabel(overlay, "AdvancedAbilitySubtitle", "选择一项承压能力", 195, 152, 250, 22, 11, HULEBU_META_FLOW_MUTED, layout);
     this.drawMetaFlowSurface(overlay, "AdvancedAbilityCurrency", 315, 62, 108, 42, layout);
     this.applyMetaFlowArt(this.ensureChild(overlay, "AdvancedAbilityCurrency"), HULEBU_SEASIDE_UI_SPRITES.hud.badge, true);
-    this.drawMetaFlowLabel(overlay, "AdvancedAbilityCoins", `${this.metaCoins} 铜钱`, 315, 62, 92, 22, 12, new Color(80, 48, 26, 255), layout);
+    this.drawMetaFlowLabel(overlay, "AdvancedAbilityCoins", `${this.metaCoins} 铜钱`, 330, 62, 72, 22, 12, new Color(80, 48, 26, 255), layout);
     this.drawAdvancedAbilityChoices(overlay);
     this.applyMetaFlowArt(this.drawMetaFlowActionButton(overlay, "AdvancedAbility_Back", "返回风场", 195, 754, 168, 46, () => this.showAdvancedRunOverlay(), layout, HULEBU_META_FLOW_SURFACE_FILL, HULEBU_META_FLOW_SURFACE_STROKE, HULEBU_META_FLOW_BODY, 14), HULEBU_SEASIDE_UI_SPRITES.buttons.secondary, true);
   }
@@ -2710,7 +2727,7 @@ export class GameSceneController extends Component {
         `MetaUpgrade_${option.axis}`,
         "",
         195,
-        210 + index * 76,
+        218 + index * 76,
         340,
         64,
         () => this.upgradeMetaAxis(option.axis),
@@ -2723,7 +2740,8 @@ export class GameSceneController extends Component {
       this.applyMetaFlowArt(button, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       const upgradeTitle = this.drawMetaFlowChildLabel(button, "UpgradeTitle", option.axis === "riverBonus" ? "牌河容量" : `${option.label} Lv${value}`, -12, 10, 150, 22, 14, HULEBU_META_FLOW_TITLE, layout);
       upgradeTitle.horizontalAlign = Label.HorizontalAlign.LEFT;
-      const upgradeDetail = this.drawMetaFlowChildLabel(button, "UpgradeDetail", this.getMetaUpgradeDetailText(option.axis, priceText), -12, -14, 150, 18, 10, HULEBU_META_FLOW_MUTED, layout);
+      // T321: 详情行上移,避开卡片美术底部的海藻装饰区。
+      const upgradeDetail = this.drawMetaFlowChildLabel(button, "UpgradeDetail", this.getMetaUpgradeDetailText(option.axis, priceText), -12, -8, 150, 18, 10, HULEBU_META_FLOW_MUTED, layout);
       upgradeDetail.horizontalAlign = Label.HorizontalAlign.LEFT;
       this.drawMetaFlowChildLabel(button, "UpgradePrice", priceText, 116, 0, 70, 22, 11, HULEBU_META_FLOW_ACCENT, layout);
     });
@@ -2783,27 +2801,27 @@ export class GameSceneController extends Component {
       detailHeight?: number;
       detailFontSize?: number;
     }> = [
-      { name: "CollectionSurface", title: "本轮与最近", detail: `本轮：${currentRunText}\n最近：${lastRunText}`, y: 220, height: 84 },
-      { name: "CollectionGrowth", title: "永久成长", detail: growthText, y: 314, height: 70 },
+      { name: "CollectionSurface", title: "本轮与最近", detail: `本轮：${currentRunText}\n最近：${lastRunText}`, y: 228, height: 84 },
+      { name: "CollectionGrowth", title: "永久成长", detail: growthText, y: 322, height: 70 },
       {
         name: "CollectionModes",
         title: "模式进度",
         detail: `主线 ${this.getMainlineProgressText()}\n无尽 ${this.getEndlessProgressText()}\n每日 ${this.metaProgress.dailyStreak > 0 ? `连续 ${this.metaProgress.dailyStreak} 天` : "尚未参与"}\n高阶 ${this.getAdvancedProgressText()}`,
-        y: 404,
-        height: 104,
-        titleY: 28,
-        detailY: -8,
-        detailHeight: 66,
+        y: 412,
+        height: 112,
+        titleY: 34,
+        detailY: -6,
+        detailHeight: 60,
         detailFontSize: 8,
       },
-      { name: "CollectionAchievements", title: `图鉴 ${unlockedCount}/${HULEBU_ACHIEVEMENTS.length}`, detail: nextAchievement ? `下一项：${nextAchievement.title} · ${nextAchievement.hint}` : "首批图鉴已齐", y: 514, height: 84 },
-      { name: "CollectionAccount", title: "账号与同步", detail: this.getAccountSyncStatusText(), y: 606, height: 70 },
+      { name: "CollectionAchievements", title: `图鉴 ${unlockedCount}/${HULEBU_ACHIEVEMENTS.length}`, detail: nextAchievement ? `下一项：${nextAchievement.title} · ${nextAchievement.hint}` : "首批图鉴已齐", y: 522, height: 84 },
+      { name: "CollectionAccount", title: "账号与同步", detail: this.getAccountSyncStatusText(), y: 614, height: 70 },
     ];
     cards.forEach((card) => {
       const surface = this.drawMetaFlowSurface(overlay, card.name, 195, card.y, 340, card.height, layout);
       this.applyMetaFlowArt(surface, HULEBU_SEASIDE_UI_SPRITES.cards.cream, true);
       this.drawMetaFlowChildLabel(surface, "CardTitle", card.title, -56, card.titleY ?? 14, 182, 22, 13, HULEBU_META_FLOW_TITLE, layout);
-      const detail = this.drawMetaFlowChildLabel(surface, "CardDetail", card.detail, 18, card.detailY ?? -14, 204, card.detailHeight ?? Math.max(20, card.height - 32), card.detailFontSize ?? 9, HULEBU_META_FLOW_MUTED, layout);
+      const detail = this.drawMetaFlowChildLabel(surface, "CardDetail", card.detail, 18, card.detailY ?? -9, 204, card.detailHeight ?? Math.max(20, card.height - 36), card.detailFontSize ?? 9, HULEBU_META_FLOW_MUTED, layout);
       detail.horizontalAlign = Label.HorizontalAlign.LEFT;
     });
   }
@@ -4557,7 +4575,7 @@ export class GameSceneController extends Component {
       layout.width / 2 - scaleLayoutValue(138, layout.scale),
       zones.toolY,
       84,
-      44,
+      40,
       "",
       layout,
     );
@@ -4597,8 +4615,10 @@ export class GameSceneController extends Component {
       }
       feltTransform.setContentSize(layout.width * fitScale, layout.height * fitScale);
     });
+    // T321: 白色整宽条带改为半透明深湖绿内嵌带,衬在明牌/牌河胶囊后面,减少白板条感。
     this.drawRoundedPanel(root, "BoardZones", layout.width / 2, zones.riverY,
-      layout.width, scaleLayoutValue(54, layout.scale), 0, CASUAL_PANEL, CASUAL_OUTLINE, 0, layout);
+      layout.width - scaleLayoutValue(16, layout.scale), scaleLayoutValue(50, layout.scale),
+      scaleLayoutValue(10, layout.scale), new Color(13, 94, 100, 70), new Color(13, 94, 100, 0), 0, layout);
   }
 
   private drawTopPlaques(root: Node, layout: RuntimeLayout, levelOrder: number): void {
@@ -4626,6 +4646,34 @@ export class GameSceneController extends Component {
       layout,
     );
 
+    // T321: 牌匾接海风徽章美术——关卡香蕉黄横幅、分数珊瑚红徽章、余牌湖水蓝徽章。
+    this.applyShellPanelArt(root, "LevelPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.level, 108, 54, layout);
+    this.applyShellPanelArt(root, "ScorePlaque", HULEBU_SEASIDE_UI_SPRITES.hud.score, 94, 52, layout);
+    this.applyShellPanelArt(root, "ProgressPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.remaining, 112, 52, layout);
+  }
+
+  // T321: 给牌局页 Graphics 面板贴海风美术。美术作为最底层子节点放入,
+  // 文字的 DynamicFace 保持透明底叠在上面;加载失败时保留原 Graphics 色块兜底。
+  private applyShellPanelArt(root: Node, name: string, spritePath: string, width: number, height: number, layout: RuntimeLayout): void {
+    const node = root.getChildByName(name);
+    if (!node) {
+      return;
+    }
+    const artNode = this.ensureChild(node, "ShellArt");
+    artNode.layer = node.layer;
+    artNode.setPosition(new Vec3(0, 0, -1));
+    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
+    uiTransform.setContentSize(scaleLayoutValue(width, layout.scale), scaleLayoutValue(height, layout.scale));
+    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    sprite.type = Sprite.Type.SIMPLE;
+    sprite.spriteFrame = null;
+    resources.load(spritePath, SpriteFrame, (error, spriteFrame) => {
+      if (error || !spriteFrame || !safeApplySpriteFrame(artNode, sprite, spriteFrame)) {
+        return;
+      }
+      node.getComponent(Graphics)?.clear();
+    });
   }
 
   private applyShellHud(hud: HulebuHudModel): void {
@@ -5114,8 +5162,8 @@ export class GameSceneController extends Component {
       "DynamicCounterMask",
       0,
       0,
-      scaleLayoutValue(84, layout.scale),
-      scaleLayoutValue(38, layout.scale),
+      scaleLayoutValue(80, layout.scale),
+      scaleLayoutValue(34, layout.scale),
       scaleLayoutValue(8, layout.scale),
       CASUAL_PANEL,
       CASUAL_OUTLINE,
@@ -5134,9 +5182,9 @@ export class GameSceneController extends Component {
   private drawBottomToolButtons(root: Node, layout: RuntimeLayout): void {
     const y = resolveHulebuPortraitZones(layout).toolY;
     const tools = [
-      { name: "ToolButton_Wash", label: "洗牌", offset: -46, handler: () => this.useShuffleTool() },
-      { name: "ToolButton_Undo", label: "撤回", offset: 46, handler: () => this.useUndoTool() },
-      { name: "ToolButton_Hint", label: "弃牌", offset: 138, handler: () => this.startDiscardSelection() },
+      { name: "ToolButton_Wash", label: "洗牌", offset: -46, handler: () => this.useShuffleTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle },
+      { name: "ToolButton_Undo", label: "撤回", offset: 46, handler: () => this.useUndoTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.undo },
+      { name: "ToolButton_Hint", label: "弃牌", offset: 138, handler: () => this.startDiscardSelection(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
     ];
 
     tools.forEach((tool) => {
@@ -5150,6 +5198,32 @@ export class GameSceneController extends Component {
         tool.handler,
         layout,
       );
+      // T321: 工具钮接海风图标——洗牌/撤回/弃牌各配一张软糖图标。
+      this.applyShellToolIcon(root, tool.name, tool.icon, layout);
+    });
+  }
+
+  // T321: 工具钮图标贴图,放在按钮左侧;按钮本体保留 Graphics 奶油底。
+  private applyShellToolIcon(root: Node, name: string, spritePath: string, layout: RuntimeLayout): void {
+    const node = root.getChildByName(name);
+    if (!node) {
+      return;
+    }
+    const artNode = this.ensureChild(node, "ToolIcon");
+    artNode.layer = node.layer;
+    artNode.setPosition(new Vec3(-scaleLayoutValue(25, layout.scale), 0, 1));
+    const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
+    uiTransform.setContentSize(scaleLayoutValue(22, layout.scale), scaleLayoutValue(22, layout.scale));
+    const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    sprite.type = Sprite.Type.SIMPLE;
+    sprite.spriteFrame = null;
+    resources.load(spritePath, SpriteFrame, (error, spriteFrame) => {
+      if (error || !spriteFrame) {
+        artNode.active = false;
+        return;
+      }
+      safeApplySpriteFrame(artNode, sprite, spriteFrame);
     });
   }
 
@@ -5190,7 +5264,7 @@ export class GameSceneController extends Component {
       x,
       y,
       scaleLayoutValue(84, layout.scale),
-      scaleLayoutValue(44, layout.scale),
+      scaleLayoutValue(40, layout.scale),
       scaleLayoutValue(8, layout.scale),
       CASUAL_PANEL,
       CASUAL_OUTLINE,
@@ -5205,10 +5279,11 @@ export class GameSceneController extends Component {
       node.on(Node.EventType.TOUCH_END, handler, this);
       node.on(Button.EventType.CLICK, handler, this);
     }
-    this.writeShellLabel(node, "Label", label, scaleLayoutValue(15, layout.scale), CASUAL_INK)
-      .node.setPosition(new Vec3(-scaleLayoutValue(10, layout.scale), 0, 1));
+    // T321: 左侧让给图标,文字右移;徽标挪到右上角半出框(休闲游戏通用角标位)。
+    this.writeShellLabel(node, "Label", label, scaleLayoutValue(14, layout.scale), CASUAL_INK)
+      .node.setPosition(new Vec3(scaleLayoutValue(5, layout.scale), 0, 1));
     const badge = this.ensureChild(node, "Badge");
-    badge.setPosition(new Vec3(scaleLayoutValue(25, layout.scale), 0, 0));
+    badge.setPosition(new Vec3(scaleLayoutValue(35, layout.scale), scaleLayoutValue(16, layout.scale), 0));
     this.drawRoundedPanel(
       node,
       "BadgeBack",

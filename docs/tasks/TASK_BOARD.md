@@ -433,4 +433,5 @@
 | T318 | P1 | 奖励页海风卡片重设计 | Lee | 已完成 | T314、T317 | - apps/game/mahjong-roguelike/source-assets/seaside-20261216/ | - npm exec -w packages/shared vitest -- run |
 | T319 | 未填写 | 主线航线地图页海风重设计 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 |
 | T320 | 未填写 | 地图页与局内操作页接入 agent-sprite-forge 新管线重做 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 |
+| T321 | 未填写 | 剩余页面素材新管线重做 + 牌局页重点打磨 | 未填写 | 未填写 | 未填写 | 未填写 | 未填写 |
 <!-- DOCS_SYNC_TASKS_END -->
