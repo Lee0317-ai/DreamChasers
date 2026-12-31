@@ -632,7 +632,7 @@ export class HulebuRuntimeState {
     const configCenterX = 310;
     const configCenterY = 180;
     const boardCenterX = scaleLayoutValue(screenWidth / 2, layoutScale);
-    const boardCenterY = scaleLayoutValue(screenHeight * 0.56, layoutScale);
+    const boardCenterY = scaleLayoutValue(screenHeight * 0.46, layoutScale);
     const boardTiles = this.tiles.filter((tile) => tile.location === "board");
     const configuredTilesById = new Map(this.level.tiles.map((tile) => [tile.id, tile]));
     const isLooseTile = (tile: HulebuRuntimeTile): boolean => {
@@ -652,12 +652,12 @@ export class HulebuRuntimeState {
     const configHeight = Math.max(1, Math.max(...boardYs) - Math.min(...boardYs));
     const fittedBoardScale = Math.min(
       (screenWidth - 92) / (configWidth + 52),
-      (screenHeight * 0.38) / (configHeight + 70),
+      (screenHeight * 0.46) / (configHeight + 70),
     );
     const densityScaleFloor = boardTiles.length <= 48 ? 0.92 : boardTiles.length <= 96 ? 0.78 : 0.62;
-    const stackScale = Math.min((screenWidth - 20) / (configWidth + 32), screenHeight * .36 / (configHeight + 43), 1.45);
+    const stackScale = Math.min((screenWidth - 20) / (configWidth + 32), screenHeight * .44 / (configHeight + 43), 1.6);
     const boardScale = (stacked ? stackScale : Math.min(1.05, Math.max(densityScaleFloor, fittedBoardScale))) * layoutScale;
-    const boardVisualScale = stacked ? stackScale : Math.min(1.45, Math.max(1, boardScale / (0.62 * layoutScale)));
+    const boardVisualScale = stacked ? stackScale : Math.min(1.7, Math.max(1, boardScale / (0.62 * layoutScale)));
     const portraitZones = resolveHulebuPortraitZones({
       width: layout.width,
       height: layout.height,

@@ -422,8 +422,8 @@ const HULEBU_MOUNTAIN_TEMPLATE_DEFINITIONS: Record<HulebuMountainTemplateId, Hul
     },
     getColumnPosition({ columnIndex, columnCount }) {
       const angle = (Math.PI * 2 * columnIndex) / Math.max(1, columnCount);
-      const radiusX = 142;
-      const radiusY = 92;
+      const radiusX = 118;
+      const radiusY = 78;
 
       return {
         x: round(Math.cos(angle) * radiusX),
@@ -690,7 +690,7 @@ export function createMountainSkeleton(config: HulebuMountainGeneratorConfig): H
     const jitterY = (random() - 0.5) * randomness * 18;
 
     for (let layer = 0; layer < depth; layer += 1) {
-      const stackOffset = layer * 4;
+      const stackOffset = layer * 3;
       nodes.push({
         id: `node-${String(nodes.length + 1).padStart(3, "0")}`,
         x: round(basePosition.x + jitterX + stackOffset),
