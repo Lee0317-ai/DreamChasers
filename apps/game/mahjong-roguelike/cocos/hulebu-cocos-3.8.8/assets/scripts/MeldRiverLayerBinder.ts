@@ -17,8 +17,9 @@ const MELD_HEIGHT = 56;
 const GAP = 7;
 const MELD_TILE_WIDTH = 19;
 const MELD_TILE_HEIGHT = 27;
-const MELD_ENTRY_WIDTH = 122;
-const MELD_ENTRY_HEIGHT = 36;
+// T326: 明牌/牌河收编为小圆钮,不再占中部大条。
+const MELD_ENTRY_WIDTH = 56;
+const MELD_ENTRY_HEIGHT = 56;
 // T314 薄荷海风令牌: cream 面板 + ink 描边,徽章珊瑚红,深色衬底用 sea-deep。
 const PANEL_FILL = new Color(255, 243, 220, 255);
 const PANEL_STROKE = new Color(59, 42, 32, 255);
@@ -92,8 +93,9 @@ export class MeldRiverLayerBinder extends Component {
       this.node.addChild(entry);
     }
     entry.active = true;
+    // T326: 移到左上角,小圆钮。
     entry.setPosition(new Vec3(
-      centerLayoutX(scaleLayoutValue(69, layout.scale), layout),
+      centerLayoutX(scaleLayoutValue(28, layout.scale), layout),
       centerLayoutY(y, layout),
       1,
     ));
@@ -107,13 +109,13 @@ export class MeldRiverLayerBinder extends Component {
     graphics.fillColor = PANEL_FILL;
     graphics.strokeColor = PANEL_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
-    graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
+    graphics.circle(0, 0, transform.width / 2);
     graphics.fill();
     graphics.stroke();
     const label = this.ensureLabel(entry, "Label");
-    label.string = `明牌 ${meldCount} · ${this.meldPoolExpanded ? "收起" : "展开"}`;
-    label.fontSize = scaleLayoutValue(14, layout.scale);
-    label.lineHeight = scaleLayoutValue(14, layout.scale);
+    label.string = `${meldCount}`;
+    label.fontSize = scaleLayoutValue(18, layout.scale);
+    label.lineHeight = scaleLayoutValue(18, layout.scale);
     label.color = LABEL_TEXT;
     label.node.getComponent(UITransform)?.setContentSize(transform.width, transform.height);
 
@@ -126,7 +128,7 @@ export class MeldRiverLayerBinder extends Component {
     this.meldPoolExpanded = !this.meldPoolExpanded;
     const entryLabel = this.node.getChildByName("OpenMeldPoolEntry")?.getComponentInChildren(Label);
     if (entryLabel) {
-      entryLabel.string = `明牌 ${this.openMeldCount} · ${this.meldPoolExpanded ? "收起" : "展开"}`;
+      entryLabel.string = `${this.openMeldCount}`;
     }
     const panel = this.node.getChildByName("OpenMeldPoolBackdrop");
     if (panel) {
@@ -209,7 +211,8 @@ export class MeldRiverLayerBinder extends Component {
       this.riverNodes[index] = node;
       node.name = river.name;
       node.active = true;
-      node.setPosition(new Vec3(centerLayoutX(layout.width - s(22 + (riverNodes.length - 1 - index) * 31), layout), centerLayoutY(y, layout), 1));
+      // T326: 牌河牌紧贴右上角圆钮左侧。
+      node.setPosition(new Vec3(centerLayoutX(layout.width - s(56 + (riverNodes.length - 1 - index) * 31), layout), centerLayoutY(y + s(20), layout), 1));
       const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
       graphics.clear();
       graphics.fillColor = PANEL_EMPTY_FILL;
@@ -241,13 +244,14 @@ export class MeldRiverLayerBinder extends Component {
       this.node.addChild(status);
     }
     status.active = true;
+    // T326: 移到右上角,小圆钮。
     status.setPosition(new Vec3(
-      centerLayoutX(layout.width - scaleLayoutValue(113, layout.scale), layout),
+      centerLayoutX(layout.width - scaleLayoutValue(28, layout.scale), layout),
       centerLayoutY(y, layout),
       1,
     ));
     const transform = status.getComponent(UITransform) ?? status.addComponent(UITransform);
-    transform.setContentSize(scaleLayoutValue(82, layout.scale), scaleLayoutValue(38, layout.scale));
+    transform.setContentSize(scaleLayoutValue(56, layout.scale), scaleLayoutValue(56, layout.scale));
     const graphics = status.getComponent(Graphics) ?? status.addComponent(Graphics);
     graphics.clear();
     graphics.fillColor = this.discardSelectionActive
@@ -255,16 +259,14 @@ export class MeldRiverLayerBinder extends Component {
       : PANEL_FILL;
     graphics.strokeColor = this.discardSelectionActive ? DISCARD_SELECTION_STROKE : PANEL_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, layout.scale);
-    graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
+    graphics.circle(0, 0, transform.width / 2);
     graphics.fill();
     graphics.stroke();
 
     const label = this.ensureLabel(status, "Label");
-    label.string = this.discardSelectionActive
-      ? `选手牌入河\n${occupiedCount}/${capacity}`
-      : `牌河 ${occupiedCount}/${capacity}`;
-    label.fontSize = scaleLayoutValue(13, layout.scale);
-    label.lineHeight = scaleLayoutValue(13, layout.scale);
+    label.string = `${occupiedCount}/${capacity}`;
+    label.fontSize = scaleLayoutValue(14, layout.scale);
+    label.lineHeight = scaleLayoutValue(14, layout.scale);
     label.color = LABEL_TEXT;
     label.node.getComponent(UITransform)?.setContentSize(transform.width, transform.height);
   }

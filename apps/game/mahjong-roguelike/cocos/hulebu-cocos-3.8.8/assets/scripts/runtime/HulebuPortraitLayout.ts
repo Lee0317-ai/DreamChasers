@@ -24,14 +24,16 @@ function scaled(value: number, scale: number): number {
 /** Fixed portrait bands, measured from the bottom of the Cocos UI canvas. */
 export function resolveHulebuPortraitZones(layout: HulebuPortraitLayoutInput): HulebuPortraitZones {
   const scale = layout.scale;
-  // T321: 工具行上抬 4 格,宽屏预览下按钮不再贴住画布下缘。
-  const toolY = scaled(29, scale);
-  const slotY = scaled(80, scale);
-  const reserveY = slotY + scaled(62, scale);
-  const comboY = slotY + scaled(130, scale);
-  const riverY = comboY + scaled(59, scale);
-  const meldY = riverY + scaled(60, scale);
-  const topPlaqueY = layout.height - scaled(58, scale);
+  // T326: 牌局页整体重设计——顶栏压薄、牌桌撑大、组合按钮浮层化。
+  // 底栏: 4 个功能键贴底部,槽位在其上方。
+  const toolY = scaled(24, scale);
+  const slotY = scaled(78, scale);
+  const reserveY = slotY + scaled(56, scale);
+  // comboY 不再常驻——组合按钮改为选中牌后的浮层气泡,此值仅作浮层定位参考。
+  const comboY = slotY + scaled(118, scale);
+  const riverY = comboY + scaled(52, scale);
+  const meldY = riverY + scaled(54, scale);
+  const topPlaqueY = layout.height - scaled(42, scale);
 
   return {
     topPlaqueY,
@@ -41,7 +43,8 @@ export function resolveHulebuPortraitZones(layout: HulebuPortraitLayoutInput): H
     comboY,
     riverY,
     meldY,
-    tableTop: scaled(108, scale),
-    tableBottom: comboY + scaled(42, scale),
+    // T326: 牌桌区域撑大——顶部只留薄顶栏,底部让位给槽位+底栏。
+    tableTop: scaled(88, scale),
+    tableBottom: comboY + scaled(30, scale),
   };
 }

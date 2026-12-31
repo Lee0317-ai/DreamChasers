@@ -423,7 +423,7 @@ const HULEBU_MOUNTAIN_TEMPLATE_DEFINITIONS: Record<HulebuMountainTemplateId, Hul
     getColumnPosition({ columnIndex, columnCount }) {
       const angle = (Math.PI * 2 * columnIndex) / Math.max(1, columnCount);
       const radiusX = 118;
-      const radiusY = 78;
+      const radiusY = 98;
 
       return {
         x: round(Math.cos(angle) * radiusX),

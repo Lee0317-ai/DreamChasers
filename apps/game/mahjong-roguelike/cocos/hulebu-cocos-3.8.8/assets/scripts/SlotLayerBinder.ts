@@ -12,9 +12,10 @@ import { HULEBU_FORMAL_UI_SPRITES } from "./assets/HulebuFormalUiCatalog";
 import { resolveHulebuPortraitZones } from "./bootstrap/HulebuPortraitLayout";
 
 const { ccclass, property } = _decorator;
-const CELL_WIDTH = 40;
-const CELL_HEIGHT = 54;
-const CELL_GAP = 5;
+// T326: 槽位放大 1.3 倍,让牌更清晰。
+const CELL_WIDTH = 52;
+const CELL_HEIGHT = 70;
+const CELL_GAP = 4;
 // T314 薄荷海风令牌: 空槽沙滩色凹陷感、占用槽奶油、弃牌槽香蕉黄。
 const EMPTY_SLOT_FILL = new Color(242, 216, 164, 255);
 const EMPTY_SLOT_STROKE = new Color(59, 42, 32, 255);

@@ -4638,32 +4638,33 @@ export class GameSceneController extends Component {
   private drawTopPlaques(root: Node, layout: RuntimeLayout, levelOrder: number): void {
     const zones = resolveHulebuPortraitZones(layout);
     const y = zones.topPlaqueY;
+    // T326: 顶栏压薄——三个元素压成一排,高度从 54 降到 40,给牌桌让出更多空间。
     this.drawTopPlaque(
       root,
       "LevelPlaque",
-      scaleLayoutValue(58, layout.scale),
+      scaleLayoutValue(48, layout.scale),
       y,
-      108,
-      54,
-      `关卡\n${this.formatLevelLabel(levelOrder)}`,
+      72,
+      40,
+      `${this.formatLevelLabel(levelOrder)}`,
       layout,
     );
-    this.drawTopPlaque(root, "ScorePlaque", scaleLayoutValue(166, layout.scale), y, 94, 52, "分数\n0", layout);
+    this.drawTopPlaque(root, "ScorePlaque", scaleLayoutValue(150, layout.scale), y, 110, 40, "分数 0", layout);
     this.drawTopPlaque(
       root,
       "ProgressPlaque",
-      scaleLayoutValue(274, layout.scale),
+      scaleLayoutValue(268, layout.scale),
       y,
-      112,
-      52,
+      96,
+      40,
       "余牌 42",
       layout,
     );
 
     // T321: 牌匾接海风徽章美术——关卡香蕉黄横幅、分数珊瑚红徽章、余牌湖水蓝徽章。
-    this.applyShellPanelArt(root, "LevelPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.level, 108, 54, layout);
-    this.applyShellPanelArt(root, "ScorePlaque", HULEBU_SEASIDE_UI_SPRITES.hud.score, 94, 52, layout);
-    this.applyShellPanelArt(root, "ProgressPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.remaining, 112, 52, layout);
+    this.applyShellPanelArt(root, "LevelPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.level, 72, 40, layout);
+    this.applyShellPanelArt(root, "ScorePlaque", HULEBU_SEASIDE_UI_SPRITES.hud.score, 110, 40, layout);
+    this.applyShellPanelArt(root, "ProgressPlaque", HULEBU_SEASIDE_UI_SPRITES.hud.remaining, 96, 40, layout);
   }
 
   // T321: 给牌局页 Graphics 面板贴海风美术。美术作为最底层子节点放入,
@@ -4754,6 +4755,39 @@ export class GameSceneController extends Component {
     );
     panel.active = true;
     panel.setSiblingIndex(root.children.length - 1);
+
+    // T326: 新手提示加关闭按钮,点击后隐藏。
+    const closeBtn = panel.getChildByName("TutorialClose") ?? new Node("TutorialClose");
+    closeBtn.layer = panel.layer;
+    if (!closeBtn.parent) {
+      panel.addChild(closeBtn);
+    }
+    const closeSize = scaleLayoutValue(24, layout.scale);
+    closeBtn.getComponent(UITransform)?.setContentSize(closeSize, closeSize);
+    closeBtn.setPosition(new Vec3(
+      scaleLayoutValue(70, layout.scale),
+      scaleLayoutValue(22, layout.scale),
+      1,
+    ));
+    const closeGraphics = closeBtn.getComponent(Graphics) ?? closeBtn.addComponent(Graphics);
+    closeGraphics.clear();
+    closeGraphics.fillColor = CASUAL_INK;
+    closeGraphics.circle(0, 0, closeSize / 2);
+    closeGraphics.fill();
+    const closeLabel = closeBtn.getComponentInChildren(Label) ?? this.writeShellLabel(
+      closeBtn,
+      "CloseLabel",
+      "×",
+      scaleLayoutValue(16, layout.scale),
+      new Color(255, 255, 255, 255),
+      0,
+    );
+    closeLabel.node.setPosition(new Vec3(0, 0, 1));
+    closeBtn.getComponent(Button) ?? closeBtn.addComponent(Button);
+    closeBtn.off(Button.EventType.CLICK);
+    closeBtn.on(Button.EventType.CLICK, () => {
+      panel.active = false;
+    }, this);
 
     const title = this.writeShellLabel(
       panel,
@@ -5115,15 +5149,15 @@ export class GameSceneController extends Component {
       "DynamicLevelFace",
       0,
       0,
-      scaleLayoutValue(82, layout.scale),
-      scaleLayoutValue(38, layout.scale),
-      scaleLayoutValue(12, layout.scale),
+      scaleLayoutValue(56, layout.scale),
+      scaleLayoutValue(30, layout.scale),
+      scaleLayoutValue(8, layout.scale),
       PLAQUE_LEVEL_FILL,
       PLAQUE_LEVEL_FILL,
       0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), CASUAL_INK);
+    this.writeShellLabel(face, "Value", value, scaleLayoutValue(13, layout.scale), CASUAL_INK);
   }
 
   private drawScorePlaqueValue(plaque: Node, value: string, layout: RuntimeLayout): void {
@@ -5134,22 +5168,22 @@ export class GameSceneController extends Component {
       "DynamicScoreFace",
       0,
       0,
-      scaleLayoutValue(70, layout.scale),
-      scaleLayoutValue(38, layout.scale),
-      scaleLayoutValue(9, layout.scale),
+      scaleLayoutValue(86, layout.scale),
+      scaleLayoutValue(32, layout.scale),
+      scaleLayoutValue(7, layout.scale),
       PLAQUE_SCORE_FILL,
       PLAQUE_SCORE_FILL,
       0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Title", "分数", scaleLayoutValue(10, layout.scale), PLAQUE_LIGHT_TEXT, scaleLayoutValue(10, layout.scale));
+    this.writeShellLabel(face, "Title", "分数", scaleLayoutValue(9, layout.scale), PLAQUE_LIGHT_TEXT, scaleLayoutValue(8, layout.scale));
     this.writeShellLabel(
       face,
       "DynamicScoreValue",
       value,
-      scaleLayoutValue(17, layout.scale),
+      scaleLayoutValue(16, layout.scale),
       PLAQUE_LIGHT_TEXT,
-      -scaleLayoutValue(9, layout.scale),
+      -scaleLayoutValue(7, layout.scale),
     ).node.setSiblingIndex(face.children.length - 1);
   }
 
@@ -5159,15 +5193,15 @@ export class GameSceneController extends Component {
       "DynamicProgressFace",
       0,
       0,
-      scaleLayoutValue(92, layout.scale),
-      scaleLayoutValue(36, layout.scale),
-      scaleLayoutValue(9, layout.scale),
+      scaleLayoutValue(80, layout.scale),
+      scaleLayoutValue(30, layout.scale),
+      scaleLayoutValue(7, layout.scale),
       PLAQUE_REMAIN_FILL,
       PLAQUE_REMAIN_FILL,
       0,
     );
     face.setSiblingIndex(plaque.children.length - 1);
-    this.writeShellLabel(face, "Value", value, scaleLayoutValue(14, layout.scale), PLAQUE_LIGHT_TEXT);
+    this.writeShellLabel(face, "Value", value, scaleLayoutValue(13, layout.scale), PLAQUE_LIGHT_TEXT);
   }
 
   private drawCounterPlaqueValue(plaque: Node, layout: RuntimeLayout): void {

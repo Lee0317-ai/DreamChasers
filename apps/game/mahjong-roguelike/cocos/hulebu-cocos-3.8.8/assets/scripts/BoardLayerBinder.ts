@@ -18,13 +18,15 @@ const TILE_LOCKED_FACE_COLOR = new Color(255, 255, 255, 255);
 const TILE_STROKE_COLOR = new Color(191, 133, 67, 255);
 const TILE_STACK_HINT_COLOR = new Color(36, 112, 80, 210);
 const TILE_STACK_HINT_STROKE = new Color(245, 221, 174, 230);
+// T326: 顶层牌额外放大，让可点击的牌更突出，参考 Vita Mahjong 的层次感。
 const TILE_TOP_LAYER_THRESHOLD = 2;
-const TILE_TOP_SCALE_BOOST = 1.04;
+const TILE_TOP_SCALE_BOOST = 1.12;
 const TILE_TOP_STROKE_GLOW = new Color(244, 192, 74, 255);
 const TILE_TOP_SIDE_COLOR = new Color(10, 79, 64, 255);
 const TILE_TOP_FACE_COLOR = new Color(255, 252, 242, 255);
 const TILE_ACTIVE_SPRITE_COLOR = new Color(255, 255, 255, 255);
-const TILE_LOW_LAYER_OPACITY = 135;
+// T326: 底层牌更暗，拉开层级。
+const TILE_LOW_LAYER_OPACITY = 100;
 const TILE_LOCK_OVERLAP_THRESHOLD = 0.08;
 type BoardPointerEvent = EventTouch | EventMouse;
 type CanvasPointerEvent = MouseEvent | PointerEvent | TouchEvent;

@@ -629,10 +629,16 @@ export class HulebuRuntimeState {
     const layoutScale = Math.max(0.72, Math.min(1, layout.scale ?? 1));
     const screenWidth = Math.max(320, Math.round(layout.width / layoutScale));
     const screenHeight = Math.max(568, Math.round(layout.height / layoutScale));
-    const configCenterX = 310;
+    const boardXs_pre = this.tiles.filter((t) => t.location === "board").map((t) => t.x);
+    const configCenterX = boardXs_pre.length > 0
+      ? (Math.min(...boardXs_pre) + Math.max(...boardXs_pre)) / 2
+      : 310;
     const configCenterY = 180;
     const boardCenterX = scaleLayoutValue(screenWidth / 2, layoutScale);
-    const boardCenterY = scaleLayoutValue(screenHeight * 0.46, layoutScale);
+    // T326: 牌山视觉中心定位。注意 model.position.y 经 centerLayoutY 转世界坐标后
+    // 世界 +Y 向上,所以数值越大渲染越靠上;0.55 ≈ 牌山视觉中心落在屏幕顶部 45% 处，
+    // 给上方 HUD 留空间，同时减少牌山上方的空白。
+    const boardCenterY = scaleLayoutValue(screenHeight * 0.55, layoutScale);
     const boardTiles = this.tiles.filter((tile) => tile.location === "board");
     const configuredTilesById = new Map(this.level.tiles.map((tile) => [tile.id, tile]));
     const isLooseTile = (tile: HulebuRuntimeTile): boolean => {
@@ -651,21 +657,27 @@ export class HulebuRuntimeState {
     const configWidth = Math.max(1, Math.max(...boardXs) - Math.min(...boardXs));
     const configHeight = Math.max(1, Math.max(...boardYs) - Math.min(...boardYs));
     const fittedBoardScale = Math.min(
-      (screenWidth - 92) / (configWidth + 52),
-      (screenHeight * 0.46) / (configHeight + 70),
+      (screenWidth - 24) / (configWidth + 40),
+      (screenHeight * 0.65) / (configHeight + 60),
     );
-    const densityScaleFloor = boardTiles.length <= 48 ? 0.92 : boardTiles.length <= 96 ? 0.78 : 0.62;
-    const stackScale = Math.min((screenWidth - 20) / (configWidth + 32), screenHeight * .44 / (configHeight + 43), 1.6);
-    const boardScale = (stacked ? stackScale : Math.min(1.05, Math.max(densityScaleFloor, fittedBoardScale))) * layoutScale;
-    const boardVisualScale = stacked ? stackScale : Math.min(1.7, Math.max(1, boardScale / (0.62 * layoutScale)));
+    // T326: 牌山饱满但不超屏——非堆叠稀疏关牌面由 visualScale 决定，
+    // visualScale 与 boardScale 必须匹配：牌宽 32×visualScale，位置间距 32×boardScale，
+    // 若 visualScale > boardScale，牌会重叠并超出位置框定的范围。
+    // 因此非堆叠关 visualScale 直接取 boardScale（不额外放大），
+    // 堆叠关用 stackScale（宽度约束已含安全 padding）。
+    const densityScaleFloor = boardTiles.length <= 48 ? 1.1 : boardTiles.length <= 96 ? 0.92 : 0.75;
+    const stackScale = Math.min((screenWidth - 48) / (configWidth + 8), (screenHeight * 0.58) / (configHeight + 28), 2.8);
+    const boardScale = (stacked ? stackScale : Math.min(2.0, Math.max(densityScaleFloor, fittedBoardScale))) * layoutScale;
+    const boardVisualScale = stacked ? stackScale : boardScale / layoutScale;
     const portraitZones = resolveHulebuPortraitZones({
       width: layout.width,
       height: layout.height,
       cssHeight: layout.cssHeight ?? screenHeight,
       scale: layoutScale,
     });
-    const looseStartX = scaleLayoutValue(screenWidth - 210, layoutScale);
-    const looseStartY = portraitZones.meldY - scaleLayoutValue(8, layoutScale);
+    // T326: 游离牌(被移出的牌)收到右上角,紧贴牌河圆钮下方,避开牌山区域。
+    const looseStartX = scaleLayoutValue(screenWidth - 120, layoutScale);
+    const looseStartY = portraitZones.riverY + scaleLayoutValue(48, layoutScale);
 
     const bossProgress = this.getBossProgress();
     return {

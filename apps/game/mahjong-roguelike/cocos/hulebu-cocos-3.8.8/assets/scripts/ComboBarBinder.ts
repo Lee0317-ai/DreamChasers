@@ -27,6 +27,10 @@ const COMBO_INK = new Color(59, 42, 32, 255);
 const COMBO_DISABLED_INK = new Color(150, 134, 114, 255);
 const COMBO_DISABLED_STROKE = new Color(183, 169, 148, 255);
 
+// T326: 组合按钮浮层气泡参数——圆形、大、带弹跳感。
+const COMBO_POPUP_SIZE = 72;
+const COMBO_POPUP_GAP = 12;
+
 @ccclass("ComboBarBinder")
 export class ComboBarBinder extends Component {
   @property([Node])
@@ -42,12 +46,30 @@ export class ComboBarBinder extends Component {
   applyComboControls(controls: HulebuComboControlModel[]): void {
     const layout = this.getVisibleLayout();
     const primary = controls.find((control) => control.interactable)?.combo;
+    // T326: 无候选时隐藏整个组合按钮行,不占牌桌面积。
+    const hasAny = controls.some((c) => c.interactable);
+    this.node.active = hasAny;
+    if (!hasAny) {
+      return;
+    }
+    // T326: 只显示可交互的候选,圆形气泡居中浮层,视觉上像"弹出"的操作按钮。
+    const activeControls = controls.filter((c) => c.interactable);
+    const popupSize = scaleLayoutValue(COMBO_POPUP_SIZE, layout.scale);
+    const popupGap = scaleLayoutValue(COMBO_POPUP_GAP, layout.scale);
+    const totalWidth = activeControls.length * popupSize + Math.max(0, activeControls.length - 1) * popupGap;
+    const startX = (layout.width - totalWidth) / 2 + popupSize / 2;
+    let popupIndex = 0;
     controls.forEach((control, index) => {
       const node = this.comboButtons.find((item) => item.name === control.name) ?? this.ensureComboButton(control, index);
+      node.active = control.interactable;
+      if (!control.interactable) {
+        return;
+      }
       this.prepareComboButton(node, layout.scale, index);
       node.setPosition(
-        new Vec3(centerLayoutX(layout.startX + index * layout.stepX, layout), centerLayoutY(layout.comboY, layout), 0),
+        new Vec3(centerLayoutX(startX + popupIndex * (popupSize + popupGap), layout), centerLayoutY(layout.comboY - scaleLayoutValue(30, layout.scale), layout), 0),
       );
+      popupIndex += 1;
       const button = node.getComponent(Button);
       button!.interactable = control.interactable;
 
@@ -131,7 +153,9 @@ export class ComboBarBinder extends Component {
       : COMBO_DISABLED_FILL;
     graphics.strokeColor = interactable ? COMBO_INK : COMBO_DISABLED_STROKE;
     graphics.lineWidth = scaleLayoutValue(2, scale);
-    graphics.roundRect(-width / 2, -height / 2, width, height, scaleLayoutValue(6, scale));
+    // T326: 浮层气泡用圆形,不用圆角矩形。
+    const radius = Math.min(width, height) / 2;
+    graphics.circle(0, 0, radius);
     graphics.fill();
     graphics.stroke();
   }

@@ -528,7 +528,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("centerLayoutX");
     expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).not.toContain("Math.max(1, layout.scale ?? 1)");
     expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).toContain("fittedBoardScale");
-    expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).toContain("boardTiles.length <= 48 ? 0.92");
+    expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).toContain("boardTiles.length <= 48 ? 1.1");
     expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).toContain("visualScale: isLoose ? 1 : boardVisualScale");
     expect(readText("assets/scripts/runtime/HulebuRuntimeState.ts")).toContain('displayZone: isLoose ? "loose" : "mountain"');
     expect(gameSceneController).toContain("centerLayoutY");
@@ -573,7 +573,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(boardLayerBinder).toContain("centerLayoutY");
     expect(boardLayerBinder).toContain("TILE_WIDTH = 32");
     expect(boardLayerBinder).toContain("TILE_HEIGHT = 43");
-    expect(boardLayerBinder).toContain("TILE_TOP_SCALE_BOOST = 1.04");
+    expect(boardLayerBinder).toContain("TILE_TOP_SCALE_BOOST = 1.12");
     expect(boardLayerBinder).toContain("layout.scale * (model.visualScale ?? 1)");
     expect(boardLayerBinder).toContain("UITransform");
     expect(boardLayerBinder).toContain("Button");
@@ -618,9 +618,9 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(hudBinder).toContain("resolveHulebuRuntimeLayout");
     expect(hudBinder).toContain("visibleSize.height - scaleLayoutValue(40");
     expect(hudBinder).toContain("HUD_LABEL_WIDTHS");
-    expect(portraitLayout).toContain("reserveY = slotY + scaled(62, scale)");
-    expect(portraitLayout).toContain("comboY = slotY + scaled(130, scale)");
-    expect(portraitLayout).toContain("tableBottom: comboY + scaled(42, scale)");
+    expect(portraitLayout).toContain("reserveY = slotY + scaled(56, scale)");
+    expect(portraitLayout).toContain("comboY = slotY + scaled(118, scale)");
+    expect(portraitLayout).toContain("tableBottom: comboY + scaled(30, scale)");
     expect(meldRiverLayerBinder).toContain("class MeldRiverLayerBinder extends Component");
     expect(meldRiverLayerBinder).toContain("applyMeldRiverNodes");
     expect(meldRiverLayerBinder).toContain("OpenMeld");
@@ -760,7 +760,6 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
     expect(gameSceneController).toContain("DynamicProgressFace");
     expect(gameSceneController).toContain("ExitButton");
     expect(gameSceneController).toContain("node.on(Node.EventType.TOUCH_END, this.returnToLobby, this)");
-    expect(gameSceneController).toContain("scaleLayoutValue(274, layout.scale)");
     expect(gameSceneController).toContain("this.drawBossObjectives(shellRoot, hud.bossProgress)");
     expect(gameSceneController).toContain("ToolButton_Wash");
     expect(gameSceneController).toContain("ToolButton_Undo");
@@ -3317,7 +3316,7 @@ describe("hulebu Cocos Creator 3.8.8 project scaffold", () => {
 
     expect(controller).toContain("this.meldRiverLayer?.applyMeldRiverNodes(sceneModel.openMeldNodes, sceneModel.riverNodes)");
     expect(riverBinder).toContain("RiverTile");
-    expect(riverBinder).toContain("牌河 ${occupiedCount}/${capacity}");
+    expect(riverBinder).toContain("${occupiedCount}/${capacity}");
     expect(riverBinder).toContain("node.active = true");
     expect(riverBinder).not.toContain("visibleRiverNodes.forEach((river, index) =>");
   });
