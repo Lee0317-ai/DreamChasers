@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "provider": "openai",
+  "kind": "image",
+  "route": "codex-cli",
+  "requestedModel": "codex-image_gen",
+  "options": {
+    "tool": "image_gen"
+  },
+  "promptSha256": "27bb8f338e2660eeac970e410de9107a02902237ae2f996f72690c844b08f55a",
+  "fingerprint": "d6fc30ed5fa03c9121cec7ebacaca0b0a2e254e56705f84f48d50cdbd498afa9",
+  "estimate": {
+    "usd": 0.0,
+    "currency": "USD",
+    "pricesVersion": "2026-12-27",
+    "items": [],
+    "basis": "subscription quota call: no per-call USD price; counted by call caps"
+  },
+  "consent": {
+    "provider": "openai",
+    "model": "codex-image_gen",
+    "calls": 1,
+    "estimateUsd": 0.0,
+    "route": "codex-cli",
+    "quota": true,
+    "account": "the user's own Codex sign-in (ChatGPT)",
+    "note": "uses the subscription quota of that sign-in, never API credit"
+  },
+  "artSource": "host_image",
+  "execution": "execute",
+  "status": "submit_unknown",
+  "outputDir": "../../.forge-test/lock-run",
+  "receipt": {
+    "startedAt": "2026-12-31T02:32:05.877Z",
+    "submittedAt": "2026-12-31T02:32:05.879Z",
+    "completedAt": "2026-12-31T02:32:05.952Z",
+    "wallMs": 75,
+    "providerMs": 70,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "cli_media/1.2.1",
+    "outcomeCode": "PROVIDER_ERROR"
+  },
+  "ledger": {
+    "projectDir": "../..",
+    "reservationId": "a33a026ba72b4a2a82da97c247b260d0",
+    "status": "unknown"
+  },
+  "cliRun": {
+    "tool": "codex",
+    "runId": "56eeba3c7e334f6399178ab6cf344b83",
+    "cwd": "<tmp>/forge-cli-56eeba3c7e33-fa047101",
+    "startedAt": "2026-12-31T02:32:05.877Z",
+    "version": "0.144.5",
+    "versionText": "codex-cli 0.144.5",
+    "recipe": "codex-exec-imagegen/1",
+    "home": "CODEX_HOME",
+    "verifiedBefore": false
+  },
+  "error": {
+    "code": "PROVIDER_ERROR",
+    "message": "the Codex CLI exited with an error (Error: Unknown feature flag: skill_search)"
+  },
+  "errorType": "CliMediaError"
+}

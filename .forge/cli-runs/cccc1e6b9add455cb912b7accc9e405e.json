@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "provider": "google",
+  "kind": "image",
+  "route": "antigravity-cli",
+  "requestedModel": "agy-image_gen",
+  "options": {
+    "tool": "image_gen"
+  },
+  "promptSha256": "27bb8f338e2660eeac970e410de9107a02902237ae2f996f72690c844b08f55a",
+  "fingerprint": "a563016e51c271dc64c5ac3ae5a21608a18549cc3e84c07ff97a2c58b25cafd5",
+  "estimate": {
+    "usd": 0.0,
+    "currency": "USD",
+    "pricesVersion": "2026-12-27",
+    "items": [],
+    "basis": "subscription quota call: no per-call USD price; counted by call caps"
+  },
+  "consent": {
+    "provider": "google",
+    "model": "agy-image_gen",
+    "calls": 1,
+    "estimateUsd": 0.0,
+    "route": "antigravity-cli",
+    "quota": true,
+    "account": "the user's own Antigravity sign-in",
+    "note": "uses the subscription quota of that sign-in, never API credit"
+  },
+  "artSource": "host_image",
+  "execution": "execute",
+  "status": "failed",
+  "outputDir": "../../.forge-test/lock-run3",
+  "receipt": {
+    "startedAt": "2026-12-31T02:44:48.695Z",
+    "submittedAt": "2026-12-31T02:44:48.696Z",
+    "completedAt": "2026-12-31T02:45:09.060Z",
+    "wallMs": 20365,
+    "providerMs": 20358,
+    "attempt": 1,
+    "purpose": "route_media image",
+    "toolVersion": "cli_media/1.2.1",
+    "outcomeCode": "AUTH_REQUIRED"
+  },
+  "ledger": {
+    "projectDir": "../..",
+    "reservationId": "f71d05118c7c47f4870ee3c517ecc077",
+    "status": "failed"
+  },
+  "cliRun": {
+    "tool": "agy",
+    "runId": "cccc1e6b9add455cb912b7accc9e405e",
+    "cwd": ".forge-test/.lock-run3.forge-cli-cccc1e6b9add-b4c32311",
+    "startedAt": "2026-12-31T02:44:48.695Z",
+    "version": "1.6.2",
+    "versionText": "1.6.2",
+    "recipe": "agy-stream-image/1",
+    "home": "AGY_HOME",
+    "verifiedBefore": false
+  },
+  "error": {
+    "code": "AUTH_REQUIRED",
+    "message": "the Antigravity CLI is not signed in; open agy once in your own terminal to sign in"
+  },
+  "errorType": "CliMediaError"
+}

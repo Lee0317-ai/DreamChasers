@@ -1,0 +1,1 @@
+error: native_alpha requires actual transparency and visible pixels; fully opaque RGB/RGBA or a baked checkerboard is not transparent. Use chroma_key for a generated magenta background or opaque for opaque art.

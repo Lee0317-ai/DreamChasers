@@ -13,9 +13,9 @@
     "bg-board": {
       "output": "bg-board.png",
       "width": 1024,
-      "height": 1824,
+      "height": 1536,
       "colorType": 2,
-      "sourceSha256": "57663fede2e90494c63695b6215a0d684148bc0800cfe80752966844c7e21538"
+      "sourceSha256": "0b5ac6ce8304a33b385067ba6c1e8a99a902162398f66f5f7086336ae61a9ea4"
     },
     "bg-lobby": {
       "output": "bg-lobby.png",
@@ -36,7 +36,7 @@
       "width": 1024,
       "height": 1536,
       "colorType": 2,
-      "sourceSha256": "46f456acdd0140e09097fd5e50306e5141014daf4451a463d6377be6f66d968e"
+      "sourceSha256": "845bc4caf3ebd6d38e548a707a7ae977225c6d7d5f15d8578907723a525cb6c9"
     },
     "bottom-nav": {
       "output": "bottom-nav.png",
@@ -68,10 +68,10 @@
     },
     "btn-disabled": {
       "output": "btn-disabled.png",
-      "width": 1154,
-      "height": 577,
+      "width": 435,
+      "height": 133,
       "colorType": 6,
-      "sourceSha256": "1baa998b0f717b89ab4740a966ff3c098c704545363503aa5550e56ff56a8d68"
+      "sourceSha256": "e9efd162fa3c36019f8b5737c3171c38001783ff79d6592c5ff5501b78c562ac"
     },
     "btn-green": {
       "output": "btn-green.png",
@@ -103,10 +103,10 @@
     },
     "btn-round": {
       "output": "btn-round.png",
-      "width": 1106,
-      "height": 1102,
+      "width": 437,
+      "height": 426,
       "colorType": 6,
-      "sourceSha256": "70bf8e664df6837eeaa369ab500b393fc9fa083bf56f397da4dcec8cecd65fb6"
+      "sourceSha256": "f421698278e7fc83b87f52621a7917dc35c3e6f1ec1f99882b70076b78b58759"
     },
     "btn-secondary": {
       "output": "btn-secondary.png",
@@ -124,17 +124,17 @@
     },
     "counter-panel": {
       "output": "counter-panel.png",
-      "width": 474,
-      "height": 1003,
+      "width": 179,
+      "height": 436,
       "colorType": 6,
-      "sourceSha256": "4cd19bd34628dfff67bf9e83165a6ecd36b2d4bd6e8128c20bfecfe5a9a4cce8"
+      "sourceSha256": "ff5f863a8f5b71f9724164960395927a555b77fc2d565940b23e3487376bcc01"
     },
     "drop-zone": {
       "output": "drop-zone.png",
-      "width": 1987,
-      "height": 489,
+      "width": 435,
+      "height": 186,
       "colorType": 6,
-      "sourceSha256": "49980a0199fdb32dbb2308fc9508abccb402d6cc8a1726d90f8e84c0118f95dc"
+      "sourceSha256": "61da5363c6d8776fbeba7fb598bf4c0d65b79367adbac83c36d5b77787035109"
     },
     "entry-bar": {
       "output": "entry-bar.png",
@@ -187,31 +187,31 @@
     },
     "frame-tutorial": {
       "output": "frame-tutorial.png",
-      "width": 1009,
-      "height": 840,
+      "width": 435,
+      "height": 301,
       "colorType": 6,
-      "sourceSha256": "4cc9821240a4f668a0d944b61dd8f18493f3880702aac760c86216033b25f585"
+      "sourceSha256": "014863acda0f2e7a65da7a4257f4aae46b0f3c8c21aa4cd765b6c1e861963363"
     },
     "hud-level": {
       "output": "hud-level.png",
-      "width": 938,
-      "height": 308,
+      "width": 436,
+      "height": 176,
       "colorType": 6,
-      "sourceSha256": "d9759cc0951c93341df0dfa9bbbb3bb22852ec89a457bd68e936de157e597a2b"
+      "sourceSha256": "03936b354928cfb9e7003f1ec58e21ae80d1e8dd29c34f0913d1ca2561b601bf"
     },
     "hud-remaining": {
       "output": "hud-remaining.png",
-      "width": 903,
-      "height": 381,
+      "width": 436,
+      "height": 426,
       "colorType": 6,
-      "sourceSha256": "86b58a902ed0cd154d63d00ecc7639251e0a3c818022c1d1a633dee2e680a054"
+      "sourceSha256": "fe796a27018b50f7ddecf4dceb632198b06f296400e304e8cc60f9dc785c8aae"
     },
     "hud-score": {
       "output": "hud-score.png",
-      "width": 851,
-      "height": 346,
+      "width": 435,
+      "height": 426,
       "colorType": 6,
-      "sourceSha256": "5abd4d89702c029360ee48738221b617fdda27aef494630ee0ca256f08790958"
+      "sourceSha256": "9215fa3371326b360ed1c0466d91bd000a3c55f840cef3b5a59b05a84110f045"
     },
     "icon-book": {
       "output": "icon-book.png",
@@ -243,10 +243,10 @@
     },
     "icon-lock": {
       "output": "icon-lock.png",
-      "width": 708,
-      "height": 879,
+      "width": 365,
+      "height": 435,
       "colorType": 6,
-      "sourceSha256": "f8de6e25e5452e6d5b9fc616949054222027c6f1fd0e79c820024dc4113736d4"
+      "sourceSha256": "771a3dfe72eacd2c232d7d5cc55e37aa30cd61b023992e44823493586a04cce7"
     },
     "icon-mahjong": {
       "output": "icon-mahjong.png",
@@ -292,24 +292,24 @@
     },
     "map-node-cleared": {
       "output": "map-node-cleared.png",
-      "width": 1217,
-      "height": 1188,
+      "width": 435,
+      "height": 433,
       "colorType": 6,
-      "sourceSha256": "e78d3b72a7de642f849773e337d4a48cdd804c756d4cfa67390cff21caa5afc2"
+      "sourceSha256": "5a54635d394c4bb25a9df2ba89e7354d838f905acc04785f333567c93432069e"
     },
     "map-node-current": {
       "output": "map-node-current.png",
-      "width": 969,
-      "height": 941,
+      "width": 435,
+      "height": 431,
       "colorType": 6,
-      "sourceSha256": "12a8f37acbf152fd29e2b13a3dd53773ead93a035953642a369b11deffc1947f"
+      "sourceSha256": "cebb5dd53b1d7ee6e6a817b60be61deea22b1da2bab27f8568703bbfc6137f92"
     },
     "map-node-locked": {
       "output": "map-node-locked.png",
-      "width": 1221,
-      "height": 1192,
+      "width": 436,
+      "height": 428,
       "colorType": 6,
-      "sourceSha256": "0cdbe36138d4ecaa5065c62c3661a60cbc7d3b6981f1247ba220f76e77d2974c"
+      "sourceSha256": "75579a698b6892714620c9407773aaa65722482a9d0b5f251dab8620735b3886"
     },
     "mascot-failed": {
       "output": "mascot-failed.png",
@@ -334,10 +334,10 @@
     },
     "meld-pool": {
       "output": "meld-pool.png",
-      "width": 1013,
-      "height": 343,
+      "width": 435,
+      "height": 163,
       "colorType": 6,
-      "sourceSha256": "d82d01c2ff3fc3acdd838697a3c8d493d0c6e8f92050de962fcb2d3d67ed9e89"
+      "sourceSha256": "a43606d134ec82f31a153777dadcdaba1fed11fbc365a656304d941c72d9d2b0"
     },
     "nav-book": {
       "output": "nav-book.png",
@@ -376,10 +376,10 @@
     },
     "plaque-title": {
       "output": "plaque-title.png",
-      "width": 985,
-      "height": 289,
+      "width": 435,
+      "height": 244,
       "colorType": 6,
-      "sourceSha256": "c4471d4df7aa77dfd7b250501123f26375fbc55f7839666707e69f25c27d13b3"
+      "sourceSha256": "eef9353133d7d2965cf7be6091e871c62e39fdf8476970475923f37abc336893"
     },
     "rw-card": {
       "output": "rw-card.png",
@@ -432,17 +432,17 @@
     },
     "toast-capsule": {
       "output": "toast-capsule.png",
-      "width": 1639,
-      "height": 433,
+      "width": 436,
+      "height": 207,
       "colorType": 6,
-      "sourceSha256": "813d1af93fcaa62023626dd919a13400c3a84b6ba6e563436d39f7ba84c557fc"
+      "sourceSha256": "f3af13cd1e98da56ba8849c8400dafdf1cd3cf77b2062f849b8e8d621e86b2d1"
     },
     "tray-hand": {
       "output": "tray-hand.png",
-      "width": 980,
-      "height": 237,
+      "width": 435,
+      "height": 131,
       "colorType": 6,
-      "sourceSha256": "45f4fe7b336fa3692653090af9771864fdab031af352a7d890beab8665228479"
+      "sourceSha256": "e7477ceccd1f8b34fc3d77031f27605eaef686d2ac54f75e420e69ed69eb677e"
     }
   }
 }
