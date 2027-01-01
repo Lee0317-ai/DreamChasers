@@ -26,8 +26,9 @@ export function resolveHulebuPortraitZones(layout: HulebuPortraitLayoutInput): H
   const scale = layout.scale;
   // T326: 牌局页整体重设计——顶栏压薄、牌桌撑大、组合按钮浮层化。
   // 底栏: 4 个功能键贴底部,槽位在其上方。
-  const toolY = scaled(24, scale);
-  const slotY = scaled(78, scale);
+  // T328: 底栏下移留出 home indicator 安全区(按钮高 40,中心 32 → 底边 12px)。
+  const toolY = scaled(32, scale);
+  const slotY = scaled(88, scale);
   const reserveY = slotY + scaled(56, scale);
   // comboY 不再常驻——组合按钮改为选中牌后的浮层气泡,此值仅作浮层定位参考。
   const comboY = slotY + scaled(118, scale);

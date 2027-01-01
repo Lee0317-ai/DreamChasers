@@ -12,10 +12,22 @@ import { HULEBU_FORMAL_UI_SPRITES } from "./assets/HulebuFormalUiCatalog";
 import { resolveHulebuPortraitZones } from "./bootstrap/HulebuPortraitLayout";
 
 const { ccclass, property } = _decorator;
-// T326: 槽位放大 1.3 倍,让牌更清晰。
-const CELL_WIDTH = 52;
-const CELL_HEIGHT = 70;
 const CELL_GAP = 4;
+// T328: 槽位宽度按屏宽自适应——N 槽 + 间隙 + 托盘边必须塞进屏宽减 24px 安全边,
+// 上限 52 保留 T326 的放大效果,窄屏自动收缩不再溢出。
+const CELL_MAX_WIDTH = 52;
+const CELL_ASPECT = 70 / 52;
+const TRAY_SIDE_PADDING = 15;
+const SCREEN_SAFE_MARGIN = 24;
+
+function resolveCellWidth(screenWidth: number, slotCount: number): number {
+  const available = screenWidth - SCREEN_SAFE_MARGIN - TRAY_SIDE_PADDING * 2 - Math.max(0, slotCount - 1) * CELL_GAP;
+  return Math.max(32, Math.min(CELL_MAX_WIDTH, Math.floor(available / Math.max(1, slotCount))));
+}
+
+function cellHeightFor(cellWidth: number): number {
+  return Math.round(cellWidth * CELL_ASPECT);
+}
 // T314 薄荷海风令牌: 空槽沙滩色凹陷感、占用槽奶油、弃牌槽香蕉黄。
 const EMPTY_SLOT_FILL = new Color(242, 216, 164, 255);
 const EMPTY_SLOT_STROKE = new Color(59, 42, 32, 255);
@@ -59,9 +71,11 @@ export class SlotLayerBinder extends Component {
 
   applySlotNodes(slotModels: HulebuCellNodeModel[], reserveModels: HulebuCellNodeModel[]): void {
     const layout = this.getVisibleLayout();
+    const slotCellWidth = resolveCellWidth(layout.width, slotModels.length);
+    const reserveCellWidth = resolveCellWidth(layout.width, Math.max(reserveModels.length, 1));
     this.applySlotTrayArt(layout, slotModels.length);
-    this.applyReserveTray(layout, reserveModels.length);
-    this.applyCells("Slot", this.node, this.slotNodes, slotModels, layout.slotY, layout);
+    this.applyReserveTray(layout, reserveModels.length, reserveCellWidth);
+    this.applyCells("Slot", this.node, this.slotNodes, slotModels, layout.slotY, layout, slotCellWidth);
     this.applyCells(
       "Reserve",
       this.node.getChildByName("ReserveRoot") ?? this.node,
@@ -69,21 +83,22 @@ export class SlotLayerBinder extends Component {
       reserveModels,
       layout.reserveY,
       layout,
+      reserveCellWidth,
     );
   }
 
   // T327: 备用槽加托盘底板 + “暂存”标签，空着时也有容器语义，不再是一个孤立方块。
-  private applyReserveTray(layout: SlotLayout, reserveCount: number): void {
+  private applyReserveTray(layout: SlotLayout, reserveCount: number, cellWidthRaw: number): void {
     if (reserveCount <= 0) {
       return;
     }
     const trayNode = this.ensureReserveTrayNode();
-    const cellWidth = scaleLayoutValue(CELL_WIDTH, layout.scale);
+    const cellWidth = scaleLayoutValue(cellWidthRaw, layout.scale);
     const cellGap = scaleLayoutValue(CELL_GAP, layout.scale);
     const rowWidth = reserveCount * cellWidth + Math.max(0, reserveCount - 1) * cellGap;
     const transform = trayNode.getComponent(UITransform)!;
     // 托盘 = 格子 + 上沿一行标签高度 + 两侧窄边。
-    const trayHeight = scaleLayoutValue(CELL_HEIGHT, layout.scale) + scaleLayoutValue(18, layout.scale);
+    const trayHeight = scaleLayoutValue(cellHeightFor(cellWidthRaw), layout.scale) + scaleLayoutValue(18, layout.scale);
     transform.setContentSize(rowWidth + scaleLayoutValue(12, layout.scale), trayHeight);
     // reserveY 是从屏幕底部算的距离;托盘中心上移 9px(数值增大),让顶部多出一条 18px 标签带,底部与格子齐平。
     trayNode.setPosition(new Vec3(
@@ -131,7 +146,7 @@ export class SlotLayerBinder extends Component {
     }
     labelNode.active = true;
     // 标签贴在托盘上沿内侧。
-    labelNode.setPosition(new Vec3(0, scaleLayoutValue(CELL_HEIGHT + 8, scale) / 2, 1));
+    labelNode.setPosition(new Vec3(0, scaleLayoutValue(cellHeightFor(CELL_MAX_WIDTH) + 8, scale) / 2, 1));
     const label = labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
     label.fontSize = scaleLayoutValue(11, scale);
     label.lineHeight = scaleLayoutValue(14, scale);
@@ -168,8 +183,9 @@ export class SlotLayerBinder extends Component {
     }
 
     const uiTransform = trayNode.getComponent(UITransform) ?? trayNode.addComponent(UITransform);
-    const rowWidth = Math.max(1, slotCount) * (CELL_WIDTH + CELL_GAP) - CELL_GAP + 30;
-    uiTransform.setContentSize(scaleLayoutValue(rowWidth, layout.scale), scaleLayoutValue(CELL_HEIGHT + 22, layout.scale));
+    const cellWidth = resolveCellWidth(layout.width, slotCount);
+    const rowWidth = Math.max(1, slotCount) * (cellWidth + CELL_GAP) - CELL_GAP + TRAY_SIDE_PADDING * 2;
+    uiTransform.setContentSize(scaleLayoutValue(rowWidth, layout.scale), scaleLayoutValue(cellHeightFor(cellWidth) + 22, layout.scale));
     trayNode.setPosition(new Vec3(centerLayoutX(layout.centerX, layout), centerLayoutY(layout.slotY, layout), -2));
     trayNode.setSiblingIndex(0);
     return trayNode;
@@ -182,9 +198,10 @@ export class SlotLayerBinder extends Component {
     models: HulebuCellNodeModel[],
     y: number,
     layout: SlotLayout,
+    cellWidthRaw: number,
   ): void {
     const scale = layout.scale;
-    const cellWidth = scaleLayoutValue(CELL_WIDTH, scale);
+    const cellWidth = scaleLayoutValue(cellWidthRaw, scale);
     const cellGap = scaleLayoutValue(CELL_GAP, scale);
     const width = models.length * cellWidth + Math.max(0, models.length - 1) * cellGap;
 
@@ -194,25 +211,25 @@ export class SlotLayerBinder extends Component {
       }
     });
     models.forEach((model, index) => {
-      const node = nodes[index] ?? this.ensureCellNode(root, prefix, index, scale);
+      const node = nodes[index] ?? this.ensureCellNode(root, prefix, index, scale, cellWidthRaw);
       nodes[index] = node;
 
       node.name = model.name;
       node.active = true;
       const cellX = layout.centerX + index * (cellWidth + cellGap) - width / 2 + cellWidth / 2;
       node.setPosition(new Vec3(centerLayoutX(cellX, layout), centerLayoutY(y, layout), 0));
-      this.applyCellVisual(node, model, scale, prefix);
+      this.applyCellVisual(node, model, scale, prefix, cellWidthRaw);
       this.bindCellClick(node, model, prefix);
-      const label = this.ensureCellLabel(node, scale);
-      this.configureLabel(label, scale);
+      const label = this.ensureCellLabel(node, scale, cellWidthRaw);
+      this.configureLabel(label, scale, cellWidthRaw);
       label.node.active = model.occupied;
       label.node.setSiblingIndex(node.children.length - 1);
       label.string = model.label ?? "";
-      this.applyCellSprite(node, model, scale, label);
+      this.applyCellSprite(node, model, scale, label, cellWidthRaw);
     });
   }
 
-  private ensureCellNode(root: Node, prefix: "Slot" | "Reserve", index: number, scale: number): Node {
+  private ensureCellNode(root: Node, prefix: "Slot" | "Reserve", index: number, scale: number, cellWidthRaw: number): Node {
     const existing = root.getChildByName(`${prefix}_${index}`);
     if (existing) {
       return existing;
@@ -221,16 +238,16 @@ export class SlotLayerBinder extends Component {
     const node = new Node(`${prefix}_${index}`);
     node.layer = root.layer;
     root.addChild(node);
-    node.addComponent(UITransform).setContentSize(scaleLayoutValue(CELL_WIDTH, scale), scaleLayoutValue(CELL_HEIGHT, scale));
+    node.addComponent(UITransform).setContentSize(scaleLayoutValue(cellWidthRaw, scale), scaleLayoutValue(cellHeightFor(cellWidthRaw), scale));
     node.addComponent(Graphics);
     node.addComponent(Button);
 
     const labelNode = new Node("Label");
     labelNode.layer = root.layer;
     node.addChild(labelNode);
-    labelNode.addComponent(UITransform).setContentSize(scaleLayoutValue(CELL_WIDTH, scale), scaleLayoutValue(CELL_HEIGHT, scale));
+    labelNode.addComponent(UITransform).setContentSize(scaleLayoutValue(cellWidthRaw, scale), scaleLayoutValue(cellHeightFor(cellWidthRaw), scale));
     const label = labelNode.addComponent(Label);
-    this.configureLabel(label, scale);
+    this.configureLabel(label, scale, cellWidthRaw);
 
     return node;
   }
@@ -262,9 +279,10 @@ export class SlotLayerBinder extends Component {
     model: HulebuCellNodeModel,
     scale: number,
     prefix: "Slot" | "Reserve",
+    cellWidthRaw: number,
   ): void {
-    const cellWidth = scaleLayoutValue(CELL_WIDTH, scale);
-    const cellHeight = scaleLayoutValue(CELL_HEIGHT, scale);
+    const cellWidth = scaleLayoutValue(cellWidthRaw, scale);
+    const cellHeight = scaleLayoutValue(cellHeightFor(cellWidthRaw), scale);
     const uiTransform = node.getComponent(UITransform) ?? node.addComponent(UITransform);
     uiTransform.setContentSize(cellWidth, cellHeight);
 
@@ -282,8 +300,8 @@ export class SlotLayerBinder extends Component {
   }
 
 
-  private applyCellSprite(node: Node, model: HulebuCellNodeModel, scale: number, label: Label): void {
-    const artNode = this.ensureCellArtNode(node, scale);
+  private applyCellSprite(node: Node, model: HulebuCellNodeModel, scale: number, label: Label, cellWidthRaw: number): void {
+    const artNode = this.ensureCellArtNode(node, scale, cellWidthRaw);
     const sprite = artNode.getComponent(Sprite) ?? artNode.addComponent(Sprite);
     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
     sprite.spriteFrame = null;
@@ -309,7 +327,7 @@ export class SlotLayerBinder extends Component {
     });
   }
 
-  private ensureCellLabel(node: Node, scale: number): Label {
+  private ensureCellLabel(node: Node, scale: number, cellWidthRaw: number): Label {
     const labelNode = node.getChildByName("Label") ?? new Node("Label");
     labelNode.layer = node.layer;
     if (!labelNode.parent) {
@@ -317,11 +335,11 @@ export class SlotLayerBinder extends Component {
     }
     labelNode.active = true;
     const labelTransform = labelNode.getComponent(UITransform) ?? labelNode.addComponent(UITransform);
-    labelTransform.setContentSize(scaleLayoutValue(CELL_WIDTH, scale), scaleLayoutValue(CELL_HEIGHT, scale));
+    labelTransform.setContentSize(scaleLayoutValue(cellWidthRaw, scale), scaleLayoutValue(cellHeightFor(cellWidthRaw), scale));
     return labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
   }
 
-  private ensureCellArtNode(parent: Node, scale: number): Node {
+  private ensureCellArtNode(parent: Node, scale: number, cellWidthRaw: number): Node {
     let artNode = parent.getChildByName("TileArt");
     if (!artNode) {
       artNode = new Node("TileArt");
@@ -330,14 +348,14 @@ export class SlotLayerBinder extends Component {
     }
 
     const uiTransform = artNode.getComponent(UITransform) ?? artNode.addComponent(UITransform);
-    uiTransform.setContentSize(scaleLayoutValue(CELL_WIDTH, scale), scaleLayoutValue(CELL_HEIGHT, scale));
+    uiTransform.setContentSize(scaleLayoutValue(cellWidthRaw, scale), scaleLayoutValue(cellHeightFor(cellWidthRaw), scale));
     artNode.setSiblingIndex(parent.children.length - 1);
     return artNode;
   }
 
-  private configureLabel(label: Label, scale: number): void {
-    const width = scaleLayoutValue(CELL_WIDTH, scale);
-    const height = scaleLayoutValue(CELL_HEIGHT, scale);
+  private configureLabel(label: Label, scale: number, cellWidthRaw: number): void {
+    const width = scaleLayoutValue(cellWidthRaw, scale);
+    const height = scaleLayoutValue(cellHeightFor(cellWidthRaw), scale);
     label.node.setPosition(new Vec3(0, 0, 1));
     label.node.getComponent(UITransform)?.setContentSize(width, height);
     label.fontSize = scaleLayoutValue(16, scale);

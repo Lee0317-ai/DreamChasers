@@ -5230,9 +5230,9 @@ export class GameSceneController extends Component {
   private drawBottomToolButtons(root: Node, layout: RuntimeLayout): void {
     const y = resolveHulebuPortraitZones(layout).toolY;
     const tools = [
-      { name: "ToolButton_Wash", label: "洗牌", offset: -46, handler: () => this.useShuffleTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle },
-      { name: "ToolButton_Undo", label: "撤回", offset: 46, handler: () => this.useUndoTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.undo },
-      { name: "ToolButton_Hint", label: "弃牌", offset: 138, handler: () => this.startDiscardSelection(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
+      { name: "ToolButton_Wash", label: "洗牌", offset: -42, handler: () => this.useShuffleTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.shuffle },
+      { name: "ToolButton_Undo", label: "撤回", offset: 42, handler: () => this.useUndoTool(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.undo },
+      { name: "ToolButton_Hint", label: "弃牌", offset: 126, handler: () => this.startDiscardSelection(), icon: HULEBU_SEASIDE_UI_SPRITES.icons.hint },
     ];
 
     tools.forEach((tool) => {
@@ -5311,7 +5311,7 @@ export class GameSceneController extends Component {
       name,
       x,
       y,
-      scaleLayoutValue(84, layout.scale),
+      scaleLayoutValue(76, layout.scale),
       scaleLayoutValue(40, layout.scale),
       scaleLayoutValue(8, layout.scale),
       CASUAL_PANEL,

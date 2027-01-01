@@ -666,8 +666,8 @@ export class HulebuRuntimeState {
     // 因此非堆叠关 visualScale 直接取 boardScale（不额外放大），
     // 堆叠关用 stackScale（宽度约束已含安全 padding）。
     const densityScaleFloor = boardTiles.length <= 48 ? 1.1 : boardTiles.length <= 96 ? 0.92 : 0.75;
-    // T327: 高度预算 0.58→0.66 让矮宽形状(十字枢/菱台)也能撑开;宽度 padding 48→24 释放左右余量。
-    const stackScale = Math.min((screenWidth - 24) / (configWidth + 8), (screenHeight * 0.66) / (configHeight + 28), 2.8);
+    // T328: 回调 T327 的放大——高度预算 0.52、宽度 padding 64,牌面回到可读尺寸,叠压不糊。
+    const stackScale = Math.min((screenWidth - 64) / (configWidth + 8), (screenHeight * 0.52) / (configHeight + 28), 2.8);
     const boardScale = (stacked ? stackScale : Math.min(2.0, Math.max(densityScaleFloor, fittedBoardScale))) * layoutScale;
     const boardVisualScale = stacked ? stackScale : boardScale / layoutScale;
     const portraitZones = resolveHulebuPortraitZones({
