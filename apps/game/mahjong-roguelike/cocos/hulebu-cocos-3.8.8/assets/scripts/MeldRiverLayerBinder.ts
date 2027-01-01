@@ -28,6 +28,8 @@ const DISCARD_SELECTION_STROKE = new Color(241, 181, 55, 255);
 const BADGE_FILL = new Color(240, 74, 62, 240);
 const BADGE_TEXT = new Color(255, 248, 236, 255);
 const LABEL_TEXT = new Color(59, 42, 32, 255);
+// T327: 牌河空格虚线框用浅棕,弱化空格视觉权重。
+const RIVER_EMPTY_STROKE = new Color(120, 92, 70, 90);
 
 @ccclass("MeldRiverLayerBinder")
 export class MeldRiverLayerBinder extends Component {
@@ -215,12 +217,20 @@ export class MeldRiverLayerBinder extends Component {
       node.setPosition(new Vec3(centerLayoutX(layout.width - s(56 + (riverNodes.length - 1 - index) * 31), layout), centerLayoutY(y + s(20), layout), 1));
       const graphics = node.getComponent(Graphics) ?? node.addComponent(Graphics);
       graphics.clear();
-      graphics.fillColor = PANEL_EMPTY_FILL;
-      graphics.strokeColor = PANEL_STROKE;
-      graphics.lineWidth = s(1);
-      graphics.roundRect(-s(14), -s(19), s(28), s(38), s(5));
-      graphics.fill();
-      graphics.stroke();
+      // T327: 空格只画淡细框,有牌时才画实底,避免空格和有牌格视觉权重相同。
+      if (river.occupied) {
+        graphics.fillColor = PANEL_EMPTY_FILL;
+        graphics.strokeColor = PANEL_STROKE;
+        graphics.lineWidth = s(1);
+        graphics.roundRect(-s(14), -s(19), s(28), s(38), s(5));
+        graphics.fill();
+        graphics.stroke();
+      } else {
+        graphics.strokeColor = RIVER_EMPTY_STROKE;
+        graphics.lineWidth = s(1);
+        graphics.roundRect(-s(14), -s(19), s(28), s(38), s(5));
+        graphics.stroke();
+      }
       const label = this.ensureLabel(node, "FallbackLabel");
       label.string = river.label ?? "";
       label.fontSize = s(12);

@@ -23,6 +23,8 @@ const OCCUPIED_SLOT_FILL = new Color(255, 243, 220, 255);
 const DISCARD_SLOT_FILL = new Color(255, 237, 174, 255);
 const DISCARD_SLOT_STROKE = new Color(241, 181, 55, 255);
 const HAND_SLOTS_SPRITE_PATH = HULEBU_FORMAL_UI_SPRITES.board.handSlots;
+// T327: 备用槽托盘用更浅的沙色半透明，跟主槽木托盘区分开。
+const RESERVE_TRAY_FILL = new Color(250, 236, 208, 200);
 
 interface SlotLayout {
   width: number;
@@ -58,6 +60,7 @@ export class SlotLayerBinder extends Component {
   applySlotNodes(slotModels: HulebuCellNodeModel[], reserveModels: HulebuCellNodeModel[]): void {
     const layout = this.getVisibleLayout();
     this.applySlotTrayArt(layout, slotModels.length);
+    this.applyReserveTray(layout, reserveModels.length);
     this.applyCells("Slot", this.node, this.slotNodes, slotModels, layout.slotY, layout);
     this.applyCells(
       "Reserve",
@@ -67,6 +70,75 @@ export class SlotLayerBinder extends Component {
       layout.reserveY,
       layout,
     );
+  }
+
+  // T327: 备用槽加托盘底板 + “暂存”标签，空着时也有容器语义，不再是一个孤立方块。
+  private applyReserveTray(layout: SlotLayout, reserveCount: number): void {
+    if (reserveCount <= 0) {
+      return;
+    }
+    const trayNode = this.ensureReserveTrayNode();
+    const cellWidth = scaleLayoutValue(CELL_WIDTH, layout.scale);
+    const cellGap = scaleLayoutValue(CELL_GAP, layout.scale);
+    const rowWidth = reserveCount * cellWidth + Math.max(0, reserveCount - 1) * cellGap;
+    const transform = trayNode.getComponent(UITransform)!;
+    // 托盘 = 格子 + 上沿一行标签高度 + 两侧窄边。
+    const trayHeight = scaleLayoutValue(CELL_HEIGHT, layout.scale) + scaleLayoutValue(18, layout.scale);
+    transform.setContentSize(rowWidth + scaleLayoutValue(12, layout.scale), trayHeight);
+    // reserveY 是从屏幕底部算的距离;托盘中心上移 9px(数值增大),让顶部多出一条 18px 标签带,底部与格子齐平。
+    trayNode.setPosition(new Vec3(
+      centerLayoutX(layout.centerX, layout),
+      centerLayoutY(layout.reserveY + scaleLayoutValue(9, layout.scale), layout),
+      -2,
+    ));
+    const slotTray = this.node.getChildByName("SlotTrayArt");
+    trayNode.setSiblingIndex(slotTray ? slotTray.getSiblingIndex() + 1 : 0);
+
+    const graphics = trayNode.getComponent(Graphics) ?? trayNode.addComponent(Graphics);
+    graphics.clear();
+    graphics.fillColor = RESERVE_TRAY_FILL;
+    graphics.strokeColor = EMPTY_SLOT_STROKE;
+    graphics.lineWidth = scaleLayoutValue(2, layout.scale);
+    graphics.roundRect(-transform.width / 2, -transform.height / 2, transform.width, transform.height, scaleLayoutValue(8, layout.scale));
+    graphics.fill();
+    graphics.stroke();
+
+    const label = this.ensureReserveLabel(trayNode, layout.scale);
+    label.string = "暂存";
+    // 标签在托盘顶部那条 18px 的带子里居中。
+    label.node.setPosition(new Vec3(0, trayHeight / 2 - scaleLayoutValue(9, layout.scale), 1));
+  }
+
+  private ensureReserveTrayNode(): Node {
+    let trayNode = this.node.getChildByName("ReserveTray");
+    if (!trayNode) {
+      trayNode = new Node("ReserveTray");
+      trayNode.layer = this.node.layer;
+      this.node.addChild(trayNode);
+      trayNode.addComponent(UITransform);
+    }
+    trayNode.active = true;
+    return trayNode;
+  }
+
+  private ensureReserveLabel(parent: Node, scale: number): Label {
+    let labelNode = parent.getChildByName("ReserveLabel");
+    if (!labelNode) {
+      labelNode = new Node("ReserveLabel");
+      labelNode.layer = parent.layer;
+      parent.addChild(labelNode);
+      labelNode.addComponent(UITransform).setContentSize(scaleLayoutValue(60, scale), scaleLayoutValue(14, scale));
+    }
+    labelNode.active = true;
+    // 标签贴在托盘上沿内侧。
+    labelNode.setPosition(new Vec3(0, scaleLayoutValue(CELL_HEIGHT + 8, scale) / 2, 1));
+    const label = labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
+    label.fontSize = scaleLayoutValue(11, scale);
+    label.lineHeight = scaleLayoutValue(14, scale);
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+    label.color = new Color(120, 92, 70, 255);
+    return label;
   }
 
   private applySlotTrayArt(layout: SlotLayout, slotCount: number): void {
